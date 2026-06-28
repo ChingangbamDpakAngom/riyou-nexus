@@ -147,6 +147,12 @@ def _page_text(page: pdfplumber.page.Page) -> str:
     return text
 
 
+def _is_subsection(line: str) -> bool:
+    """True for a numbered *sub*section heading like ``2.1 …`` / ``3.4.2 …`` (a dotted number)."""
+    match = _NUM_HEAD.match(line)
+    return bool(match and "." in match.group(1))
+
+
 def _classify_heading(line: str) -> str | None:
     """Return the canonical section (or ``_STOP`` / ``_OTHER``) a heading names, else None for body.
 
@@ -192,10 +198,14 @@ def segment_text(full_text: str) -> Sections:
             continue
         heading = _classify_heading(line)
         if heading is not None:
+            if _is_subsection(line):
+                # A subsection (X.Y) belongs to its parent top-level section — never re-route
+                # (e.g. "2.1" under "2 Related Work" must stay related_work, not jump to methodology).
+                continue
             if heading == _STOP:
                 current = None
             elif heading == _OTHER:
-                # An unclassified numbered section in the body is most likely the method.
+                # An unclassified *top-level* section in the body is most likely the method.
                 current = "methodology" if (seen_intro and not seen_experimental) else None
             else:
                 current = heading

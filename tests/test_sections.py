@@ -89,6 +89,24 @@ def test_unclassified_section_before_intro_is_still_dropped():
     assert "Real intro text." in s.introduction
 
 
+def test_subsections_stay_in_their_parent_section():
+    text = (
+        "1 Introduction\nIntro text.\n"
+        "2 Related Work\n"
+        "2.1 Prior A\nRelated work about prior approach A.\n"
+        "2.2 Prior B\nMore related work about prior approach B.\n"
+        "3 Method\nOur method overview.\n"
+        "3.1 Module\nMethod module details.\n"
+    )
+    s = segment_text(text)
+    # Related-work subsections (2.x) stay in related_work, not routed to methodology.
+    assert "prior approach A" in s.related_work
+    assert "prior approach B" in s.related_work
+    assert "prior approach" not in s.methodology
+    # Method subsections (3.x) stay in methodology.
+    assert "Method module details." in s.methodology
+
+
 def test_body_lines_are_not_mistaken_for_headings():
     text = "1 Introduction\nWe propose a model that works.\nThis sentence is short.\n"
     s = segment_text(text)
