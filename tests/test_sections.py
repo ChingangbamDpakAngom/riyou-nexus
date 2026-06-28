@@ -60,6 +60,26 @@ def test_references_do_not_leak_into_a_section():
         assert "Another reference" not in body
 
 
+def test_noise_and_unclassified_numbered_headings_are_dropped():
+    text = (
+        "1 Introduction\n"
+        "We study a hard and important problem.\n"
+        "Proceedings of the 60th Annual Meeting of the ACL\n"  # running footer -> dropped
+        "2890\n"  # page number -> dropped
+        "BART 44.88 21.68 41.92 54.80\n"  # results-table row -> dropped
+        "2 Preliminaries\n"  # numbered heading we cannot classify -> ends the intro
+        "Notation details that should NOT be in the introduction.\n"
+    )
+    s = segment_text(text)
+    assert "We study a hard and important problem." in s.introduction
+    assert "Proceedings of the" not in s.introduction
+    assert "44.88" not in s.introduction
+    assert "2890" not in s.introduction
+    # The unclassified "2 ..." heading terminated the intro; its body is not appended anywhere.
+    assert "Notation details" not in s.introduction
+    assert all("Notation details" not in v for v in s.model_facing().values())
+
+
 def test_body_lines_are_not_mistaken_for_headings():
     text = "1 Introduction\nWe propose a model that works.\nThis sentence is short.\n"
     s = segment_text(text)

@@ -7,11 +7,14 @@ recovers the inter-word spaces the embedded fonts otherwise drop. A ``pytesserac
 covers pages that yield (almost) no text (scanned PDFs).
 
 Segmentation walks headings top to bottom: numbered headings (``3 Experiments``, ``3.1 Model``) and a
-small whitelist of named headings (``Abstract``, ``Related Work`` …). Hitting References /
-Acknowledgments / Limitations **stops** accumulation so reference lists never leak into a section.
+small whitelist of named headings (``Abstract``, ``Related Work`` …). Any numbered heading ends the
+current section even if we cannot classify it, so prose never bleeds across a heading; References /
+Acknowledgments / Limitations stop accumulation entirely. Running headers/footers, page numbers,
+captions and results-table rows are dropped as noise.
 
-IMPORTANT: ``Sections.experimental`` is extracted only so the gold annotation can be produced from
-it elsewhere. It is **never** read, summarised, or passed to any model under any setup.
+IMPORTANT: the experimental section is located only to bound the sections above. It is **never**
+persisted by ``exdeval extract`` (only ``Sections.model_facing()`` is written) and **never** read,
+summarised, or passed to any model. The answer lives sealed in ``data/annotations/``.
 """
 
 from __future__ import annotations
@@ -31,8 +34,38 @@ _MIN_CHARS_PER_PAGE = 100
 # Recovering inter-word spaces: smaller tolerance splits at narrower gaps (these fonts drop spaces).
 _X_TOLERANCE = 1
 
-# Section sentinel meaning "stop accumulating" (references / acknowledgments / appendix tail).
+# Section sentinels. _STOP = references/acknowledgments tail (discard rest). _OTHER = a numbered
+# heading we cannot classify (e.g. a method section named after the task) — it still *ends* the
+# current section so prose never bleeds across a heading, but its body is dropped.
 _STOP = "__stop__"
+_OTHER = "__other__"
+
+# Lines to drop as noise before/while segmenting: running headers/footers, page numbers, table rows,
+# figure/table captions, and unmapped-glyph (equation/table) artifacts.
+_NOISE_PATTERNS: list[re.Pattern[str]] = [
+    re.compile(r"proceedings of the", re.I),
+    re.compile(r"association for computational linguistics", re.I),
+    re.compile(r"^\s*volume\s+\d", re.I),
+    re.compile(r"^\s*\d{1,4}\s*$"),  # a standalone page number
+    re.compile(r"^\s*\d+\s*[-–]\s*\d+\s*$"),  # a page range, e.g. "2890 - 2903"
+    re.compile(r"\(cid:\d+\)"),  # glyphs pdfplumber could not map (equations / tables)
+    re.compile(r"^\s*(table|figure)\s+\d", re.I),  # a caption line
+    re.compile(
+        r"^\s*(january|february|march|april|may|june|july|august|september|october|"
+        r"november|december)\s+\d",
+        re.I,
+    ),
+]
+# A line with several numbers is almost certainly a results-table row, not prose.
+_NUMBER_TOKEN = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _is_noise(line: str) -> bool:
+    """True for running headers/footers, page numbers, captions, and results-table rows."""
+    if any(p.search(line) for p in _NOISE_PATTERNS):
+        return True
+    return len(_NUMBER_TOKEN.findall(line)) >= 3  # table-row-like density of numbers
+
 
 # Keyword → canonical section, tested in order against a heading's title text.
 _SECTION_RULES: list[tuple[re.Pattern[str], str]] = [
@@ -115,7 +148,11 @@ def _page_text(page: pdfplumber.page.Page) -> str:
 
 
 def _classify_heading(line: str) -> str | None:
-    """Return the canonical section (or ``_STOP``) a heading names, else None for body text."""
+    """Return the canonical section (or ``_STOP`` / ``_OTHER``) a heading names, else None for body.
+
+    A *numbered* heading we cannot map to a section returns ``_OTHER`` so it still terminates the
+    current section (preventing cross-section bleed); a non-heading line returns None.
+    """
     num = _NUM_HEAD.match(line)
     if num:
         title = num.group(2)
@@ -126,7 +163,7 @@ def _classify_heading(line: str) -> str | None:
     for pattern, section in _SECTION_RULES:
         if pattern.search(title):
             return section
-    return None
+    return _OTHER if num else None
 
 
 def segment_text(full_text: str) -> Sections:
@@ -146,11 +183,14 @@ def segment_text(full_text: str) -> Sections:
 
     for raw_line in full_text.splitlines():
         line = raw_line.rstrip()
+        if not line.strip():
+            continue
         heading = _classify_heading(line)
         if heading is not None:
-            current = None if heading == _STOP else heading
+            # _STOP and _OTHER both end the current section; only real sections resume accumulation.
+            current = heading if heading not in (_STOP, _OTHER) else None
             continue
-        if current is not None and line.strip():
+        if current is not None and not _is_noise(line):
             buffer[current].append(line)
 
     return Sections(**{key: "\n".join(lines).strip() for key, lines in buffer.items()})
