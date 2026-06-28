@@ -1,0 +1,106 @@
+"""Load + validate ``config.yaml`` once. No magic constants live in code — they live here.
+
+API keys are read from the environment (loaded from ``.env`` via python-dotenv); only key *names*
+ever appear in the repo (see ``.env.example``).
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import yaml
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+
+DEFAULT_CONFIG_PATH = Path("config.yaml")
+
+
+class Paths(BaseModel):
+    corpus_list: Path
+    manifest: Path
+    papers: Path
+    sections: Path
+    annotations: Path
+    lexicons: Path
+    inputs: Path
+    generations: Path
+    cache: Path
+
+
+class Models(BaseModel):
+    distiller: str
+    generator: str
+
+
+class DeepSeek(BaseModel):
+    base_url: str = "https://api.deepseek.com"
+
+
+class Generation(BaseModel):
+    temperature: float = 0.0
+    max_retries: int = 1
+
+
+class Prompts(BaseModel):
+    setup1: str
+
+
+class Config(BaseModel):
+    """Validated view of ``config.yaml``, with paths resolved against the project root."""
+
+    project: str = "Riyou-Nexus"
+    paths: Paths
+    models: Models
+    deepseek: DeepSeek = Field(default_factory=DeepSeek)
+    generation: Generation = Field(default_factory=Generation)
+    prompts: Prompts
+
+    # Absolute project root the relative paths were resolved against (not serialised from YAML).
+    root: Path = Field(default=Path("."), exclude=True)
+
+    def inputs_dir(self, setup: int) -> Path:
+        """Frozen, hand-verified input directory for a setup, e.g. ``data/inputs/setup1``."""
+        return self.paths.inputs / f"setup{setup}"
+
+    def generations_dir(self, setup: int) -> Path:
+        """Output directory for a setup, e.g. ``data/generations/setup1``."""
+        return self.paths.generations / f"setup{setup}"
+
+    def deepseek_api_key(self) -> str:
+        return _require_env("DEEPSEEK_API_KEY")
+
+    def gemini_api_key(self) -> str:
+        return _require_env("GEMINI_API_KEY")
+
+
+def _require_env(name: str) -> str:
+    value = os.environ.get(name)
+    if not value:
+        raise RuntimeError(
+            f"Environment variable {name} is not set. Copy .env.example to .env and fill it in."
+        )
+    return value
+
+
+def load_config(path: str | Path = DEFAULT_CONFIG_PATH) -> Config:
+    """Read + validate ``config.yaml`` and resolve every path relative to its directory.
+
+    Loads ``.env`` (if present) so API keys are available via ``os.environ`` later.
+    """
+    load_dotenv()  # no-op if .env is absent
+
+    config_path = Path(path).resolve()
+    if not config_path.is_file():
+        raise FileNotFoundError(f"Config file not found: {config_path}")
+
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+    config = Config.model_validate(raw)
+
+    root = config_path.parent
+    config.root = root
+    # Resolve all declared paths against the project root for location-independent use.
+    config.paths = Paths.model_validate(
+        {key: (root / value) for key, value in config.paths.model_dump().items()}
+    )
+    return config

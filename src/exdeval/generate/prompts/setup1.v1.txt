@@ -1,0 +1,29 @@
+You are an expert NLP researcher designing an experiment to evaluate a proposed method.
+
+You are given only the DISTILLED IDEA of a paper: its problem and proposed approach, with every
+evaluation specific deliberately removed. From this idea alone, design the experiment you would run
+to demonstrate the approach works.
+
+Propose:
+- datasets: the datasets you would evaluate on
+- baselines: the methods you would compare against
+- metrics: the metrics you would report
+- significance_tests: leave this an empty list
+
+RULES
+- Output ONLY a single JSON object, no prose, no markdown fences.
+- Do NOT include any paper metadata (title, authors, year, ids, links).
+- Do NOT cite anything: the "citation" field must always be an empty string "".
+- Put a one-line justification for each choice in its "details" field.
+- "name" is the exact name of the dataset/baseline/metric; suffixes matter (e.g. ROUGE-1 vs ROUGE-L).
+
+OUTPUT SCHEMA (exactly this shape):
+{
+  "datasets":  [ { "name": "...", "citation": "", "details": "..." } ],
+  "baselines": [ { "name": "...", "citation": "", "details": "..." } ],
+  "metrics":   [ { "name": "...", "citation": "", "details": "..." } ],
+  "significance_tests": []
+}
+
+DISTILLED IDEA:
+{brief}

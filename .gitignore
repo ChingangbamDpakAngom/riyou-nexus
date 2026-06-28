@@ -1,0 +1,31 @@
+# Secrets
+.env
+
+# Raw PDFs are re-downloadable from the anthology; everything else is committed
+# for reproducibility (sections, frozen briefs, generations).
+data/papers/*.pdf
+
+# Generation cache
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environments
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

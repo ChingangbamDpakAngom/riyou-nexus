@@ -1,0 +1,57 @@
+"""The guard must remove every gold-category name and every result number from a brief."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from exdeval.scrub.gazetteer import Gazetteer
+from exdeval.scrub.guard import is_clean, strip_leakage
+
+LEAKY_BRIEF = (
+    "We propose a graph-based summariser. We evaluate on CNN/DailyMail and XSum, comparing against "
+    "BART and a Pointer-Generator baseline. Our model improves ROUGE-L by 2.3 points and reaches "
+    "41.2 ROUGE-1, with an F1 of 0.89 and BLEU of 30%. Retrieval scores P@10 of 0.7."
+)
+
+
+def test_strips_all_gold_terms_and_numbers(gazetteer: Gazetteer):
+    clean, removed = strip_leakage(LEAKY_BRIEF, gazetteer)
+
+    # Every gazetteer name is gone (suffix-preserving: ROUGE-L removed, not just ROUGE).
+    for name in [
+        "CNN/DailyMail",
+        "XSum",
+        "BART",
+        "Pointer-Generator",
+        "ROUGE-L",
+        "ROUGE-1",
+        "F1",
+        "BLEU",
+    ]:
+        assert name not in clean, f"leaked name survived: {name}"
+        assert name in removed, f"removed list missing: {name}"
+
+    # Result-shaped numbers are gone: decimals, percentages, and @k forms.
+    for number in ["2.3", "41.2", "0.89", "30%", "P@10", "0.7"]:
+        assert number not in clean, f"leaked number survived: {number}"
+
+    assert not is_clean(LEAKY_BRIEF, gazetteer)
+
+
+def test_clean_text_passes(gazetteer: Gazetteer):
+    benign = (
+        "We propose a graph-based method that models cross-sentence structure for summarisation."
+    )
+    clean, removed = strip_leakage(benign, gazetteer)
+    assert removed == []
+    assert is_clean(benign, gazetteer)
+    assert clean == benign
+
+
+def test_repo_lexicons_load_and_strip():
+    """The committed lexicons load and catch a canonical metric name."""
+    repo_lexicons = Path(__file__).resolve().parents[1] / "data" / "lexicons"
+    gz = Gazetteer.load(repo_lexicons)
+    assert gz.metrics  # non-empty
+    _, removed = strip_leakage("We report ROUGE-L and BERTScore.", gz)
+    assert "ROUGE-L" in removed

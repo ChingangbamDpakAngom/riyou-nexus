@@ -1,0 +1,86 @@
+# Riyou-Nexus — `llm-experiment-design-eval`
+
+> **Can AI design experiments that are rigorous enough to be trusted by humans?**
+> CS5917 — MSc Project in Artificial Intelligence, University of Aberdeen
+> Author: Deepak Angom Chingangbam (52535318) · Supervisor: Dr Wei Zhao
+
+A benchmark that measures whether an LLM can design experiments a human researcher would trust.
+This repository currently implements **Phase 0 (scaffold)** and **Phase 2 (Setup 1: idea-only)**.
+
+## Setup 1 in one breath
+
+An LLM reads a **distilled idea** of a paper (problem + proposed approach, with every evaluation
+specific removed) and proposes an experimental design — `datasets`, `baselines`, `metrics`, and
+`significance_tests` — in a fixed JSON schema. That prediction is later compared against the human
+authors' real design (the sealed *gold* annotation).
+
+**The single most important property: the answer must never leak into the input.** DeepSeek distils
+the idea (convenience, not trusted); a *deterministic* guard then strips any specific that survived.
+The rules are the contract; the model is not.
+
+## Pipeline
+
+```
+corpus_papers_list.md ──┐
+data/annotations/{stem}.json (gold filenames) ──┘ → data/manifest.csv  (paper_id, anthology_id, stem, title, url)
+   │  download        corpus/download.py     → data/papers/{stem}.pdf      (git-ignored)
+   │  extract         extract/sections.py    → data/sections/{stem}.json   (4 sections + sealed experimental)
+   │  distil          scrub/distil.py        → draft idea brief            (DeepSeek, reduce-only)
+   │  guard           scrub/guard.py         → cleaned brief + removed terms
+   │  verify + freeze cli verify             → data/inputs/setup1/{stem}.txt (human gate, committed)
+   │  generate        generate/run.py        → data/generations/setup1/{stem}.json (Gemini, temp 0)
+   ▼
+compared at the end against gold in data/annotations/{stem}.json  (eval lands in a later phase)
+```
+
+**Naming convention.** Every artifact is named `{stem}.{ext}`, where the **stem is the gold annotation
+filename minus `.json`** (e.g. `38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific`).
+The **join key is the integer serial** (digits before the first underscore = the corpus `paper_id`).
+`anthology_id` lives only *inside* each JSON record (it still derives the PDF URL); never in a filename.
+`data/manifest.csv` is the join table — rebuild it with `python scripts/build_manifest.py`.
+
+The **experimental section is gold-only** — extracted and sealed, never read or passed to any model.
+
+### Placing already-downloaded PDFs
+
+```bash
+python scripts/place_pdfs.py --src <your_pdf_folder>          # dry-run: reports matches
+python scripts/place_pdfs.py --src <your_pdf_folder> --apply  # copy into data/papers/{stem}.pdf
+```
+
+## Install
+
+```bash
+make setup           # pip install -e ".[dev]"
+cp .env.example .env # then fill in DEEPSEEK_API_KEY and GEMINI_API_KEY
+```
+
+Python 3.11+. PDF OCR fallback uses `pytesseract`, which needs the Tesseract binary installed locally.
+
+## CLI
+
+```bash
+exdeval download                 # md → data/papers/
+exdeval extract                  # PDFs → data/sections/
+exdeval distil   --setup 1       # sections → draft briefs (DeepSeek)
+exdeval verify   --setup 1       # show strip-diff per paper; mark frozen on sign-off
+exdeval generate --setup 1       # frozen briefs → data/generations/setup1/ (Gemini, temp 0)
+```
+
+## Configuration
+
+`config.yaml` is the single source of truth for a run (models, paths, temperature, prompt version).
+API keys come from `.env` only (names listed in `.env.example`); `.env` is git-ignored.
+
+## Tests
+
+```bash
+make test            # pytest, model clients mocked — no network
+make lint            # ruff + black --check
+```
+
+## Status
+
+See `docs/Progress_Tracker.md`. Setups 2–3, automatic evaluation, human eval, contamination checks
+and statistics are later phases; the architecture leaves clean seams for them (`run_setup1` is a thin
+wrapper over a shared path; `eval/` is a stub).

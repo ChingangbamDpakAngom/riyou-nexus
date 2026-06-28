@@ -1,0 +1,42 @@
+# Metric names for the leakage guard (data, not code — edit freely).
+# Suffixes matter: ROUGE-1, ROUGE-2, ROUGE-L are distinct items.
+ROUGE
+ROUGE-1
+ROUGE-2
+ROUGE-L
+ROUGE-W
+ROUGE-SU4
+BLEU
+BLEU-1
+BLEU-2
+BLEU-3
+BLEU-4
+sacreBLEU
+METEOR
+chrF
+chrF++
+TER
+BERTScore
+BARTScore
+MoverScore
+BLEURT
+CIDEr
+SPICE
+Perplexity
+Accuracy
+Precision
+Recall
+F1
+Macro-F1
+Micro-F1
+Exact Match
+EM
+MRR
+MAP
+NDCG
+Pearson
+Spearman
+Kendall
+WER
+CER
+COMET
