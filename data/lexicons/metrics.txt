@@ -40,3 +40,4 @@ Kendall
 WER
 CER
 COMET
+CEQ

@@ -40,3 +40,5 @@ SixT+
 BMRC
 SPLADE
 Nucleus sampling
+BM25
+TF-IDF
