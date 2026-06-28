@@ -40,10 +40,10 @@
 - ☑ `distil.py` (DeepSeek: abstract+intro → idea brief)
 - ☑ `guard.py` + `gazetteer.py` (deterministic strip)
 - ☑ `test_guard.py` (no gold term / result number survives)
-- ☐ Distil all 50 → draft briefs *(live run — needs API keys + PDFs)*
-- ☐ Human verify + freeze briefs → `data/inputs/setup1/` *(live run)*
+- ☑ Distil all 50 → draft briefs *(DeepSeek; guard stripped 11 terms)*
+- ☑ Human verify + freeze briefs → `data/inputs/setup1/` *(verify leak-gate vs gold = 0 residual leaks; frozen)*
 - ☑ `generate/run.py` + `client.py` (Gemini, temp 0, cache, validate)
-- ☐ Generate 50 → `data/generations/setup1/` *(live run — needs API keys + frozen briefs)*
+- ☐ Generate 50 → `data/generations/setup1/` *(live run — needs GEMINI_API_KEY)*
 - ◐ `02_leakage_and_setups.ipynb` supervisor demo *(authored + renders offline; auto-shows real sections/brief/output after the live run)*
 
 ## Phase 3 — Setups 2 & 3 (later)

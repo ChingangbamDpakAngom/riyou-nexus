@@ -35,3 +35,7 @@ BigBird
 Reformer
 Llama
 Mistral
+SixT
+SixT+
+BMRC
+SPLADE
