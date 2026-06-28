@@ -18,8 +18,8 @@ import re
 
 from .config import Config, load_config
 from .corpus.download import download_all, parse_paper_list
-from .extract.sections import Sections, extract_sections
-from .generate.run import load_papers, run_setup1
+from .extract.sections import extract_sections
+from .generate.run import load_papers, run_setup
 from .paths import (
     annotation_path,
     brief_path,
@@ -28,7 +28,7 @@ from .paths import (
     row_for_stem,
     sections_path,
 )
-from .scrub.distil import distil_idea
+from .scrub.distil import SETUP_DISTIL, distil_for_setup
 from .scrub.gazetteer import Gazetteer
 from .scrub.guard import strip_leakage
 
@@ -59,28 +59,30 @@ def cmd_extract(config: Config, _args: argparse.Namespace) -> None:
 
 
 def cmd_distil(config: Config, args: argparse.Namespace) -> None:
-    if args.setup != 1:
-        raise SystemExit(f"distil is only implemented for setup 1 (got {args.setup})")
+    setup = args.setup
+    if setup not in SETUP_DISTIL:
+        raise SystemExit(f"no distil spec for setup {setup} (have {sorted(SETUP_DISTIL)})")
     from .generate.client import build_distiller
 
     gz = Gazetteer.load(config.paths.lexicons)
     client = build_distiller(config)
-    inputs_dir = config.inputs_dir(1)
+    inputs_dir = config.inputs_dir(setup)
     inputs_dir.mkdir(parents=True, exist_ok=True)
 
     failures = 0
     for sec_path in sorted(config.paths.sections.glob("*.json")):
         stem = sec_path.stem
         try:
-            data = json.loads(sec_path.read_text(encoding="utf-8"))
-            sections = Sections(**data)
-            draft = distil_idea(sections.abstract, sections.introduction, client=client)
+            sections = json.loads(sec_path.read_text(encoding="utf-8"))
+            draft = distil_for_setup(setup, sections, client=client)
             clean, removed = strip_leakage(draft, gz)
-            draft_path(config, stem).write_text(clean, encoding="utf-8")
-            removed_path(config, stem).write_text(
+            draft_path(config, stem, setup=setup).write_text(clean, encoding="utf-8")
+            removed_path(config, stem, setup=setup).write_text(
                 json.dumps(removed, ensure_ascii=False, indent=2), encoding="utf-8"
             )
-            logger.info("distilled %s (guard removed %d terms)", stem, len(removed))
+            logger.info(
+                "distilled [setup %d] %s (guard removed %d terms)", setup, stem, len(removed)
+            )
         except Exception as exc:  # noqa: BLE001 - log and continue, never abort the batch
             failures += 1
             logger.error("FAILED to distil %s: %s", stem, exc)
@@ -112,19 +114,20 @@ def _leaked_gold_names(brief: str, gold_names: set[str]) -> list[str]:
 
 
 def cmd_verify(config: Config, args: argparse.Namespace) -> None:
-    if args.setup != 1:
-        raise SystemExit(f"verify is only implemented for setup 1 (got {args.setup})")
-    inputs_dir = config.inputs_dir(1)
+    setup = args.setup
+    inputs_dir = config.inputs_dir(setup)
     drafts = sorted(inputs_dir.glob("*.draft.txt"))
     if not drafts:
-        logger.warning("no draft briefs in %s — run `exdeval distil --setup 1` first", inputs_dir)
+        logger.warning(
+            "no draft briefs in %s — run `exdeval distil --setup %d` first", inputs_dir, setup
+        )
 
     leaky: dict[str, list[str]] = {}
     total_removed = 0
     for draft_file in drafts:
         stem = draft_file.name.removesuffix(".draft.txt")
         brief = draft_file.read_text(encoding="utf-8")
-        removed_file = removed_path(config, stem)
+        removed_file = removed_path(config, stem, setup=setup)
         removed = (
             json.loads(removed_file.read_text(encoding="utf-8")) if removed_file.is_file() else []
         )
@@ -153,7 +156,7 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
             raise SystemExit(1)
         for draft_file in drafts:
             stem = draft_file.name.removesuffix(".draft.txt")
-            brief_path(config, stem).write_text(
+            brief_path(config, stem, setup=setup).write_text(
                 draft_file.read_text(encoding="utf-8"), encoding="utf-8"
             )
         logger.info("FROZEN %d briefs -> %s", len(drafts), inputs_dir)
@@ -162,13 +165,12 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
 
 
 def cmd_generate(config: Config, args: argparse.Namespace) -> None:
-    if args.setup != 1:
-        raise SystemExit(f"generate is only implemented for setup 1 (got {args.setup})")
+    setup = args.setup
     papers = load_papers(config)
-    frozen = sorted(config.inputs_dir(1).glob("*.txt"))
+    frozen = sorted(config.inputs_dir(setup).glob("*.txt"))
     frozen = [p for p in frozen if not p.name.endswith(".draft.txt")]
     if not frozen:
-        logger.warning("no frozen briefs — run `exdeval verify --setup 1 --freeze` first")
+        logger.warning("no frozen briefs — run `exdeval verify --setup %d --freeze` first", setup)
     for brief_file in frozen:
         stem = brief_file.stem
         try:
@@ -176,7 +178,7 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
         except KeyError:
             logger.error("skip %s: stem not in manifest", stem)
             continue
-        run_setup1(stem, config=config, papers=papers)
+        run_setup(setup, stem, config=config, papers=papers)
 
 
 # --------------------------------------------------------------------------- parser

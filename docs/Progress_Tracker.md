@@ -46,10 +46,12 @@
 - ☐ Generate 50 → `data/generations/setup1/` *(live run — needs GEMINI_API_KEY)*
 - ◐ `02_leakage_and_setups.ipynb` supervisor demo *(authored + renders offline; auto-shows real sections/brief/output after the live run)*
 
-## Phase 3 — Setups 2 & 3 (later)
+## Phase 3 — Setups 2 & 3
 
-- ☐ Generalise to `run_setup(setup, ...)`; methodology input + prompt (Setup 2)
-- ☐ Related-work input + prompt (Setup 3)
+- ☑ Generalise to `run_setup(setup, ...)`; methodology input + prompt (Setup 2)
+- ☑ Methodology extraction hardened (0/50 empty); distil + leak-gated freeze of 50 Setup 2 method briefs
+- ☐ Generate 50 → `data/generations/setup2/` *(live run — needs GEMINI_API_KEY)*
+- ☐ Related-work input + prompt (Setup 3) *(needs related_work extraction hardening — 18/50 empty)*
 
 ## Phase 4 — Automatic evaluation (later)
 

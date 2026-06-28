@@ -36,3 +36,5 @@ SQuAD v1.1
 RACE
 DROP
 BoolQ
+e-CARE
+FairytaleQA

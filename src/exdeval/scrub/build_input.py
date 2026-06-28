@@ -1,23 +1,22 @@
 """Setup-aware input builder — the seam that keeps generation setup-agnostic.
 
-``build_setup1_input`` returns the frozen idea brief for a paper. Setups 2-3 add sibling builders
-(methodology input, related-work input); ``run.py`` calls the right one per setup and otherwise stays
-identical. This is what lets the notebooks later show all three setups through one code path.
+Every setup's generator input is a frozen, hand-verified brief at ``data/inputs/setup{n}/{stem}.txt``
+(Setup 1: idea brief; Setup 2: method brief). The brief is the *only* thing the generator sees, and
+it is already guarded + leak-checked + frozen. ``run.py`` resolves the right file per setup through
+``build_setup_input`` and otherwise stays identical across setups.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
+from .. import paths
+from ..config import Config
 
 
-def build_setup1_input(brief_path: Path) -> str:
-    """Read the frozen, hand-verified Setup 1 idea brief for a paper.
-
-    The brief is the *only* thing the generator sees in Setup 1; the file is already guarded + frozen.
-    """
-    brief_path = Path(brief_path)
-    if not brief_path.is_file():
+def build_setup_input(config: Config, stem: str, *, setup: int) -> str:
+    """Read the frozen, verified brief for ``stem`` under the given setup."""
+    brief = paths.brief_path(config, stem, setup=setup)
+    if not brief.is_file():
         raise FileNotFoundError(
-            f"Frozen Setup 1 brief not found: {brief_path}. Run distil + verify (freeze) first."
+            f"Frozen setup {setup} brief not found: {brief}. Run distil + verify --freeze first."
         )
-    return brief_path.read_text(encoding="utf-8").strip()
+    return brief.read_text(encoding="utf-8").strip()

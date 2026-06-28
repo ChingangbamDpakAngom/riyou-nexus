@@ -170,7 +170,10 @@ def segment_text(full_text: str) -> Sections:
     """Split a paper's full text into sections by walking headings top to bottom.
 
     Text before the first recognised heading (title / authors) is dropped; text under a ``_STOP``
-    heading (references etc.) is also dropped.
+    heading (references etc.) is also dropped. A ``_OTHER`` heading (numbered but unkeyworded) that
+    sits *between* the introduction and the experimental/References boundary is treated as
+    methodology — many method sections are named after the model/task and match no keyword — while
+    ``_OTHER`` headings before the intro or after the experiments are still discarded.
     """
     buffer: dict[str, list[str]] = {
         "abstract": [],
@@ -180,6 +183,8 @@ def segment_text(full_text: str) -> Sections:
         "experimental": [],
     }
     current: str | None = None
+    seen_intro = False
+    seen_experimental = False
 
     for raw_line in full_text.splitlines():
         line = raw_line.rstrip()
@@ -187,8 +192,17 @@ def segment_text(full_text: str) -> Sections:
             continue
         heading = _classify_heading(line)
         if heading is not None:
-            # _STOP and _OTHER both end the current section; only real sections resume accumulation.
-            current = heading if heading not in (_STOP, _OTHER) else None
+            if heading == _STOP:
+                current = None
+            elif heading == _OTHER:
+                # An unclassified numbered section in the body is most likely the method.
+                current = "methodology" if (seen_intro and not seen_experimental) else None
+            else:
+                current = heading
+                if heading in ("introduction", "related_work"):
+                    seen_intro = True
+                elif heading == "experimental":
+                    seen_experimental = True
             continue
         if current is not None and not _is_noise(line):
             buffer[current].append(line)
