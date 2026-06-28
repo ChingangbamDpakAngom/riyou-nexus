@@ -51,7 +51,10 @@
 - ☑ Generalise to `run_setup(setup, ...)`; methodology input + prompt (Setup 2)
 - ☑ Methodology extraction hardened (0/50 empty); distil + leak-gated freeze of 50 Setup 2 method briefs
 - ☐ Generate 50 → `data/generations/setup2/` *(live run — needs GEMINI_API_KEY)*
-- ☐ Related-work input + prompt (Setup 3) *(needs related_work extraction hardening — 18/50 empty)*
+- ☑ Related-work extraction hardened (related_work empty 18→5; subsections now inherit their parent
+  section, so `2.1`/`2.2` under "Related Work" stay related_work). The remaining 5 papers fold related
+  work into the introduction (no separate section).
+- ☐ Setup 3: distil spec (related_work) + `setup3.v1` prompt + generate *(reuses `run_setup`)*
 
 ## Phase 4 — Automatic evaluation (later)
 
