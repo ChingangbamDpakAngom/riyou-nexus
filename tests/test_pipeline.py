@@ -80,7 +80,7 @@ def test_full_setup1_pipeline_offline(tmp_config, monkeypatch):
     assert "CNN/DailyMail" not in draft and "41.2" not in draft
 
     # verify --freeze → frozen brief committed
-    cmd_verify(tmp_config, argparse.Namespace(setup=1, freeze=True))
+    cmd_verify(tmp_config, argparse.Namespace(setup=1, freeze=True, show_briefs=False))
     assert brief_path(tmp_config, SAPGRAPH_STEM).is_file()
 
     # generate (mock Gemini) → schema-valid record with metadata + blanked citations

@@ -14,12 +14,14 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 
 from .config import Config, load_config
 from .corpus.download import download_all, parse_paper_list
 from .extract.sections import Sections, extract_sections
 from .generate.run import load_papers, run_setup1
 from .paths import (
+    annotation_path,
     brief_path,
     draft_path,
     removed_path,
@@ -66,17 +68,47 @@ def cmd_distil(config: Config, args: argparse.Namespace) -> None:
     inputs_dir = config.inputs_dir(1)
     inputs_dir.mkdir(parents=True, exist_ok=True)
 
+    failures = 0
     for sec_path in sorted(config.paths.sections.glob("*.json")):
         stem = sec_path.stem
-        data = json.loads(sec_path.read_text(encoding="utf-8"))
-        sections = Sections(**data)
-        draft = distil_idea(sections.abstract, sections.introduction, client=client)
-        clean, removed = strip_leakage(draft, gz)
-        draft_path(config, stem).write_text(clean, encoding="utf-8")
-        removed_path(config, stem).write_text(
-            json.dumps(removed, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        logger.info("distilled %s (guard removed %d terms)", stem, len(removed))
+        try:
+            data = json.loads(sec_path.read_text(encoding="utf-8"))
+            sections = Sections(**data)
+            draft = distil_idea(sections.abstract, sections.introduction, client=client)
+            clean, removed = strip_leakage(draft, gz)
+            draft_path(config, stem).write_text(clean, encoding="utf-8")
+            removed_path(config, stem).write_text(
+                json.dumps(removed, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            logger.info("distilled %s (guard removed %d terms)", stem, len(removed))
+        except Exception as exc:  # noqa: BLE001 - log and continue, never abort the batch
+            failures += 1
+            logger.error("FAILED to distil %s: %s", stem, exc)
+    if failures:
+        logger.warning("distil finished with %d failure(s) — re-run to retry them", failures)
+
+
+def _gold_answer_names(config: Config, stem: str) -> set[str]:
+    """Names (>=3 chars) in a paper's GOLD design — used ONLY to QA briefs, never to feed a model."""
+    path = annotation_path(config, stem)
+    if not path.is_file():
+        return set()
+    design = json.loads(path.read_text(encoding="utf-8")).get("experimental_design", {})
+    names: set[str] = set()
+    for category in ("datasets", "baselines", "metrics", "significance_tests"):
+        for item in design.get(category, []):
+            name = (item.get("name") or "").strip()
+            if len(name) >= 3:
+                names.add(name)
+    return names
+
+
+def _leaked_gold_names(brief: str, gold_names: set[str]) -> list[str]:
+    """Gold answer names that survive in a brief (word-boundary, case-insensitive) — i.e. leaks."""
+    lowered = brief.lower()
+    return sorted(
+        n for n in gold_names if re.search(rf"(?<!\w){re.escape(n.lower())}(?!\w)", lowered)
+    )
 
 
 def cmd_verify(config: Config, args: argparse.Namespace) -> None:
@@ -87,23 +119,46 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
     if not drafts:
         logger.warning("no draft briefs in %s — run `exdeval distil --setup 1` first", inputs_dir)
 
+    leaky: dict[str, list[str]] = {}
+    total_removed = 0
     for draft_file in drafts:
         stem = draft_file.name.removesuffix(".draft.txt")
+        brief = draft_file.read_text(encoding="utf-8")
         removed_file = removed_path(config, stem)
         removed = (
             json.loads(removed_file.read_text(encoding="utf-8")) if removed_file.is_file() else []
         )
-        print(f"\n=== {stem} ===")
-        print(f"removed ({len(removed)}): {removed}")
-        print("--- brief ---")
-        print(draft_file.read_text(encoding="utf-8"))
-        if args.freeze:
-            frozen = brief_path(config, stem)
-            frozen.write_text(draft_file.read_text(encoding="utf-8"), encoding="utf-8")
-            logger.info("FROZEN %s -> %s", stem, frozen.name)
+        total_removed += len(removed)
+        leaks = _leaked_gold_names(brief, _gold_answer_names(config, stem))
+        if leaks:
+            leaky[stem] = leaks
+            print(f"[LEAK] {stem}  -> gold names still present: {leaks}")
+        else:
+            print(f"[ ok ] {stem}  (guard removed {len(removed)})")
+        if args.show_briefs:
+            print("       " + " ".join(brief.split()))
 
-    if not args.freeze and drafts:
-        print("\nReview the briefs above, then re-run with --freeze to commit the frozen inputs.")
+    print(
+        f"\n{len(drafts)} briefs · {total_removed} terms guarded · {len(leaky)} with residual leaks"
+    )
+
+    if args.freeze:
+        if leaky:
+            print("\nREFUSING to freeze — these briefs still contain a gold answer name:")
+            for stem, names in leaky.items():
+                print(f"  {stem}: {names}")
+            print(
+                "Add the names to data/lexicons/ and re-run distil (or re-guard), then verify again."
+            )
+            raise SystemExit(1)
+        for draft_file in drafts:
+            stem = draft_file.name.removesuffix(".draft.txt")
+            brief_path(config, stem).write_text(
+                draft_file.read_text(encoding="utf-8"), encoding="utf-8"
+            )
+        logger.info("FROZEN %d briefs -> %s", len(drafts), inputs_dir)
+    elif drafts:
+        print("Review above, then re-run with --freeze to commit the frozen inputs.")
 
 
 def cmd_generate(config: Config, args: argparse.Namespace) -> None:
@@ -141,9 +196,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_distil.add_argument("--setup", type=int, default=1)
     p_distil.set_defaults(func=cmd_distil)
 
-    p_verify = sub.add_parser("verify", help="show strip-diff; freeze briefs with --freeze")
+    p_verify = sub.add_parser("verify", help="leak-check briefs; freeze with --freeze")
     p_verify.add_argument("--setup", type=int, default=1)
     p_verify.add_argument("--freeze", action="store_true", help="commit drafts as frozen inputs")
+    p_verify.add_argument("--show-briefs", action="store_true", help="print each brief's full text")
     p_verify.set_defaults(func=cmd_verify)
 
     p_generate = sub.add_parser("generate", help="frozen briefs -> generations (Gemini)")
