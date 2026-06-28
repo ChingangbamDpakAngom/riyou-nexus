@@ -15,7 +15,7 @@ paths:
   cache: .cache                 # content-hash generation cache
 
 models:
-  distiller: deepseek-chat      # DeepSeek distils the idea brief (convenience, not trusted)
+  distiller: deepseek-v4-flash  # DeepSeek distils the idea brief (legacy alias deepseek-chat EOL 2026-07-24)
   generator: gemini-2.5-flash   # Gemini designs the experiment (temperature 0)
 
 # OpenAI-compatible endpoint used for the DeepSeek client.
