@@ -21,9 +21,9 @@ from pydantic import ValidationError
 
 from ..config import Config
 from ..corpus.download import parse_paper_list
-from ..paths import brief_path, generation_path, row_for_stem
+from ..paths import generation_path, row_for_stem
 from ..schemas import ExperimentalDesign, GenerationRecord, PaperRecord
-from ..scrub.build_input import build_setup1_input
+from ..scrub.build_input import build_setup_input
 from .client import DiskCache, ModelClient, build_generator, content_hash
 
 logger = logging.getLogger(__name__)
@@ -35,6 +35,14 @@ def load_papers(config: Config) -> dict[str, PaperRecord]:
     """Index the corpus list by anthology id (the canonical key for metadata attachment)."""
     papers = parse_paper_list(config.paths.corpus_list)
     return {p.anthology_id: p for p in papers}
+
+
+def prompt_version_for(config: Config, setup: int) -> str:
+    """The generate prompt version configured for a setup (e.g. ``setup1.v1``)."""
+    try:
+        return getattr(config.prompts, f"setup{setup}")
+    except AttributeError as exc:
+        raise ValueError(f"no prompt configured for setup {setup}") from exc
 
 
 def load_prompt(prompt_version: str) -> str:
@@ -83,18 +91,21 @@ def _generate_design(
     raise RuntimeError(f"Generation failed to produce valid JSON after retries: {last_error}")
 
 
-def run_setup1(
+def run_setup(
+    setup: int,
     stem: str,
     *,
     config: Config,
     client: ModelClient | None = None,
     papers: dict[str, PaperRecord] | None = None,
 ) -> GenerationRecord:
-    """Generate (or load from cache) the Setup 1 design for one paper (keyed by ``stem``) and persist it.
+    """Generate (or load from cache) one paper's design for ``setup`` (keyed by ``stem``) and persist it.
 
-    The stem is the filename authority; the manifest joins it to the corpus ``PaperRecord`` (whose
-    ``anthology_id`` is the lookup key) for the metadata the pipeline attaches. ``client`` is
-    injectable so tests pass a mock; in production it defaults to the Gemini generator.
+    Setup-agnostic: the only per-setup differences are the frozen input file, the generate prompt
+    version, and the output directory — all resolved from ``setup``. The stem is the filename
+    authority; the manifest joins it to the corpus ``PaperRecord`` (whose ``anthology_id`` is the
+    lookup key) for the metadata the pipeline attaches. ``client`` is injectable so tests pass a mock;
+    in production it defaults to the Gemini generator.
     """
     if papers is None:
         papers = load_papers(config)
@@ -105,12 +116,12 @@ def run_setup1(
         )
     paper = papers[row.anthology_id]
 
-    input_text = build_setup1_input(brief_path(config, stem))
-    prompt_version = config.prompts.setup1
+    input_text = build_setup_input(config, stem, setup=setup)
+    prompt_version = prompt_version_for(config, setup)
     generator_model = client.model if client is not None else config.models.generator
 
     cache_key = content_hash(input_text, prompt_version, generator_model)
-    out_path = generation_path(config, stem)
+    out_path = generation_path(config, stem, setup=setup)
 
     # True no-op: an existing record produced from the same input/prompt/model.
     if out_path.is_file():
@@ -136,7 +147,7 @@ def run_setup1(
         **paper.model_dump(),
         experimental_design=design,
         provenance={
-            "setup": 1,
+            "setup": setup,
             "generator_model": generator_model,
             "distiller_model": config.models.distiller,
             "prompt_version": prompt_version,
@@ -148,3 +159,14 @@ def run_setup1(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(record.model_dump_json(indent=2), encoding="utf-8")
     return record
+
+
+def run_setup1(
+    stem: str,
+    *,
+    config: Config,
+    client: ModelClient | None = None,
+    papers: dict[str, PaperRecord] | None = None,
+) -> GenerationRecord:
+    """Thin Setup 1 wrapper over :func:`run_setup` (kept for callers/tests)."""
+    return run_setup(1, stem, config=config, client=client, papers=papers)
