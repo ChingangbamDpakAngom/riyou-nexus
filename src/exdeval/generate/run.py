@@ -1,0 +1,150 @@
+"""Build input → call generator → validate → attach metadata + provenance → store.
+
+``run_setup1`` is intentionally thin so Setups 2-3 can later collapse into a shared
+``run_setup(setup, ...)`` that differs only in which input builder and prompt template it uses.
+
+Determinism + reproducibility: generation runs at temperature 0 and is keyed by
+``content_hash(input_text + prompt_version + generator_model)``. A re-run with unchanged input,
+prompt and model is a no-op (cache hit); the model output is also disk-cached so the network is hit
+at most once per (input, prompt, model).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from datetime import UTC, datetime
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from ..config import Config
+from ..corpus.download import parse_paper_list
+from ..paths import brief_path, generation_path, row_for_stem
+from ..schemas import ExperimentalDesign, GenerationRecord, PaperRecord
+from ..scrub.build_input import build_setup1_input
+from .client import DiskCache, ModelClient, build_generator, content_hash
+
+logger = logging.getLogger(__name__)
+
+PROMPTS_DIR = Path(__file__).parent / "prompts"
+
+
+def load_papers(config: Config) -> dict[str, PaperRecord]:
+    """Index the corpus list by anthology id (the canonical key for metadata attachment)."""
+    papers = parse_paper_list(config.paths.corpus_list)
+    return {p.anthology_id: p for p in papers}
+
+
+def load_prompt(prompt_version: str) -> str:
+    """Read the versioned prompt template, e.g. ``setup1.v1`` → ``prompts/setup1.v1.txt``."""
+    path = PROMPTS_DIR / f"{prompt_version}.txt"
+    if not path.is_file():
+        raise FileNotFoundError(f"Prompt template not found: {path}")
+    return path.read_text(encoding="utf-8")
+
+
+def _extract_json(raw: str) -> dict:
+    """Pull a JSON object out of a model response, tolerating ```json fences / stray prose."""
+    text = raw.strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.IGNORECASE | re.MULTILINE)
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1 or end < start:
+        raise ValueError("No JSON object found in model response")
+    return json.loads(text[start : end + 1])
+
+
+def _parse_design(raw: str) -> ExperimentalDesign:
+    """Parse + validate the model's design block, forcing every prediction's citation empty."""
+    design = ExperimentalDesign.model_validate(_extract_json(raw))
+    for category in (design.datasets, design.baselines, design.metrics, design.significance_tests):
+        for item in category:
+            item.citation = ""  # predictions never carry citations; never scored
+    return design
+
+
+def _generate_design(
+    client: ModelClient, prompt: str, *, max_retries: int
+) -> tuple[ExperimentalDesign, str]:
+    """Call the model and parse; retry once on malformed JSON, then fail loudly.
+
+    Returns the validated design together with the raw response that produced it (so the caller can
+    cache the exact text that parsed cleanly).
+    """
+    last_error: Exception | None = None
+    for attempt in range(max_retries + 1):
+        raw = client.complete(prompt)
+        try:
+            return _parse_design(raw), raw
+        except (ValueError, ValidationError, json.JSONDecodeError) as exc:
+            last_error = exc
+            logger.warning("malformed generation (attempt %d): %s", attempt + 1, exc)
+    raise RuntimeError(f"Generation failed to produce valid JSON after retries: {last_error}")
+
+
+def run_setup1(
+    stem: str,
+    *,
+    config: Config,
+    client: ModelClient | None = None,
+    papers: dict[str, PaperRecord] | None = None,
+) -> GenerationRecord:
+    """Generate (or load from cache) the Setup 1 design for one paper (keyed by ``stem``) and persist it.
+
+    The stem is the filename authority; the manifest joins it to the corpus ``PaperRecord`` (whose
+    ``anthology_id`` is the lookup key) for the metadata the pipeline attaches. ``client`` is
+    injectable so tests pass a mock; in production it defaults to the Gemini generator.
+    """
+    if papers is None:
+        papers = load_papers(config)
+    row = row_for_stem(stem, config=config)
+    if row.anthology_id not in papers:
+        raise KeyError(
+            f"{row.anthology_id} (stem {stem}) not found in corpus list {config.paths.corpus_list}"
+        )
+    paper = papers[row.anthology_id]
+
+    input_text = build_setup1_input(brief_path(config, stem))
+    prompt_version = config.prompts.setup1
+    generator_model = client.model if client is not None else config.models.generator
+
+    cache_key = content_hash(input_text, prompt_version, generator_model)
+    out_path = generation_path(config, stem)
+
+    # True no-op: an existing record produced from the same input/prompt/model.
+    if out_path.is_file():
+        existing = GenerationRecord.model_validate_json(out_path.read_text(encoding="utf-8"))
+        if existing.provenance.get("input_hash") == cache_key:
+            logger.info("skip   %s (cache hit, unchanged)", stem)
+            return existing
+
+    cache = DiskCache(config.paths.cache)
+    cached = cache.get(cache_key)
+    if cached is not None:
+        design = _parse_design(cached["response"])
+        logger.info("reuse  %s (cached model response)", stem)
+    else:
+        if client is None:
+            client = build_generator(config)
+        prompt = load_prompt(prompt_version).replace("{brief}", input_text)
+        design, raw = _generate_design(client, prompt, max_retries=config.generation.max_retries)
+        cache.set(cache_key, {"response": raw})  # cache only the response that validated
+        logger.info("ok     %s (generated)", stem)
+
+    record = GenerationRecord(
+        **paper.model_dump(),
+        experimental_design=design,
+        provenance={
+            "setup": 1,
+            "generator_model": generator_model,
+            "distiller_model": config.models.distiller,
+            "prompt_version": prompt_version,
+            "input_hash": cache_key,
+            "generated_at": datetime.now(UTC).isoformat(),
+        },
+    )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(record.model_dump_json(indent=2), encoding="utf-8")
+    return record

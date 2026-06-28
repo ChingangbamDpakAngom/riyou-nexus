@@ -1,0 +1,68 @@
+"""Heading-driven section segmentation: numbered + named headings, References stop, title drop."""
+
+from __future__ import annotations
+
+from exdeval.extract.sections import segment_text
+
+PAPER = """A Cool Paper Title Spanning The Page
+Jane Doe, John Smith
+Abstract
+We propose a method for the task.
+It works well.
+1 Introduction
+The problem is hard and important.
+2 Related Work
+Prior approaches did other things.
+3 Approach
+Our model uses a graph encoder.
+4 Experiments
+We evaluate on three datasets.
+References
+Doe, J. (2020). Some cited paper. ACL.
+Smith, J. (2019). Another reference. EMNLP.
+"""
+
+
+def test_segments_all_sections():
+    s = segment_text(PAPER)
+    assert s.abstract.startswith("We propose a method")
+    assert "It works well." in s.abstract
+    assert s.introduction.startswith("The problem is hard")
+    assert s.related_work.startswith("Prior approaches")
+    assert s.methodology.startswith("Our model uses")
+    assert s.experimental.startswith("We evaluate on three datasets")
+
+
+def test_title_and_authors_dropped():
+    s = segment_text(PAPER)
+    # Text before the first recognised heading is not assigned to any section.
+    for body in (s.abstract, s.introduction, s.methodology, s.related_work, s.experimental):
+        assert "Cool Paper Title" not in body
+        assert "Jane Doe" not in body
+
+
+def test_experimental_is_found_but_excluded_from_model_facing():
+    s = segment_text(PAPER)
+    # The experimental region is located (used to bound the other sections in-memory)...
+    assert s.experimental.startswith("We evaluate on three datasets")
+    # ...but model_facing() — the ONLY thing `exdeval extract` persists — must never expose it.
+    facing = s.model_facing()
+    assert set(facing) == {"abstract", "introduction", "methodology", "related_work"}
+    assert "experimental" not in facing
+    assert all("We evaluate on three datasets" not in v for v in facing.values())
+
+
+def test_references_do_not_leak_into_a_section():
+    s = segment_text(PAPER)
+    # The References block must stop accumulation — none of its lines land in experimental.
+    for body in (s.abstract, s.introduction, s.methodology, s.related_work, s.experimental):
+        assert "cited paper" not in body
+        assert "Another reference" not in body
+
+
+def test_body_lines_are_not_mistaken_for_headings():
+    text = "1 Introduction\nWe propose a model that works.\nThis sentence is short.\n"
+    s = segment_text(text)
+    # Short, clean body lines must remain in the section, not be swallowed as headings.
+    assert "We propose a model that works." in s.introduction
+    assert "This sentence is short." in s.introduction

@@ -1,0 +1,38 @@
+# Dataset names for the leakage guard (data, not code — edit freely).
+# One name per line; '#' lines and blanks are ignored. Suffixes are discriminating.
+CNN/DailyMail
+CNN / Daily Mail
+XSum
+Gigaword
+NEWSROOM
+Multi-News
+PubMed
+arXiv
+BigPatent
+SAMSum
+DialogSum
+SQuAD
+SQuAD 2.0
+Natural Questions
+TriviaQA
+HotpotQA
+GLUE
+SuperGLUE
+MNLI
+SNLI
+QQP
+SST-2
+CoLA
+WMT14
+WMT16
+IWSLT
+CoNLL-2003
+OntoNotes
+WikiText-103
+Penn Treebank
+ImageNet
+COCO
+SQuAD v1.1
+RACE
+DROP
+BoolQ
