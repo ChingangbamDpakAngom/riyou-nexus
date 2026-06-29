@@ -43,7 +43,8 @@
 - ☑ Distil all 50 → draft briefs *(DeepSeek; guard stripped 11 terms)*
 - ☑ Human verify + freeze briefs → `data/inputs/setup1/` *(verify leak-gate vs gold = 0 residual leaks; frozen)*
 - ☑ `generate/run.py` + `client.py` (Gemini, temp 0, cache, validate)
-- ☐ Generate 50 → `data/generations/setup1/` *(live run — needs GEMINI_API_KEY)*
+- ☑ **Generate 50 → `data/generations/setup1/`** (Gemini; 50/50 schema-valid, citations empty, sig-tests
+  empty). Raw gold-recall: datasets 31% · metrics 45% · baselines 18%; 48/50 papers ≥1 overlap.
 - ◐ `02_leakage_and_setups.ipynb` supervisor demo *(authored + renders offline; auto-shows real sections/brief/output after the live run)*
 
 ## Phase 3 — Setups 2 & 3
