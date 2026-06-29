@@ -18,6 +18,7 @@ import re
 
 from .config import Config, load_config
 from .corpus.download import download_all, parse_paper_list
+from .eval.metrics import evaluate
 from .extract.sections import extract_sections
 from .generate.run import load_papers, run_setup
 from .paths import (
@@ -181,6 +182,40 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
         run_setup(setup, stem, config=config, papers=papers)
 
 
+def _load_designs(directory) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for f in sorted(directory.glob("*.json")):
+        out[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("experimental_design", {})
+    return out
+
+
+def cmd_eval(config: Config, args: argparse.Namespace) -> None:
+    setup = args.setup
+    gz = Gazetteer.load(config.paths.lexicons)
+    gold = _load_designs(config.paths.annotations)
+    pred = _load_designs(config.generations_dir(setup))
+    if not pred:
+        logger.warning(
+            "no generations for setup %d — run `exdeval generate --setup %d` first", setup, setup
+        )
+        return
+
+    report = evaluate(gold, pred, aliases=gz.aliases)
+    out = config.root / "results" / "reports" / f"setup{setup}_metrics.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"\nSetup {setup} — name-set match P/R/F1 over {report['n_papers']} papers")
+    print(f"  {'category':10s} {'P':>6} {'R':>6} {'F1':>6}   tp/fp/fn   macro-F1")
+    for cat, d in report["per_category"].items():
+        m = d["micro"]
+        print(
+            f"  {cat:10s} {m['precision']:.3f} {m['recall']:.3f} {m['f1']:.3f}   "
+            f"{m['tp']}/{m['fp']}/{m['fn']}   {d['macro_f1']:.3f}"
+        )
+    print(f"\nwrote {out}")
+
+
 # --------------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -207,6 +242,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_generate = sub.add_parser("generate", help="frozen briefs -> generations (Gemini)")
     p_generate.add_argument("--setup", type=int, default=1)
     p_generate.set_defaults(func=cmd_generate)
+
+    p_eval = sub.add_parser("eval", help="score generations vs gold (name-set P/R/F1)")
+    p_eval.add_argument("--setup", type=int, default=1)
+    p_eval.set_defaults(func=cmd_eval)
 
     return parser
 
