@@ -30,6 +30,7 @@ from .paths import (
     row_for_stem,
     sections_path,
 )
+from .pipeline import STAGES, run_pipeline
 from .scrub.distil import SETUP_DISTIL, distil_for_setup
 from .scrub.gazetteer import Gazetteer
 from .scrub.guard import strip_leakage
@@ -217,6 +218,11 @@ def cmd_eval(config: Config, args: argparse.Namespace) -> None:
     print(f"\nwrote {out}")
 
 
+def cmd_run(config: Config, args: argparse.Namespace) -> None:
+    """Run the whole pipeline end to end (download → … → eval), or a slice via --start/--stop."""
+    run_pipeline(config, setup=args.setup, start=args.start, stop=args.stop)
+
+
 # --------------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -247,6 +253,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval = sub.add_parser("eval", help="score generations vs gold (name-set P/R/F1)")
     p_eval.add_argument("--setup", type=int, default=1)
     p_eval.set_defaults(func=cmd_eval)
+
+    p_run = sub.add_parser(
+        "run", help="run the whole pipeline end to end (download -> ... -> eval)"
+    )
+    p_run.add_argument("--setup", type=int, default=1)
+    p_run.add_argument("--start", choices=STAGES, default="download", help="first stage to run")
+    p_run.add_argument("--stop", choices=STAGES, default="eval", help="last stage to run")
+    p_run.set_defaults(func=cmd_run)
 
     return parser
 

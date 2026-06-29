@@ -1,0 +1,118 @@
+"""One-command, end-to-end pipeline runner.
+
+Chains the same stage functions the ``exdeval`` CLI exposes as separate verbs —
+``download → extract → distil → freeze → generate → eval`` — so a user runs the whole Setup pipeline
+at once instead of typing six commands in the right order. There is no new pipeline logic here; each
+stage is exactly the CLI's ``cmd_*`` function.
+
+Network/keys: ``download`` fetches PDFs (internet); ``distil`` and ``generate`` call Gemini and need
+``GEMINI_API_KEY``. The ``freeze`` stage is ``verify --freeze`` — it honours the leak-gate and aborts
+the whole run if any brief still contains a gold answer name.
+
+    python run_pipeline.py                   # full Setup 1 run: download → … → eval
+    python run_pipeline.py --setup 2
+    python run_pipeline.py --start generate   # reuse frozen briefs: generate + eval only
+    exdeval run --start freeze --stop eval     # same idea, via the installed console script
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+
+from .config import Config, load_config
+
+logger = logging.getLogger("exdeval.run")
+
+# The pipeline, in order. ``freeze`` is ``verify --freeze`` (the leak-gate that commits the inputs).
+STAGES: tuple[str, ...] = ("download", "extract", "distil", "freeze", "generate", "eval")
+
+# Stages that call a model and therefore need GEMINI_API_KEY (``download`` needs the net, not a key).
+_KEYED_STAGES = frozenset({"distil", "generate"})
+
+
+def stage_slice(start: str, stop: str) -> list[str]:
+    """The inclusive list of stages from ``start`` to ``stop``, validated and kept in pipeline order."""
+    for name in (start, stop):
+        if name not in STAGES:
+            raise ValueError(f"unknown stage {name!r}; choose from {', '.join(STAGES)}")
+    i, j = STAGES.index(start), STAGES.index(stop)
+    if i > j:
+        raise ValueError(f"--start {start!r} comes after --stop {stop!r} in the pipeline")
+    return list(STAGES[i : j + 1])
+
+
+def _run_stage(stage: str, config: Config, setup: int) -> None:
+    """Dispatch one stage to its CLI command (imported lazily to avoid a cli ↔ pipeline cycle)."""
+    from . import cli
+
+    if stage == "download":
+        cli.cmd_download(config, argparse.Namespace())
+    elif stage == "extract":
+        cli.cmd_extract(config, argparse.Namespace())
+    elif stage == "distil":
+        cli.cmd_distil(config, argparse.Namespace(setup=setup))
+    elif stage == "freeze":
+        cli.cmd_verify(config, argparse.Namespace(setup=setup, freeze=True, show_briefs=False))
+    elif stage == "generate":
+        cli.cmd_generate(config, argparse.Namespace(setup=setup))
+    elif stage == "eval":
+        cli.cmd_eval(config, argparse.Namespace(setup=setup))
+    else:  # pragma: no cover - stage_slice already rejects unknown names
+        raise ValueError(f"unknown stage {stage!r}")
+
+
+def run_pipeline(
+    config: Config, *, setup: int = 1, start: str = "download", stop: str = "eval"
+) -> list[str]:
+    """Run the stages ``start``..``stop`` (inclusive) for one setup, in order; return the stages run.
+
+    Fails fast with one clear message if a model stage is selected without ``GEMINI_API_KEY`` set, so
+    the user is not left waiting through ``download``/``extract`` only to error at ``distil``.
+    """
+    stages = stage_slice(start, stop)
+
+    missing_key_stages = sorted(_KEYED_STAGES.intersection(stages))
+    if missing_key_stages and not os.environ.get("GEMINI_API_KEY"):
+        raise SystemExit(
+            f"GEMINI_API_KEY is not set, but this run includes model stage(s): "
+            f"{', '.join(missing_key_stages)}.\n"
+            "Copy .env.example to .env and fill it in, or run an offline slice "
+            "(e.g. `--start eval`, or `--start freeze --stop eval`)."
+        )
+
+    logger.info("pipeline: %s   (setup %d)", " -> ".join(stages), setup)
+    for stage in stages:
+        logger.info("===== %s =====", stage)
+        _run_stage(stage, config, setup)
+    logger.info("pipeline complete: %s", " -> ".join(stages))
+    return stages
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="exdeval-run",
+        description="Run the whole leakage-guarded pipeline end to end (download -> ... -> eval).",
+    )
+    parser.add_argument("--config", default="config.yaml", help="path to config.yaml")
+    parser.add_argument("--setup", type=int, default=1, help="which setup to run (default: 1)")
+    parser.add_argument(
+        "--start", choices=STAGES, default="download", help="first stage to run (default: download)"
+    )
+    parser.add_argument(
+        "--stop", choices=STAGES, default="eval", help="last stage to run (default: eval)"
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    args = build_parser().parse_args(argv)
+    config = load_config(args.config)
+    run_pipeline(config, setup=args.setup, start=args.start, stop=args.stop)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
