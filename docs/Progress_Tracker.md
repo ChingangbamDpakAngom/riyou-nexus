@@ -13,7 +13,7 @@
 | 19 Jun 2026 | Project plan (formative) | ☑ |
 | 26 Jun 2026 | Ethical check | ☑ |
 | ~6 Jul 2026 | Annotation reliability week — settle significance-test scope with Dr Zhao before this | ◐ |
-| w/c 20 Jul | First automatic results | ◐ (ahead: 50 Setup 1 designs generated; raw gold-overlap measured — datasets 31% / metrics 45% / baselines 18%. Proper P/R/F1 pending Phase-4 matcher) |
+| w/c 20 Jul | First automatic results | ☑ **ahead** — 50 Setup 1 designs scored: datasets F1 0.283 · metrics F1 0.286 · baselines F1 0.175 (`results/reports/setup1_metrics.json`) |
 | w/c 27 Jul | Human eval + reliability complete | ☐ |
 | **21 Aug 2026** | **Full submission** (report, source, abstract, code printout, thesis PDF) | ☐ |
 
@@ -57,11 +57,13 @@
   work into the introduction (no separate section).
 - ☐ Setup 3: distil spec (related_work) + `setup3.v1` prompt + generate *(reuses `run_setup`)*
 
-## Phase 4 — Automatic evaluation (later)
+## Phase 4 — Automatic evaluation
 
-- ☐ Name-set matching: exact → alias table → guarded fuzzy, each gold item matched once
-- ☐ Per-category Precision / Recall / F1
-- ☐ First results table
+- ☑ Name-set matching: exact → alias table → guarded fuzzy, suffix-preserving, each gold item matched once (`eval/matching.py`)
+- ☑ Per-category Precision / Recall / F1, micro + macro (`eval/metrics.py`, `exdeval eval`)
+- ☑ **First results table (Setup 1, 50 papers):** datasets F1 0.283 (P .280/R .286) · metrics F1 0.286
+  (P .236/R .362) · baselines F1 0.175 (P .229/R .141) → `results/reports/setup1_metrics.json`
+- ☐ Setup 2 / 3 results (after their generations)
 
 ## Phase 5 — Human eval, contamination & statistics (later)
 
