@@ -29,6 +29,17 @@ dev = [
     "ruff>=0.5,<1",
     "black>=24.0,<26",
 ]
+# Presentation/demo stack: the Setup 1 walkthrough notebook (notebooks/02_setup1_end_to_end.ipynb)
+# and the tooling to run it live or execute it headless. Not needed by the core pipeline.
+notebook = [
+    "jupyterlab>=4.0",
+    "ipykernel>=6.0",
+    "nbformat>=5.9",
+    "nbconvert>=7.0",
+    "nbclient>=0.9",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+]
 
 [project.scripts]
 exdeval = "exdeval.cli:main"

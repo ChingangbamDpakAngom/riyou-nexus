@@ -84,6 +84,27 @@ def _require_env(name: str) -> str:
     return value
 
 
+def find_project_root(start: str | Path | None = None) -> Path:
+    """Walk up from ``start`` (default: CWD) to the first directory containing ``config.yaml``.
+
+    Lets notebooks/scripts locate the repo root regardless of where they run from (e.g. a notebook
+    launched in ``notebooks/``), so they never hard-code a relative path to ``config.yaml``.
+    """
+    root = Path(start or Path.cwd()).resolve()
+    while not (root / "config.yaml").is_file() and root != root.parent:
+        root = root.parent
+    if not (root / "config.yaml").is_file():
+        raise FileNotFoundError(
+            f"config.yaml not found in {start or Path.cwd()} or any parent directory"
+        )
+    return root
+
+
+def load_project_config(start: str | Path | None = None) -> Config:
+    """Find the project root from ``start`` and load its ``config.yaml`` (convenience for notebooks)."""
+    return load_config(find_project_root(start) / "config.yaml")
+
+
 def load_config(path: str | Path = DEFAULT_CONFIG_PATH) -> Config:
     """Read + validate ``config.yaml`` and resolve every path relative to its directory.
 
