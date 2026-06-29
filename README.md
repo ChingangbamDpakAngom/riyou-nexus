@@ -57,14 +57,35 @@ cp .env.example .env # then fill in DEEPSEEK_API_KEY and GEMINI_API_KEY
 
 Python 3.11+. PDF OCR fallback uses `pytesseract`, which needs the Tesseract binary installed locally.
 
+## Run the whole pipeline in one command
+
+Instead of chaining the six verbs below by hand, run the entire flow end to end:
+
+```bash
+python run_pipeline.py                    # Setup 1: download → extract → distil → freeze → generate → eval
+python run_pipeline.py --setup 2          # the same stages for Setup 2
+python run_pipeline.py --start generate   # reuse the frozen briefs: generate + eval only
+python run_pipeline.py --start eval       # just re-score existing generations (fully offline)
+exdeval run --start freeze --stop eval    # equivalent, via the installed console script
+```
+
+`--start` / `--stop` select an inclusive slice of `download, extract, distil, freeze, generate, eval`.
+The model stages (`distil`, `generate`) need `GEMINI_API_KEY` in `.env` — the runner checks for it up
+front and stops with a clear message rather than failing midway. `freeze` is the leak-gate: if any
+brief still contains a gold answer name, the run aborts before generation.
+
 ## CLI
+
+Or drive each stage yourself:
 
 ```bash
 exdeval download                 # md → data/papers/
 exdeval extract                  # PDFs → data/sections/
-exdeval distil   --setup 1       # sections → draft briefs (DeepSeek)
-exdeval verify   --setup 1       # show strip-diff per paper; mark frozen on sign-off
+exdeval distil   --setup 1       # sections → draft briefs (Gemini, reduce-only)
+exdeval verify   --setup 1       # show strip-diff per paper; freeze the inputs with --freeze
 exdeval generate --setup 1       # frozen briefs → data/generations/setup1/ (Gemini, temp 0)
+exdeval eval     --setup 1       # score generations vs gold → results/reports/setup1_metrics.json
+exdeval run      --setup 1       # all of the above, in order
 ```
 
 ## Configuration

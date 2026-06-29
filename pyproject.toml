@@ -43,6 +43,7 @@ notebook = [
 
 [project.scripts]
 exdeval = "exdeval.cli:main"
+exdeval-run = "exdeval.pipeline:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
