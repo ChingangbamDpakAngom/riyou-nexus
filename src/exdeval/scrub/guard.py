@@ -11,6 +11,8 @@ gate: a brief is clean iff the guard finds nothing left to remove.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from dataclasses import dataclass
 
 from .gazetteer import Gazetteer
 
@@ -66,3 +68,53 @@ def is_clean(text: str, gz: Gazetteer) -> bool:
     """True iff the guard would remove nothing from ``text`` (no leaked name or result number)."""
     _, removed = strip_leakage(text, gz)
     return not removed
+
+
+@dataclass(frozen=True)
+class RemovedTerm:
+    """One redacted surface form, with the category it belongs to and the section it was found in."""
+
+    term: str
+    category: str  # 'dataset' | 'metric' | 'baseline' | 'number'
+    section: str
+
+
+def category_of(term: str, gz: Gazetteer) -> str:
+    """Classify a redacted surface form as a ``dataset`` / ``metric`` / ``baseline`` name or a ``number``.
+
+    Names are matched against the gazetteer lists (case-insensitively, resolving the alias table to a
+    canonical first); anything the lists do not claim is a result-shaped ``number`` (the only other
+    thing ``strip_leakage`` removes).
+    """
+    key = term.strip().lower()
+    forms = {key}
+    canonical = gz.aliases.get(key)
+    if canonical:
+        forms.add(canonical.lower())
+    for names, label in (
+        (gz.datasets, "dataset"),
+        (gz.metrics, "metric"),
+        (gz.baselines, "baseline"),
+    ):
+        if forms & {n.lower() for n in names}:
+            return label
+    return "number"
+
+
+def strip_diff(sections: Mapping[str, str], gz: Gazetteer) -> list[RemovedTerm]:
+    """Run the guard over each named section and return the categorised, section-attributed removals.
+
+    Deduplicated by ``(term, section)`` in first-seen order so a presentation table reads cleanly; the
+    flat per-call list (with duplicates) is still available from :func:`strip_leakage`.
+    """
+    rows: list[RemovedTerm] = []
+    seen: set[tuple[str, str]] = set()
+    for section, text in sections.items():
+        _, removed = strip_leakage(text or "", gz)
+        for term in removed:
+            key = (term, section)
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append(RemovedTerm(term=term, category=category_of(term, gz), section=section))
+    return rows

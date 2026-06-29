@@ -25,6 +25,7 @@ from .paths import (
     annotation_path,
     brief_path,
     draft_path,
+    metrics_report_path,
     removed_path,
     row_for_stem,
     sections_path,
@@ -201,7 +202,7 @@ def cmd_eval(config: Config, args: argparse.Namespace) -> None:
         return
 
     report = evaluate(gold, pred, aliases=gz.aliases)
-    out = config.root / "results" / "reports" / f"setup{setup}_metrics.json"
+    out = metrics_report_path(config, setup=setup)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 

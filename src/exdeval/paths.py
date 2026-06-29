@@ -127,3 +127,8 @@ def removed_path(config: Config, stem: str, *, setup: int = 1) -> Path:
 
 def generation_path(config: Config, stem: str, *, setup: int = 1) -> Path:
     return config.generations_dir(setup) / f"{stem}.json"
+
+
+def metrics_report_path(config: Config, *, setup: int = 1) -> Path:
+    """The per-setup automatic-evaluation report written by ``exdeval eval``."""
+    return config.root / "results" / "reports" / f"setup{setup}_metrics.json"

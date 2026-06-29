@@ -1,6 +1,7 @@
-"""Evaluation — STUB.
+"""Automatic evaluation.
 
-Set-matching (name overlap, suffix-preserving, alias table, guarded fuzzy, each gold item matched
-once) and per-category Precision / Recall / F1 land in a later phase. The shared ``Item`` /
-``ExperimentalDesign`` schema is already shaped for it.
+``matching`` does suffix-preserving name-set matching (exact → alias → guarded fuzzy, one-to-one);
+``metrics`` aggregates per-category Precision / Recall / F1 over the corpus; ``compare`` aligns a
+single paper's prediction against gold into row-level verdicts for inspection. All three share the
+``Item`` / ``ExperimentalDesign`` schema and the ``data/lexicons`` alias table.
 """

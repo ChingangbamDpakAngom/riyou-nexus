@@ -53,6 +53,17 @@ def load_prompt(prompt_version: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def build_prompt(config: Config, stem: str, *, setup: int) -> str:
+    """Render the exact generator prompt for ``stem`` under ``setup``: template + frozen brief.
+
+    Single source of truth for prompt assembly — both :func:`run_setup` and presentation/inspection
+    code (e.g. the demo notebook) call this so what is shown is byte-for-byte what the model receives.
+    """
+    input_text = build_setup_input(config, stem, setup=setup)
+    prompt_version = prompt_version_for(config, setup)
+    return load_prompt(prompt_version).replace("{brief}", input_text)
+
+
 def _extract_json(raw: str) -> dict:
     """Pull a JSON object out of a model response, tolerating ```json fences / stray prose."""
     text = raw.strip()
@@ -138,7 +149,7 @@ def run_setup(
     else:
         if client is None:
             client = build_generator(config)
-        prompt = load_prompt(prompt_version).replace("{brief}", input_text)
+        prompt = build_prompt(config, stem, setup=setup)  # single render path (template + brief)
         design, raw = _generate_design(client, prompt, max_retries=config.generation.max_retries)
         cache.set(cache_key, {"response": raw})  # cache only the response that validated
         logger.info("ok     %s (generated)", stem)
