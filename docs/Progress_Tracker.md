@@ -13,7 +13,7 @@
 | 19 Jun 2026 | Project plan (formative) | ☑ |
 | 26 Jun 2026 | Ethical check | ☑ |
 | ~6 Jul 2026 | Annotation reliability week — settle significance-test scope with Dr Zhao before this | ◐ |
-| w/c 20 Jul | First automatic results | ☐ |
+| w/c 20 Jul | First automatic results | ◐ (ahead: 50 Setup 1 designs generated; raw gold-overlap measured — datasets 31% / metrics 45% / baselines 18%. Proper P/R/F1 pending Phase-4 matcher) |
 | w/c 27 Jul | Human eval + reliability complete | ☐ |
 | **21 Aug 2026** | **Full submission** (report, source, abstract, code printout, thesis PDF) | ☐ |
 
