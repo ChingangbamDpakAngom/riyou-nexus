@@ -5,8 +5,16 @@ unambiguous (and so the gold cross-check is not mistaken for circular cleaning).
 
 ## Two independent layers
 
+**Single-LLM run:** Gemini both distils the brief and (later) designs the experiment. These are
+**separate, stateless, temperature-0 calls**; the generator shares no context with the distillation —
+it sees only the frozen artifact below. So "the model authored its own input" does not apply: there is
+no conversation, only a fixed, audited, answer-free brief. The one residual single-model property is
+shared parametric memory, which is true of *any* generation step and is measured independently by the
+Phase-5 contamination probe; it is not worsened by single-LLM distillation because the brief is frozen,
+guarded, and leak-gated. (Provenance still records distiller and generator model strings.)
+
 **Layer 1 — input construction (gold-blind).** For each paper:
-`distil` (DeepSeek, reduce-only) → **deterministic guard** (`scrub/guard.py`).
+`distil` (Gemini, reduce-only, temp 0) → **deterministic guard** (`scrub/guard.py`).
 The guard's only inputs are (a) the draft brief text and (b) the **curated NLP gazetteer**
 (`data/lexicons/datasets|metrics|baselines.txt` + `aliases.csv`) plus result-number regexes. It has
 **no access to `data/annotations/` (gold)** and no per-paper answer mapping — it strips a *general*

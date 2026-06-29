@@ -81,7 +81,7 @@
 | 4 | Setup 1 input = abstract + intro, distilled to a short brief (per supervisor: "brief idea/summary") | ☑ locked |
 | 5 | Leakage handling = distil-then-guard, then human verify + freeze | ☑ locked |
 | 6 | Guard strips from the input text (gazetteer + regex); never reads gold | ☑ locked |
-| 7 | DeepSeek distils, Gemini generates; both stamped in provenance | ☑ locked |
+| 7 | ~~DeepSeek distils, Gemini generates~~ → **Single-LLM: Gemini both distils and generates** (separate stateless temp-0 calls; brief frozen+guarded+leak-gated between them). Revised per user for a clean one-provider run; see `docs/leakage_methodology.md`. | ☑ revised |
 | 8 | Generation deterministic (temp 0), content-hash cached | ☑ locked |
 | 9 | Three setups isolated; only input sections + prompt differ | ☑ locked |
 | 10 | `corpus_papers_list.md` = single source of truth for paper IDs/URLs | ☑ locked |
