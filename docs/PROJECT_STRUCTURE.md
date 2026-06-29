@@ -88,7 +88,7 @@ llm-experiment-design-eval/
 ├── notebooks/                      # authored LAST, after run_setup is stable     [P6]
 │   ├── 00_data_overview.ipynb
 │   ├── 01_extraction_demo.ipynb
-│   ├── 02_leakage_and_setups.ipynb #   SUPERVISOR DEMO: 3 setups side by side
+│   ├── 02_setup1_end_to_end.ipynb  #   SUPERVISOR DEMO: one paper, sealed → strip-diff → design → score
 │   ├── 03_evaluation_walkthrough.ipynb
 │   └── 04_results.ipynb
 │
