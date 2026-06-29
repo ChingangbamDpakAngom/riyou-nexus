@@ -108,20 +108,31 @@ class GeminiClient:
         return response.text or ""
 
 
-def build_distiller(config) -> DeepSeekClient:
-    """Construct the DeepSeek distiller from validated config + environment."""
+def build_client(config, model: str) -> ModelClient:
+    """Construct the right client for a model name: Gemini for ``gemini-*``, else DeepSeek.
+
+    This lets distiller and generator be the same provider (single-LLM run) or different ones, chosen
+    purely by the model strings in config.yaml.
+    """
+    if model.lower().startswith("gemini"):
+        return GeminiClient(
+            api_key=config.gemini_api_key(),
+            model=model,
+            temperature=config.generation.temperature,
+        )
     return DeepSeekClient(
         api_key=config.deepseek_api_key(),
-        model=config.models.distiller,
+        model=model,
         base_url=config.deepseek.base_url,
         temperature=config.generation.temperature,
     )
 
 
-def build_generator(config) -> GeminiClient:
-    """Construct the Gemini generator from validated config + environment."""
-    return GeminiClient(
-        api_key=config.gemini_api_key(),
-        model=config.models.generator,
-        temperature=config.generation.temperature,
-    )
+def build_distiller(config) -> ModelClient:
+    """Construct the distiller client from ``config.models.distiller``."""
+    return build_client(config, config.models.distiller)
+
+
+def build_generator(config) -> ModelClient:
+    """Construct the generator client from ``config.models.generator``."""
+    return build_client(config, config.models.generator)
