@@ -1,0 +1,51 @@
+stem,removed_total,datasets,metrics,baselines,numbers,leak_flag,leaked_gold_names,removed_terms
+01_BRIO_Bringing_Order_to_Abstractive_Summarization,5,0,4,1,0,ok,,ROUGE; accuracy; diverse beam search
+02_JointCL_A_Joint_Contrastive_Learning_Framework,3,1,0,2,0,ok,,BERT; SEM16
+03_Dynamic_Schema_Graph_Fusion_Network_for,8,0,1,6,1,ok,,BERT; MultiHead; em; aggregate; 3.2
+04_Attention_Temperature_Matters_in_Abstractive_Summarization,13,0,0,9,4,ok,,Seq2Seq; Transformer; core; 1.5; 2.0; 1.0
+05_Towards_Making_the_Most_of_Cross-Lingual,145,8,26,87,24,ok,,SixT+; Transformer; em; SixT; BLEU; mBART; CRISS; m2m-100; seq2seq; XLM-R ft-all; ter; sacrebleu; F1; Tatoeba; XSUM; ROUGE-2; ROUGE-L; ROUGE; 8.3%; 31.6%; 0.2; 1.5; 5.0; 7.2; 1.8; 6.7; 15.3; 27.3; 30.5; 29.8; 3.7; 1.0; 0.4; 1.2; 18.9; 35.5; 35.2; 37.9; 8.1; 12.3
+06_An_Unsupervised_Multiple-Task_and_Multiple-Teacher_Model,14,0,0,0,14,ok,,0.5; 1.0; 0.8; 0.6; 0.4; 0.2; 0.0
+07_New_Intent_Discovery_with_Pre-training_and,6,0,2,1,3,ok,,ter; BERT; em; 3.1; 3.2; 4.3
+08_GLM_General_Language_Model_Pretraining_with,44,1,0,34,9,ok,,BERT; T5; RoBERTa; DeBERTa; SuperGLUE; BART; Transformer; seq2seq; SpanBERT; XLNet; UniLM; 4.6%; 5.0%; 15%; 50%; 100%; 3.2; 3.3
+09_e-CARE_a_New_Dataset_for_Exploring,8,0,7,0,1,ok,,BLEU; ROUGE; CEQ; 0.66
+10_Fantastic_Questions_and_Where_to_Find,109,31,12,24,42,ok,,FairytaleQA; ROUGE-L; F1; BERT; DistilBERT; BART; Rouge-L; ter; 10%; 31.6%; 27.8%; 5%; 75%; 25%; 12%; 8%; 20%; 11.08; 27.79; 31.59; 5.95; 9.68; 4.59; 9.32; 74.48; 25.52; 3.2; 0.83; 0.76; 0.104; 0.097; 0.082; 0.108; 0.088; 0.475; 0.492; 0.533; 0.536; 0.651; 0.644; 0.424; 0.442; 0.527; 0.508; 0.519
+11_FewNLU_Benchmarking_State-of-the-Art_Methods_for_Few-Shot,2,0,0,2,0,ok,,ADAPET; RoBERTa
+12_Learn_to_Adapt_for_Generalized_Zero-Shot,8,0,1,7,0,ok,,BERT; transformer; Transformer; em
+13_TableFormer_Robust_Transformer_Modeling_for_Table-Text,22,0,4,18,0,ok,,TAPAS; Transformer; BERT; em; Eisenschlos et al. (2021); local
+14_DEAM_Dialogue_Coherence_Evaluation_using_AMR-based,7,0,1,5,1,ok,,RoBERTa; transformer; seq2seq; parent; 4.2
+15_Language-agnostic_BERT_Sentence_Embedding,24,1,0,17,6,ok,,transformer; Tatoeba; LASER; BERT; Core; core; local; 84.4%; 50%; 80%; 0.3; 3.12
+16_Nested_Named_Entity_Recognition_with_Span-level,11,0,0,7,4,ok,,BiLSTM; LSTM; BERT; 3.1; 3.2; 3.3; 3.4
+17_Parallel_Instance_Query_Network_for_Named,13,0,1,5,7,ok,,em; BERT; LSTM; transformer; 3.1; 3.2; 3.3; 3.4
+18_Modeling_Multi-hop_Question_Answering_as_Single,2,0,0,1,1,ok,,core; 2.2
+19_Learning_Disentangled_Semantic_Representations_for_Zero-Shot,1,0,0,0,1,ok,,3.2
+20_HiTab_A_Hierarchical_Table_Dataset_for,118,19,16,35,48,ok,,HiTab; accuracy; LSTM; BERT; TaPas; spurious program rate; Accuracy; Spurious Program Rate; bert; tapas; aggregate; seq2seq; parent; BART; Transformer; T5; transformer; BLEU; PARENT; BLEU-4; local; 5.03%; 10%; 94%; 98.1%; 15%; 11.5%; 40.7%; 19%; 50%; 36.7%; 45.1%; 98.7%; 23%; 38%; 20%; 1.9%; 70%; 0.89; 0.82; 5.0; 1.4; 3.8; 2.6; 6.12; 0.2; 31.9; 29.2; 39.7; 38.9; 41.2; 40.1; 53.4; 50.0; 42.9; 44.7; 40.5; 25.2; 13.6; 14.1; 5.9; 1.9; 6.5; 11.3; 7.8
+21_FrugalScore_Learning_Cheaper_Lighter_and_Faster,30,1,6,17,6,ok,,CNN/DailyMail; seq2seq; BART; mBART; Transformer; BERTScore; MoverScore; F-1; BERT; em; bart; 50%; 20%; 3.1; 3.2; 3.78; 2.64
+22_A_Well-Composed_Text_is_Half_Done,301,52,67,81,101,ok,,nucleus sampling; PEGASUS; perplexity; CNN/DailyMail; XSum; transformer; Transformer; focus sampling; ROUGE-L; F1; BERTScore; BERT; BLEU; BLEU score; FROST++; Self-Entailment; EDNA; Focus sampling; Nucleus sampling; Nucleus Sampling; ROUGE; drop; Uniqueness; Perplexity; human ratings; Spearman; SQuAD; accuracy; Oracle; NQG++; T5; MCP+GSA; BLEU-4; top-k sampling; diverse beam search; BART; Bleu; ProphetNet; trade; ter; UniLM; 121.18; 46.95; 0.8; 0.6; 0.4; 0.2; 0.24; 1.36; 1.15; 1.48; 1.16; 0.283; 0.433; 0.95; 45.40; 45.31; 47.56; 47.80; 44.94; 42.76; 38.49; 40.26; 45.12; 43.82; 34.23; 0.70; 29.19; 0.66; 39.76; 7.27; 2.78; 6.51; 3.28; 8.59; 7.30; 2.19; 0.40; 2.52; 0.37; 2.63; 0.44; 3.78; 0.72; 3.74; 0.79; 3.94; 0.31; 0.83; 0.51; 1.47; 0.74; 0.71; 0.46; 0.52; 0.01; 0.59; 0.197; 0.164; 0.209; 0.195; 0.588; 0.067; 0.482; 0.174; 1.5; 0.5; 13.27; 16.85; 22.17; 21.04; 10.40; 2.27; 25.50; 10.64; 1910.13461; 1901.07291; 1610.02424; 1704.01792; 21.52; 19.98
+23_Chasing_the_Tail_with_Domain_Generalization,32,11,2,14,5,ok,,BERT; han; perplexity; GPT-2; em; SNIPSesv; TOPesv; Per-segment; aggregate; multihead; Aggregate; Multihead; per-segment; 10%; 30.5%; 38.4%; 0.00245
+24_A_Robustly_Optimized_BMRC_for_Aspect,12,0,1,10,1,ok,,BMRC; BERT; ter; 93%
+25_An_Empirical_Study_on_Cross-X_Transfer,8,0,1,0,7,ok,,macro-F1; 1.6%; 0.8%; 3.2%; 3.4; 3.5; 3.3
+26_Missing_Modality_meets_Meta_Sampling_M3S,5,0,0,4,1,ok,,MMIM; MISA; Self-MM; MMIN; 4.2
+27_S_PAGE_A_Speaker_and_Position-Aware_Graph,8,0,1,7,0,ok,,Transformer; em; GloVe; BERT; RoBERTa
+28_This_Patient_Looks_Like_That_Patient,75,11,6,45,13,ok,,MIMIC-III; PubMedBERT; trade; Transformer; cer; TF-IDF; tf-idf; HAN; GRU; HAN + Label Emb; ClinicalBERT; DischargeBERT; CORe; PubMed; ROC AUC micro; PR AUC macro; BERT; i2b2; ROC AUC macro; drop; Em; 80%; 20%; 0.05; 3.2; 82.11; 0.12; 69.65; 0.22; 87.38; 0.20; 86.72; 1.52
+29_AGRank_Augmented_Graph-based_Unsupervised_Keyphrase_Extraction,12,2,0,10,0,ok,,local; BERT; bert; Inspec; race
+30_Hate_Speech_and_Offensive_Language_Detection,27,2,6,18,1,ok,,ter; race; BERT; Roberta; Transformer; transformer; IndicBERT; ALBERT; MuRIL; accuracy; F1; AUROC; F1-score; 0.696
+31_Named_Entity_Recognition_in_Twitter_A,94,23,18,28,25,ok,,TweetNER7; BERT; RoBERTa; BERTweet; F1; bert; roberta; bertweet; accuracy; CoNLL-2003; transformer; ter; 80%; 10%; 50%; 56.2%; 76.4%; 80.1%; 93.2%; 65%; 40%; 60%; 3.1; 3.2; 3.3; 3.4; 0.15; 0.3; 4.1; 4.2; 4.3; 1907.11692
+32_AugCSE_Contrastive_Sentence_Embedding_with_Diverse,46,5,2,16,23,ok,,CoLA; BERT; SimCSE; accuracy; MNLI; SNLI; DiffCSE; RoBERTa; em; 100%; 75.93; 84.66; 71.91; 85.81; 78.14; 80.51; 76.80; 80.31; 53.80; 53.42; 58.78; 79.93; 58.63; 80.11; 81.18; 85.64; 83.60; 79.55; 67.16; 75.99
+33_Dual-Encoder_Transformers_with_Cross-modal_Alignment_for,32,2,1,13,16,ok,,transformer; RoBERTa; em; Transformer; roberta; Twitter-2015; Twitter-2017; 0.4; 0.09; 0.2; 0.02; 0.1; 0.03; 0.11; 0.48; 0.05; 0.12; 0.065; 0.5
+34_Transferring_Knowledge_via_Neighborhood-Aware_Optimal_Transport,7,0,1,5,1,ok,,BERT; map; 3.2
+35_RecInDial_A_Unified_Framework_for_Conversational,4,0,1,0,3,ok,,map; 7.5; 6.8; 18.2
+36_SummVD_An_efficient_approach_for_unsupervised,1,0,0,1,0,ok,,LSA
+37_Director_Generator-Classifiers_For_Supervised_Language_Modeling,9,0,0,8,1,ok,,transformer; FUDGE; core; 0.5
+38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific,20,4,7,9,0,ok,,ROUGE; BERTScore; ArXiv; ROUGE-L; CORD-SUM; map; local; HSG; Local; BiLSTM; TF-IDF
+39_Unsupervised_Domain_Adaptation_for_Sparse_Retrieval,39,0,4,34,1,ok,,SPLADE; ter; MRR; em; BERT; BM25; 15%
+40_KESA_A_Knowledge_Enhanced_Approach_To,16,0,1,1,14,ok,,em; local; 3.2; 3.3; 3.4; 3.5; 0.8; 0.2; 0.1; 0.9; 0.0; 1.0
+41_Cross-lingual_Few-Shot_Learning_on_Unseen_Languages,5,0,0,5,0,ok,,BERT; T5; mT5
+42_HaRiM_Evaluating_Summary_Quality_with_Hallucination,1,1,0,0,0,ok,,FRANK
+43_Fine-grained_Contrastive_Learning_for_Definition_Generation,16,3,1,9,3,ok,,T5; transformer; local; Em; aggregate; WordNet; Oxford; Urban; 3.1; 3.2; 3.3
+44_Legal_Case_Document_Summarization_Extractive_and,36,5,4,27,0,ok,,KMM; CaseSummarizer; MMR; Gist; LexRank; LSA; IN-Abs; UK-Abs; TF-IDF; ROUGE-1; ROUGE-2; ROUGE-L; Pegasus; BART; Longformer; Legal-LED; BERT; transformer; map
+45_FPC_Fine-tuning_with_Prompt_Curriculum_for,6,0,0,0,6,ok,,100%; 20%; 40%; 60%; 80%
+46_Whodunit_Learning_to_Contrast_for_Authorship,242,34,21,116,71,ok,,accuracy; BertAA; transformer; BERT; bert; deberta; Token SVM; Char-CNN; Continuous N-gram; N-gram CNN; Syntax CNN; DeBERTa; Blog10; Blog50; IMDb62; TuringBench; precision; recall; F1-score; Random Forest; SVM (3-grams); WriteprintsRFC; OpenAI Detector; LSTM; RoBERTa; trade; Precision; Recall; F1; Accuracy; 6.8%; 3.7%; 100%; 25%; 50%; 75%; 3%; 33.6%; 23.1%; 6.2; 0.35; 3.2; 1.0; 92.5; 61.47; 72.99; 49.43; 78.73; 66.13; 69.14; 68.98; 78.12; 80.78; 81.73; 79.46; 80.59; 1.13; 82.00; 82.53; 0.53; 4.1; 5.1; 58.93; 71.24; 45.78; 78.10; 65.20; 69.09; 6.694; 77.96; 80.31; 82.14; 78.56; 82.16; 0.15494; 0.19735; 10.8; 46.0; 32.6; 44.0; 23.1; 33.6; 25.0; 42.9; 44.3; 50.5; 29.2; 50.7; 22.7; 48.5; 40.2; 41.5; 0.10430; 0.06747; 0.13267; 0.05191
+47_BERTSeg_BERT_Based_Unsupervised_Subword_Segmentation,4,0,1,3,0,ok,,Transformer; transformer; BLEU score
+48_An_Improved_Baseline_for_Sentence-level_Relation,7,1,0,2,4,ok,,arXiv; LSTM; SpanBERT; 2.1; 2.2; 2.3
+49_Seeking_Diverse_Reasoning_Logic_Controlled_Equation,7,0,0,7,0,ok,,seq2seq; BART; BERT; GTS; LSTM
+50_CSS_Combining_Self-training_and_Self-supervised_Learning,19,0,0,19,0,ok,,BERT; TRADE; BART

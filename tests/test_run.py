@@ -65,12 +65,29 @@ def test_run_setup2_uses_setup2_input_and_output(tmp_config, make_client):
     record = run_setup(2, SAPGRAPH_STEM, config=tmp_config, client=client)
 
     assert record.provenance["setup"] == 2
-    assert record.provenance["prompt_version"] == "setup2.v1"
+    assert record.provenance["prompt_version"] == "setup2.v2"
+    # Setup 2 is guard-only: provenance must honestly record no distiller and the full-method input.
+    assert record.provenance["distiller_model"] == "none (guard-only)"
+    assert record.provenance["input_mode"] == "full methodology, guarded"
     assert record.anthology_id == "2022.aacl-main.44"  # still joined from manifest
     assert all(d.citation == "" for d in record.experimental_design.datasets)
     # Written under the setup2 generations dir, not setup1.
     assert generation_path(tmp_config, SAPGRAPH_STEM, setup=2).is_file()
     assert not generation_path(tmp_config, SAPGRAPH_STEM, setup=1).exists()
+
+
+def test_setup2_prepare_is_guard_only_and_verbatim():
+    """Setup 2 uses the full methodology verbatim (no model call); Setup 1 still needs a distiller."""
+    import pytest
+
+    from exdeval.scrub.distil import distil_for_setup
+
+    sections = {"abstract": "an idea", "introduction": "intro", "methodology": "M" * 400}
+    # Setup 2: no client needed, returns the methodology verbatim (no summarisation).
+    assert distil_for_setup(2, sections) == "M" * 400
+    # Setup 1: summarising still requires a model client.
+    with pytest.raises(ValueError):
+        distil_for_setup(1, sections)
 
 
 def test_rerun_is_cache_noop(tmp_config, make_client):

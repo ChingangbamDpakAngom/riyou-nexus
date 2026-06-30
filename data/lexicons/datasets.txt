@@ -39,3 +39,26 @@ BoolQ
 e-CARE
 FairytaleQA
 TweetNER7
+
+# added for Setup 2 full-method leak-gate (2026-06-30)
+Blog10
+Blog50
+CORD-SUM
+FRANK
+HiTab
+IMDb62
+IN-Abs
+Inspec
+MIMIC-III
+Oxford
+SEM16
+SNIPSesv
+TOPesv
+Tatoeba
+TuringBench
+Twitter-2015
+Twitter-2017
+UK-Abs
+Urban
+WordNet
+i2b2

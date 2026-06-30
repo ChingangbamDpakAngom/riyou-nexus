@@ -42,3 +42,60 @@ SPLADE
 Nucleus sampling
 BM25
 TF-IDF
+
+# added for Setup 2 full-method leak-gate (2026-06-30)
+ADAPET
+Aggregate
+BERTweet
+BertAA
+CORe
+CRISS
+CaseSummarizer
+Char-CNN
+ClinicalBERT
+Continuous N-gram
+DeBERTa
+DiffCSE
+DischargeBERT
+Diverse Beam Search
+Eisenschlos et al. (2021)
+FROST++
+FUDGE
+Focus sampling
+GTS
+Gist
+HAN
+HAN + Label Emb
+HSG
+IndicBERT
+KMM
+LASER
+LSA
+Legal-LED
+Local
+MCP+GSA
+MISA
+MMIM
+MMIN
+MMR
+MuRIL
+Multihead
+N-gram CNN
+NQG++
+OpenAI Detector
+Per-segment
+PubMedBERT
+Random Forest
+SVM (3-grams)
+Self-MM
+SimCSE
+SpanBERT
+Syntax CNN
+TAPAS
+TRADE
+Token SVM
+UniLM
+WriteprintsRFC
+XLM-R ft-all
+m2m-100
+top-k Sampling

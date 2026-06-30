@@ -38,11 +38,19 @@ class _Client(Protocol):
 
 @dataclass(frozen=True)
 class DistilSpec:
-    """Which section(s) feed the distiller for a setup, plus its instruction + system prompt."""
+    """Which section(s) feed a setup's input, plus how they are reduced.
+
+    ``summarise=True`` (Setup 1): an LLM compresses the section(s) to a short brief, using
+    ``instruction`` + ``system``. ``summarise=False`` (Setup 2): **no model call** — the section text
+    passes through verbatim and only the deterministic guard (applied downstream) strips the
+    answer-specifics. The summarise vs verbatim asymmetry is the experiment's independent variable:
+    Setup 1 = idea *summary*, Setup 2 = *detailed methodology* (see docs project plan).
+    """
 
     sections: tuple[str, ...]
     instruction: str
     system: str
+    summarise: bool = True
 
 
 SETUP_DISTIL: dict[int, DistilSpec] = {
@@ -56,20 +64,34 @@ SETUP_DISTIL: dict[int, DistilSpec] = {
     ),
     2: DistilSpec(
         sections=("methodology",),
-        instruction=(
-            "Distil the methodology of this paper into a 3-5 sentence brief (the proposed "
-            "method/approach and how it works), with every evaluation specific removed."
-        ),
+        # Setup 2 is the DETAILED-method condition: the full methodology is used verbatim (no LLM
+        # rewrite) and only the guard strips dataset/baseline/metric names + result numbers. The
+        # instruction/system below are kept for the record but are NOT called when summarise=False.
+        instruction="(guard-only: full methodology used verbatim, then the guard strips specifics)",
         system=METHOD_SYSTEM,
+        summarise=False,
     ),
 }
 
 
-def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client) -> str:
-    """Produce a draft brief for ``setup`` from the relevant section(s) via the injected client."""
+def _join_sections(sections: dict[str, str], keys: tuple[str, ...]) -> str:
+    return "\n\n".join((sections.get(key) or "").strip() for key in keys).strip()
+
+
+def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client | None = None) -> str:
+    """Produce a setup's draft input from its section(s).
+
+    Setup 1 (``summarise=True``) calls the injected ``client`` to compress the section(s) to a brief.
+    Setup 2 (``summarise=False``) returns the full section text verbatim — **no model call** — so the
+    downstream guard alone removes the answer-specifics. ``client`` may be ``None`` for guard-only setups.
+    """
     if setup not in SETUP_DISTIL:
         raise ValueError(f"no distil spec for setup {setup}")
     spec = SETUP_DISTIL[setup]
+    if not spec.summarise:
+        return _join_sections(sections, spec.sections)
+    if client is None:
+        raise ValueError(f"setup {setup} distillation needs a model client (summarise=True)")
     blocks = [f"{key.upper()}:\n{(sections.get(key) or '').strip()}" for key in spec.sections]
     prompt = spec.instruction + "\n\n" + "\n\n".join(blocks) + "\n"
     return client.complete(prompt, system=spec.system).strip()
