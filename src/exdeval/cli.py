@@ -2,9 +2,13 @@
 
     exdeval download                 # md -> data/papers/
     exdeval extract                  # PDFs -> data/sections/
-    exdeval distil   --setup 1       # sections -> draft briefs (DeepSeek) + guard strip
-    exdeval verify   --setup 1       # show strip-diff per paper; freeze on sign-off (--freeze)
-    exdeval generate --setup 1       # frozen briefs -> data/generations/setup1/ (Gemini)
+    exdeval distil   --setup 1       # Setup 1: abstract+intro -> idea brief (Gemini) + guard strip
+    exdeval distil   --setup 2       # Setup 2: full methodology -> guard-only (NO model call)
+    exdeval verify   --setup N       # leak-gate per paper; freeze on sign-off (--freeze)
+    exdeval strip-report --setup N   # per-paper guard strip report (CSV) for human review
+    exdeval generate --setup N       # frozen inputs -> data/generations/setupN/ (Gemini)
+    exdeval eval     --setup N       # score generations vs gold (name-set P/R/F1)
+    exdeval run      --setup N       # all of the above, in order
 
 Each verb loads + validates ``config.yaml`` once and logs one line per paper per stage.
 """
@@ -12,9 +16,11 @@ Each verb loads + validates ``config.yaml`` once and logs one line per paper per
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
 import re
+from collections import Counter
 
 from .config import Config, load_config
 from .corpus.download import download_all, parse_paper_list
@@ -33,7 +39,7 @@ from .paths import (
 from .pipeline import STAGES, run_pipeline
 from .scrub.distil import SETUP_DISTIL, distil_for_setup
 from .scrub.gazetteer import Gazetteer
-from .scrub.guard import strip_leakage
+from .scrub.guard import category_of, strip_leakage
 
 logger = logging.getLogger("exdeval")
 
@@ -65,10 +71,16 @@ def cmd_distil(config: Config, args: argparse.Namespace) -> None:
     setup = args.setup
     if setup not in SETUP_DISTIL:
         raise SystemExit(f"no distil spec for setup {setup} (have {sorted(SETUP_DISTIL)})")
-    from .generate.client import build_distiller
 
+    spec = SETUP_DISTIL[setup]
     gz = Gazetteer.load(config.paths.lexicons)
-    client = build_distiller(config)
+    # Guard-only setups (e.g. Setup 2: full methodology) make no model call, so no client/API key.
+    client = None
+    if spec.summarise:
+        from .generate.client import build_distiller
+
+        client = build_distiller(config)
+    mode = "distil" if spec.summarise else "guard-only (full section)"
     inputs_dir = config.inputs_dir(setup)
     inputs_dir.mkdir(parents=True, exist_ok=True)
 
@@ -84,13 +96,17 @@ def cmd_distil(config: Config, args: argparse.Namespace) -> None:
                 json.dumps(removed, ensure_ascii=False, indent=2), encoding="utf-8"
             )
             logger.info(
-                "distilled [setup %d] %s (guard removed %d terms)", setup, stem, len(removed)
+                "prepared [setup %d · %s] %s (guard removed %d terms)",
+                setup,
+                mode,
+                stem,
+                len(removed),
             )
         except Exception as exc:  # noqa: BLE001 - log and continue, never abort the batch
             failures += 1
-            logger.error("FAILED to distil %s: %s", stem, exc)
+            logger.error("FAILED to prepare %s: %s", stem, exc)
     if failures:
-        logger.warning("distil finished with %d failure(s) — re-run to retry them", failures)
+        logger.warning("prepare finished with %d failure(s) — re-run to retry them", failures)
 
 
 def _gold_answer_names(config: Config, stem: str) -> set[str]:
@@ -218,6 +234,80 @@ def cmd_eval(config: Config, args: argparse.Namespace) -> None:
     print(f"\nwrote {out}")
 
 
+def cmd_strip_report(config: Config, args: argparse.Namespace) -> None:
+    """Per-paper guard strip report for a setup → results/reports/setup{N}_strip_report.csv.
+
+    For each prepared paper: how many terms the guard removed (by category), the removed surface forms,
+    and whether the leak-gate finds any gold answer name still present. This is the human-review
+    artifact for the larger Setup 2 surface — read it before generation.
+    """
+    setup = args.setup
+    gz = Gazetteer.load(config.paths.lexicons)
+    inputs_dir = config.inputs_dir(setup)
+    removed_files = sorted(inputs_dir.glob("*.removed.json"))
+    if not removed_files:
+        logger.warning(
+            "no prepared inputs in %s — run `exdeval distil --setup %d` first", inputs_dir, setup
+        )
+        return
+
+    rows: list[dict[str, object]] = []
+    total_leaky = 0
+    for removed_file in removed_files:
+        stem = removed_file.name.removesuffix(".removed.json")
+        removed = json.loads(removed_file.read_text(encoding="utf-8"))
+        counts = Counter(category_of(t, gz) for t in removed)
+        # Leak-gate over the frozen brief if present, else the draft.
+        src = brief_path(config, stem, setup=setup)
+        if not src.is_file():
+            src = draft_path(config, stem, setup=setup)
+        leaks: list[str] = []
+        if src.is_file():
+            leaks = _leaked_gold_names(
+                src.read_text(encoding="utf-8"), _gold_answer_names(config, stem)
+            )
+        if leaks:
+            total_leaky += 1
+        rows.append(
+            {
+                "stem": stem,
+                "removed_total": len(removed),
+                "datasets": counts.get("dataset", 0),
+                "metrics": counts.get("metric", 0),
+                "baselines": counts.get("baseline", 0),
+                "numbers": counts.get("number", 0),
+                "leak_flag": "LEAK" if leaks else "ok",
+                "leaked_gold_names": "; ".join(leaks),
+                "removed_terms": "; ".join(dict.fromkeys(removed)),  # unique, order-preserving
+            }
+        )
+
+    out = config.root / "results" / "reports" / f"setup{setup}_strip_report.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fields = [
+        "stem",
+        "removed_total",
+        "datasets",
+        "metrics",
+        "baselines",
+        "numbers",
+        "leak_flag",
+        "leaked_gold_names",
+        "removed_terms",
+    ]
+    with out.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    total_removed = sum(int(r["removed_total"]) for r in rows)
+    print(
+        f"Setup {setup} strip report: {len(rows)} papers · {total_removed} terms removed · "
+        f"{total_leaky} with residual leak-gate flags"
+    )
+    print(f"wrote {out}")
+
+
 def cmd_run(config: Config, args: argparse.Namespace) -> None:
     """Run the whole pipeline end to end (download → … → eval), or a slice via --start/--stop."""
     run_pipeline(config, setup=args.setup, start=args.start, stop=args.stop)
@@ -253,6 +343,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval = sub.add_parser("eval", help="score generations vs gold (name-set P/R/F1)")
     p_eval.add_argument("--setup", type=int, default=1)
     p_eval.set_defaults(func=cmd_eval)
+
+    p_strip = sub.add_parser(
+        "strip-report", help="per-paper guard strip report (CSV) for human review"
+    )
+    p_strip.add_argument("--setup", type=int, default=2)
+    p_strip.set_defaults(func=cmd_strip_report)
 
     p_run = sub.add_parser(
         "run", help="run the whole pipeline end to end (download -> ... -> eval)"

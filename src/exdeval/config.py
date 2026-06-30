@@ -44,7 +44,7 @@ class Generation(BaseModel):
 
 class Prompts(BaseModel):
     setup1: str
-    setup2: str = "setup2.v1"
+    setup2: str = "setup2.v2"
 
 
 class Config(BaseModel):

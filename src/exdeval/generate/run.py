@@ -24,6 +24,7 @@ from ..corpus.download import parse_paper_list
 from ..paths import generation_path, row_for_stem
 from ..schemas import ExperimentalDesign, GenerationRecord, PaperRecord
 from ..scrub.build_input import build_setup_input
+from ..scrub.distil import SETUP_DISTIL
 from .client import DiskCache, ModelClient, build_generator, content_hash
 
 logger = logging.getLogger(__name__)
@@ -154,13 +155,17 @@ def run_setup(
         cache.set(cache_key, {"response": raw})  # cache only the response that validated
         logger.info("ok     %s (generated)", stem)
 
+    # Guard-only setups (Setup 2: full methodology) make no distiller call — the provenance must say so.
+    spec = SETUP_DISTIL.get(setup)
+    guard_only = spec is not None and not spec.summarise
     record = GenerationRecord(
         **paper.model_dump(),
         experimental_design=design,
         provenance={
             "setup": setup,
             "generator_model": generator_model,
-            "distiller_model": config.models.distiller,
+            "distiller_model": "none (guard-only)" if guard_only else config.models.distiller,
+            "input_mode": "full methodology, guarded" if guard_only else "distilled brief",
             "prompt_version": prompt_version,
             "input_hash": cache_key,
             "generated_at": datetime.now(UTC).isoformat(),

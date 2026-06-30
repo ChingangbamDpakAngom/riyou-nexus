@@ -38,6 +38,32 @@ def test_strips_all_gold_terms_and_numbers(gazetteer: Gazetteer):
     assert not is_clean(LEAKY_BRIEF, gazetteer)
 
 
+def test_strips_specifics_from_full_method_keeps_generic(gazetteer: Gazetteer):
+    """Over a full-methodology passage, names + result numbers go; generic method language stays.
+
+    This is the Setup 2 guarantee: the detailed method survives the guard, only the answer-specifics
+    are redacted.
+    """
+    method = (
+        "The model uses a transformer encoder with multi-head self-attention and a feed-forward "
+        "network, trained with a contrastive loss over candidate pairs. We evaluate on CNN/DailyMail "
+        "using BERT as a baseline, reporting ROUGE-L of 41.2 and BLEU of 30%."
+    )
+    clean, removed = strip_leakage(method, gazetteer)
+
+    for specific in ["CNN/DailyMail", "BERT", "ROUGE-L", "BLEU", "41.2", "30%"]:
+        assert specific not in clean, f"specific survived: {specific}"
+        assert specific in removed, f"removed list missing: {specific}"
+
+    for kept in [
+        "transformer encoder",
+        "multi-head self-attention",
+        "feed-forward",
+        "contrastive loss",
+    ]:
+        assert kept in clean, f"generic method language was lost: {kept}"
+
+
 def test_clean_text_passes(gazetteer: Gazetteer):
     benign = (
         "We propose a graph-based method that models cross-sentence structure for summarisation."

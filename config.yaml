@@ -31,4 +31,4 @@ generation:
 
 prompts:
   setup1: setup1.v1             # versioned prompt template name (file: setup1.v1.txt)
-  setup2: setup2.v1             # Setup 2 (methodology-only) generate prompt
+  setup2: setup2.v2             # Setup 2 (detailed methodology, guard-only) generate prompt

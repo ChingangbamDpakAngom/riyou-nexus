@@ -41,3 +41,15 @@ WER
 CER
 COMET
 CEQ
+
+# added for Setup 2 full-method leak-gate (2026-06-30)
+AUROC
+EDNA
+Human ratings
+PARENT
+PR AUC macro
+ROC AUC macro
+ROC AUC micro
+Self-Entailment
+Spurious Program Rate
+Uniqueness
