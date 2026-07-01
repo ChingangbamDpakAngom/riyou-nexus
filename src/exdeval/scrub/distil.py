@@ -28,6 +28,13 @@ METHOD_SYSTEM = (
     "the brief, no preamble."
 )
 
+RELATED_WORK_SYSTEM = (
+    "You compress a research paper's RELATED WORK into a brief. You REDUCE only — never add, infer, "
+    "or recall anything not present in the given text. Describe how the paper situates itself against "
+    "prior work in 3-5 sentences. Do NOT mention any dataset, baseline, metric, evaluation method, "
+    "result, or number, and do NOT describe the experimental setup. Output only the brief, no preamble."
+)
+
 # Backwards-compatible alias (Setup 1 imported this name).
 DISTIL_SYSTEM_PROMPT = IDEA_SYSTEM
 
@@ -69,6 +76,18 @@ SETUP_DISTIL: dict[int, DistilSpec] = {
         # instruction/system below are kept for the record but are NOT called when summarise=False.
         instruction="(guard-only: full methodology used verbatim, then the guard strips specifics)",
         system=METHOD_SYSTEM,
+        summarise=False,
+    ),
+    3: DistilSpec(
+        sections=("related_work",),
+        # Setup 3 is the RELATED-WORK condition: the full related_work section is used verbatim (no
+        # LLM rewrite), mirroring Setup 2's guard-only construction, and only the guard strips
+        # dataset/baseline/metric names + result numbers. NOTE: related-work legitimately names *other*
+        # papers' datasets/baselines/metrics, which the gazetteer strips uniformly by vocabulary — so
+        # redaction volume is expected to run higher here than in Setup 2; the per-paper leak-gate then
+        # audits the frozen brief against *this* paper's gold. instruction/system kept for the record.
+        instruction="(guard-only: full related work used verbatim, then the guard strips specifics)",
+        system=RELATED_WORK_SYSTEM,
         summarise=False,
     ),
 }

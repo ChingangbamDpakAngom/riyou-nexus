@@ -25,7 +25,7 @@
 | 12 | Learn to Adapt for Generalized Zero-Shot Text Classification | Yiwen Zhang et al. | Zero-Shot Text Classification | [🔗 View](https://aclanthology.org/2022.acl-long.39/) | [📄 PDF](https://aclanthology.org/2022.acl-long.39.pdf) | ✅ Include |
 | 13 | TableFormer: Robust Transformer Modeling for Table-Text Encoding | Jingfeng Yang et al. | Table-Text Reasoning | [🔗 View](https://aclanthology.org/2022.acl-long.40/) | [📄 PDF](https://aclanthology.org/2022.acl-long.40.pdf) | ✅ Include |
 | 14 | DEAM: Dialogue Coherence Evaluation using AMR-based Semantic Manipulations | Sarik Ghazarian et al. | Dialogue Evaluation | [🔗 View](https://aclanthology.org/2022.acl-long.57/) | [📄 PDF](https://aclanthology.org/2022.acl-long.57.pdf) | ✅ Include |
-| 15 | Language-agnostic BERT Sentence Embedding | Fangxiaoyu Feng et al. | Sentence Embeddings | [🔗 View](https://aclanthology.org/2022.acl-long.62/) | [📄 PDF](https://aclanthology.org/2022.acl-long.62.pdf) | ✅ Include |
+| 15 | AdapLeR: Speeding up Inference by Adaptive Length Reduction | Ali Modarressi et al. | Efficient Inference | [🔗 View](https://aclanthology.org/2022.acl-long.1/) | [📄 PDF](https://aclanthology.org/2022.acl-long.1.pdf) | ✅ Include · swapped in 2026-07-01 (replaces LaBSE; related_work verified) |
 | 16 | Nested Named Entity Recognition with Span-level Graphs | Juncheng Wan et al. | Nested NER | [🔗 View](https://aclanthology.org/2022.acl-long.63/) | [📄 PDF](https://aclanthology.org/2022.acl-long.63.pdf) | ✅ Include |
 | 17 | Parallel Instance Query Network for Named Entity Recognition | Yongliang Shen et al. | Named Entity Recognition | [🔗 View](https://aclanthology.org/2022.acl-long.67/) | [📄 PDF](https://aclanthology.org/2022.acl-long.67.pdf) | ✅ Include |
 | 18 | Modeling Multi-hop Question Answering as Single Sequence Prediction | Semih Yavuz et al. | Multi-hop QA | [🔗 View](https://aclanthology.org/2022.acl-long.69/) | [📄 PDF](https://aclanthology.org/2022.acl-long.69.pdf) | ✅ Include |
@@ -36,13 +36,13 @@
 
 ---
 
-## Part 2 — AACL-IJCNLP 2022 (Long Papers, +1 NAACL 2022)
-*24 papers · Mostly from the 2nd Conference of the Asia-Pacific Chapter of the ACL, Volume 1 (one entry from NAACL 2022, noted below)*
+## Part 2 — AACL-IJCNLP 2022 (Long Papers) + 2 ACL 2022 (Long) swapped in
+*24 rows (serials 23–46) · Mostly the 2nd Conference of the Asia-Pacific Chapter of the ACL, Volume 1. Serials #24 and #33 were swapped to ACL 2022 long papers on 2026-07-01 (see per-row notes); the former NAACL 2022 entry (#24) is no longer part of the corpus.*
 
 | # | Title | Authors | NLP Task | Anthology Page | Direct PDF | Note |
 |---|-------|---------|----------|---------------|------------|------|
 | 23 | Chasing the Tail with Domain Generalization: A Case Study on Frequency-Enriched Datasets | Manoj Kumar, Anna Rumshisky, Rahul Gupta | Domain Generalization | [🔗 View](https://aclanthology.org/2022.aacl-main.1/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.1.pdf) | ✅ Include |
-| 24 | A Robustly Optimized BMRC for Aspect Sentiment Triplet Extraction | Shu Liu et al. | Aspect Sentiment Analysis | [🔗 View](https://aclanthology.org/2022.naacl-main.20/) | [📄 PDF](https://aclanthology.org/2022.naacl-main.20.pdf) | NAACL 2022 |
+| 24 | Multi-Party Empathetic Dialogue Generation: A New Task for Dialog Systems | Ling.Yu Zhu et al. | Empathetic Dialogue Generation | [🔗 View](https://aclanthology.org/2022.acl-long.24/) | [📄 PDF](https://aclanthology.org/2022.acl-long.24.pdf) | ✅ Include · ACL 2022 (Long), swapped in 2026-07-01 (replaces BMRC/NAACL; related_work verified) |
 | 25 | An Empirical Study on Cross-X Transfer for Legal Judgment Prediction | Joel Niklaus, Matthias Stürmer, Ilias Chalkidis | Legal Judgment Prediction | [🔗 View](https://aclanthology.org/2022.aacl-main.3/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.3.pdf) | ✅ Include |
 | 26 | Missing Modality meets Meta Sampling (M3S): An Efficient Universal Approach for Multimodal Sentiment Analysis with Missing Modality | Haozhe Chi et al. | Multimodal Sentiment | [🔗 View](https://aclanthology.org/2022.aacl-main.10/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.10.pdf) | ✅ Include |
 | 27 | S+PAGE: A Speaker and Position-Aware Graph Neural Network Model for Emotion Recognition in Conversation | Chen Liang et al. | Emotion Recognition | [🔗 View](https://aclanthology.org/2022.aacl-main.12/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.12.pdf) | ✅ Include |
@@ -51,7 +51,7 @@
 | 30 | Hate Speech and Offensive Language Detection in Bengali | Mithun Das et al. | Hate Speech Detection | [🔗 View](https://aclanthology.org/2022.aacl-main.23/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.23.pdf) | ✅ Include |
 | 31 | Named Entity Recognition in Twitter: A Dataset and Analysis on Short-Term Temporal Shifts | Asahi Ushio et al. | Twitter NER | [🔗 View](https://aclanthology.org/2022.aacl-main.25/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.25.pdf) | ✅ Include |
 | 32 | AugCSE: Contrastive Sentence Embedding with Diverse Augmentations | Zilu Tang, Muhammed Yusuf Kocyigit, Derry Tanti Wijaya | Sentence Embeddings | [🔗 View](https://aclanthology.org/2022.aacl-main.30/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.30.pdf) | ✅ Include |
-| 33 | Dual-Encoder Transformers with Cross-modal Alignment for Multimodal Aspect-based Sentiment Analysis | Zhewen Yu et al. | Multimodal Sentiment | [🔗 View](https://aclanthology.org/2022.aacl-main.32/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.32.pdf) | ✅ Include |
+| 33 | Hypergraph Transformer: Weakly-Supervised Multi-hop Reasoning for Knowledge-based Visual Question Answering | Yu-Jung Heo et al. | Knowledge-Based VQA | [🔗 View](https://aclanthology.org/2022.acl-long.29/) | [📄 PDF](https://aclanthology.org/2022.acl-long.29.pdf) | ✅ Include · ACL 2022 (Long), swapped in 2026-07-01 (replaces Dual-Encoder; related_work verified) |
 | 34 | Transferring Knowledge via Neighborhood-Aware Optimal Transport for Low-Resource Hate Speech Detection | Tulika Bose, Irina Illina, Dominique Fohr | Hate Speech Detection | [🔗 View](https://aclanthology.org/2022.aacl-main.35/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.35.pdf) | ✅ Include |
 | 35 | RecInDial: A Unified Framework for Conversational Recommendation with Pretrained Language Models | Lingzhi Wang et al. | Conversational Recommendation | [🔗 View](https://aclanthology.org/2022.aacl-main.37/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.37.pdf) | ✅ Include |
 | 36 | SummVD : An efficient approach for unsupervised topic-based text summarization | Gabriel Shenouda et al. | Unsupervised Summarization | [🔗 View](https://aclanthology.org/2022.aacl-main.38/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.38.pdf) | ✅ Include |
@@ -68,14 +68,14 @@
 
 ---
 
-## Part 3 — AACL-IJCNLP 2022 (Short Papers)
-*4 papers · 2nd Conference of the Asia-Pacific Chapter of the ACL, Volume 2*
+## Part 3 — AACL-IJCNLP 2022 (Short Papers) + swapped-in replacements
+*4 rows (serials 47–50) · 2nd Conference of the Asia-Pacific Chapter of the ACL, Volume 2. Serials #48 (→ ACL 2022 long) and #49 (→ AACL 2022 main) were swapped on 2026-07-01 (see per-row notes); 2 short papers remain (#47, #50).*
 
 | # | Title | Authors | NLP Task | Anthology Page | Direct PDF | Note |
 |---|-------|---------|----------|---------------|------------|------|
 | 47 | BERTSeg: BERT Based Unsupervised Subword Segmentation for Neural Machine Translation | Haiyue Song et al. | Machine Translation | [🔗 View](https://aclanthology.org/2022.aacl-short.12/) | [📄 PDF](https://aclanthology.org/2022.aacl-short.12.pdf) | ✅ Include |
-| 48 | An Improved Baseline for Sentence-level Relation Extraction | Wenxuan Zhou, Muhao Chen | Relation Extraction | [🔗 View](https://aclanthology.org/2022.aacl-short.21/) | [📄 PDF](https://aclanthology.org/2022.aacl-short.21.pdf) | ✅ Include |
-| 49 | Seeking Diverse Reasoning Logic: Controlled Equation Expression Generation for Solving Math Word Problems | Yibin Shen et al. | Math Word Problems | [🔗 View](https://aclanthology.org/2022.aacl-short.32/) | [📄 PDF](https://aclanthology.org/2022.aacl-short.32.pdf) | ✅ Include |
+| 48 | Sparse Progressive Distillation: Resolving Overfitting under Pretrain-and-Finetune Paradigm | Shaoyi Huang et al. | Model Compression | [🔗 View](https://aclanthology.org/2022.acl-long.16/) | [📄 PDF](https://aclanthology.org/2022.acl-long.16.pdf) | ✅ Include · ACL 2022 (Long), swapped in 2026-07-01 (replaces Improved Baseline RE; related_work verified) |
+| 49 | Systematic Evaluation of Predictive Fairness | Xudong Han et al. | Fairness Evaluation | [🔗 View](https://aclanthology.org/2022.aacl-main.6/) | [📄 PDF](https://aclanthology.org/2022.aacl-main.6.pdf) | ✅ Include · AACL-IJCNLP 2022 (Main), swapped in 2026-07-01 (replaces Diverse Reasoning Logic; related_work verified) |
 | 50 | CSS: Combining Self-training and Self-supervised Learning for Few-shot Dialogue State Tracking | Haoning Zhang et al. | Dialogue State Tracking | [🔗 View](https://aclanthology.org/2022.aacl-short.37/) | [📄 PDF](https://aclanthology.org/2022.aacl-short.37.pdf) | ✅ Include |
 
 ---
@@ -85,12 +85,42 @@
 | Attribute | Count |
 |-----------|-------|
 | Total papers in corpus | 50 |
-| ACL 2022 (Long) | 22 |
-| AACL-IJCNLP 2022 (Long) | 23 |
-| AACL-IJCNLP 2022 (Short) | 4 |
-| NAACL 2022 (Long) | 1 |
+| ACL 2022 (Long) | 25 |
+| AACL-IJCNLP 2022 (Long/Main) | 23 |
+| AACL-IJCNLP 2022 (Short) | 2 |
+| NAACL 2022 (Long) | 0 |
 | Unique NLP task categories | 38 |
 | Annotation targets per paper | Baselines, Metrics, Datasets |
+
+> **Venue-mix note (2026-07-01 swap):** 5 papers whose related-work discussion was folded into the
+> introduction (no standalone `related_work`) were replaced with same-era papers that carry an explicit
+> Related Work section, verified via `extract/sections.py`. Serials are preserved (the pipeline join
+> key); the venue counts above reflect the post-swap corpus (ACL-long +3, AACL-short −2, NAACL −1).
+
+---
+
+## Setup 3 — related-work swap (ACTIONED 2026-07-01)
+
+Extraction found 5 of the original 50 papers folded their related-work discussion into the
+introduction instead of a standalone section, leaving no clean `related_work` input for Setup 3.
+To keep the corpus at N=50 with a usable `related_work` field for every paper, those 5 were swapped
+for same-era papers that carry an explicit Related Work section. Each replacement's anthology ID,
+PDF link, and — critically — a **non-empty `related_work` section** were verified with
+`extract/sections.py` before the swap:
+
+| Serial | Removed (no standalone related_work) | Swapped in | Anthology ID | Task | `related_work` chars |
+|--------|--------------------------------------|-----------|--------------|------|----------------------|
+| #15 | Language-agnostic BERT Sentence Embedding | AdapLeR: Speeding up Inference by Adaptive Length Reduction | 2022.acl-long.1 | Efficient Inference | 3376 ✅ |
+| #24 | A Robustly Optimized BMRC (NAACL) | Multi-Party Empathetic Dialogue Generation: A New Task for Dialog Systems | 2022.acl-long.24 | Empathetic Dialogue Generation | 4489 ✅ |
+| #33 | Dual-Encoder Transformers (Multimodal ABSA) | Hypergraph Transformer: Weakly-Supervised Multi-hop Reasoning for Knowledge-based VQA | 2022.acl-long.29 | Knowledge-Based VQA | 2549 ✅ |
+| #48 | An Improved Baseline for Sentence-level RE | Sparse Progressive Distillation: Resolving Overfitting under Pretrain-and-Finetune Paradigm | 2022.acl-long.16 | Model Compression | 3224 ✅ |
+| #49 | Seeking Diverse Reasoning Logic (Math Word Problems) | Systematic Evaluation of Predictive Fairness | 2022.aacl-main.6 | Fairness Evaluation | 3705 ✅ |
+
+**Status:** corpus list + manifest updated; new PDFs downloaded and re-extracted. Serials are
+preserved (pipeline join key). Gold annotations for the 5 replacements are **pending** — placeholder
+records marked `PENDING_ANNOTATION` sit in `data/annotations/` so the manifest stays consistent; they
+must be human-annotated before Setup 1 eval is meaningful for these serials. Venue mix shifts
+(ACL-long +3, AACL-short −2, NAACL −1); flag if exact venue-class matching matters.
 
 ---
 
