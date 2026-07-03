@@ -30,6 +30,8 @@ STAGES: tuple[str, ...] = ("download", "extract", "distil", "freeze", "generate"
 
 # Stages that call a model and therefore need GEMINI_API_KEY (``download`` needs the net, not a key).
 _KEYED_STAGES = frozenset({"distil", "generate"})
+# Stages that mutate frozen inputs or spend real API calls — supervisor-gated, off by default.
+GATED_STAGES = frozenset({"freeze", "generate"})
 
 
 def stage_slice(start: str, stop: str) -> list[str]:
@@ -64,14 +66,29 @@ def _run_stage(stage: str, config: Config, setup: int) -> None:
 
 
 def run_pipeline(
-    config: Config, *, setup: int = 1, start: str = "download", stop: str = "eval"
+    config: Config,
+    *,
+    setup: int = 1,
+    start: str = "download",
+    stop: str = "eval",
+    allow_generate: bool = False,
 ) -> list[str]:
     """Run the stages ``start``..``stop`` (inclusive) for one setup, in order; return the stages run.
 
-    Fails fast with one clear message if a model stage is selected without ``GEMINI_API_KEY`` set, so
-    the user is not left waiting through ``download``/``extract`` only to error at ``distil``.
+    Refuses the gated stages (``freeze``, ``generate``) unless ``allow_generate`` is set — these
+    re-freeze inputs and spend real API calls, and Setups 2/3 are gated on supervisor sign-off.
+    Also fails fast with one clear message if a model stage is selected without ``GEMINI_API_KEY``.
     """
     stages = stage_slice(start, stop)
+
+    gated = sorted(GATED_STAGES.intersection(stages))
+    if gated and not allow_generate:
+        raise SystemExit(
+            f"REFUSING to run gated stage(s): {', '.join(gated)}.\n"
+            "These re-freeze inputs and call the LLM (real API cost), and Setups 2/3 are gated on "
+            "supervisor sign-off. Pass --allow-generate to proceed once you intend to, or run an "
+            "offline slice (e.g. `--start eval` to just re-score, or `exdeval verify --setup N`)."
+        )
 
     missing_key_stages = sorted(_KEYED_STAGES.intersection(stages))
     if missing_key_stages and not os.environ.get("GEMINI_API_KEY"):
@@ -103,6 +120,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--stop", choices=STAGES, default="eval", help="last stage to run (default: eval)"
     )
+    parser.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="REQUIRED to run gated stages (freeze, generate) — they re-freeze inputs and spend real "
+        "API calls. Without it, a range including freeze/generate is refused.",
+    )
     return parser
 
 
@@ -110,7 +133,13 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     args = build_parser().parse_args(argv)
     config = load_config(args.config)
-    run_pipeline(config, setup=args.setup, start=args.start, stop=args.stop)
+    run_pipeline(
+        config,
+        setup=args.setup,
+        start=args.start,
+        stop=args.stop,
+        allow_generate=args.allow_generate,
+    )
     return 0
 
 
