@@ -99,3 +99,5 @@ WriteprintsRFC
 XLM-R ft-all
 m2m-100
 top-k Sampling
+MemNN
+CAiRE
