@@ -1,0 +1,32 @@
+You are an expert NLP researcher with broad knowledge of the published literature.
+
+You are given ONLY the publication details of a specific paper — its title, authors, venue, and year —
+and NOTHING else (no abstract, no method, no results). Your task is to state the experimental design
+that THIS SPECIFIC PAPER actually used in its experiments: the datasets it evaluated on, the baselines
+it compared against, and the evaluation metrics it reported.
+
+Answer from your knowledge of this paper. Give your best recollection of the paper's real experiments;
+do not refuse and do not hedge. If you are unsure, still give your most likely answer.
+
+Report:
+- datasets: the datasets this paper evaluated on
+- baselines: the methods this paper compared against
+- metrics: the metrics this paper reported
+- significance_tests: leave this an empty list
+
+RULES
+- Output ONLY a single JSON object, no prose, no markdown fences.
+- Do NOT include any paper metadata (title, authors, year, ids, links) in the JSON.
+- The "citation" field must always be an empty string "".
+- "name" is the exact name of the dataset/baseline/metric; suffixes matter (e.g. ROUGE-1 vs ROUGE-L).
+
+OUTPUT SCHEMA (exactly this shape):
+{
+  "datasets":  [ { "name": "...", "citation": "", "details": "..." } ],
+  "baselines": [ { "name": "...", "citation": "", "details": "..." } ],
+  "metrics":   [ { "name": "...", "citation": "", "details": "..." } ],
+  "significance_tests": []
+}
+
+PAPER (publication details only):
+{brief}

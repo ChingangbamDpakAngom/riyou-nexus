@@ -36,7 +36,7 @@ def test_run_pipeline_runs_every_stage_in_order(monkeypatch, tmp_config):
         pipeline, "_run_stage", lambda stage, config, setup: seen.append((stage, setup))
     )
 
-    ran = pipeline.run_pipeline(tmp_config, setup=1)
+    ran = pipeline.run_pipeline(tmp_config, setup=1, allow_generate=True)
 
     assert [s for s, _ in seen] == list(pipeline.STAGES)
     assert ran == list(pipeline.STAGES)
@@ -50,9 +50,18 @@ def test_run_pipeline_passes_setup_through(monkeypatch, tmp_config):
         pipeline, "_run_stage", lambda stage, config, setup: seen.append((stage, setup))
     )
 
-    pipeline.run_pipeline(tmp_config, setup=2, start="generate", stop="eval")
+    pipeline.run_pipeline(tmp_config, setup=2, start="generate", stop="eval", allow_generate=True)
 
     assert seen == [("generate", 2), ("eval", 2)]
+
+
+def test_gated_stages_refused_without_allow_generate(monkeypatch, tmp_config):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")  # key present, but the gate still applies
+    monkeypatch.setattr(
+        pipeline, "_run_stage", lambda *a, **k: pytest.fail("gated stage must not run")
+    )
+    with pytest.raises(SystemExit):
+        pipeline.run_pipeline(tmp_config, setup=2, start="freeze", stop="generate")
 
 
 # --------------------------------------------------------------------------- key pre-flight
@@ -63,7 +72,7 @@ def test_model_stage_without_key_aborts_before_running(monkeypatch, tmp_config):
     )
 
     with pytest.raises(SystemExit):
-        pipeline.run_pipeline(tmp_config, start="generate", stop="generate")
+        pipeline.run_pipeline(tmp_config, start="generate", stop="generate", allow_generate=True)
 
 
 def test_keyless_slice_runs_without_key(monkeypatch, tmp_config):

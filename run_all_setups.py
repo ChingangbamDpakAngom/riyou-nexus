@@ -24,14 +24,11 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from exdeval.config import load_config
 from exdeval.paths import metrics_report_path
-from exdeval.pipeline import STAGES, run_pipeline, stage_slice
-
-# Stages that mutate frozen inputs or spend real API calls, and are supervisor-gated.
-GATED_STAGES = frozenset({"freeze", "generate"})
+from exdeval.pipeline import GATED_STAGES, STAGES, run_pipeline, stage_slice
 
 logger = logging.getLogger("run_all_setups")
 
@@ -94,7 +91,7 @@ def build_comparison(config, setups: list[int]) -> dict:
             deltas[s] = d
 
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "setups_compared": sorted(per_setup, key=int),
         "per_setup": per_setup,
         "deltas_vs_setup1": deltas,
@@ -176,7 +173,13 @@ def main(argv: list[str] | None = None) -> int:
         for s in setups:
             logger.info("\n########## SETUP %d : %s -> %s ##########", s, args.start, args.stop)
             try:
-                run_pipeline(config, setup=s, start=args.start, stop=args.stop)
+                run_pipeline(
+                    config,
+                    setup=s,
+                    start=args.start,
+                    stop=args.stop,
+                    allow_generate=args.allow_generate,
+                )
             except SystemExit as exc:  # key-guard or explicit abort inside run_pipeline
                 msg = str(exc)
                 logger.error("setup %d aborted: %s", s, msg)

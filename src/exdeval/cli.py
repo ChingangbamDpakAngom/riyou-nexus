@@ -310,7 +310,66 @@ def cmd_strip_report(config: Config, args: argparse.Namespace) -> None:
 
 def cmd_run(config: Config, args: argparse.Namespace) -> None:
     """Run the whole pipeline end to end (download → … → eval), or a slice via --start/--stop."""
-    run_pipeline(config, setup=args.setup, start=args.start, stop=args.stop)
+    run_pipeline(
+        config,
+        setup=args.setup,
+        start=args.start,
+        stop=args.stop,
+        allow_generate=args.allow_generate,
+    )
+
+
+def _print_probe_summary(report: dict, config: Config) -> None:
+    from .contamination.probe import probe_report_path
+
+    print(f"\nContamination probe — {report['n_papers']} papers, closed-book (title+venue only)")
+    for cat, d in report.get("overall_closed_book", {}).items():
+        print(f"  {cat:10s} closed-book F1 {d['micro']['f1']:.3f}")
+    print(
+        f"  suspect memorised (mean F1 >= {report['flag_threshold']}): "
+        f"{report['n_suspect_memorised']}/{report['n_papers']}"
+    )
+    print(f"wrote {probe_report_path(config)}")
+
+
+def cmd_probe(config: Config, args: argparse.Namespace) -> None:
+    """Contamination/memorisation probe: closed-book (title+venue only) generation vs gold.
+
+    Gated: a dry run by default (builds prompts, calls nothing). ``--allow-run`` actually calls the
+    model (real API cost); ``--score-only`` re-scores existing probe outputs offline.
+    """
+    from .contamination.probe import build_probe_prompt, run_probe, score_probe
+    from .generate.client import build_generator
+    from .generate.run import load_papers
+    from .paths import row_for_stem
+
+    if args.score_only:
+        _print_probe_summary(score_probe(config), config)
+        return
+
+    stems = [p.stem for p in sorted(config.paths.annotations.glob("*.json"))]
+    papers = load_papers(config)
+
+    if not args.allow_run:
+        example = next(
+            (
+                build_probe_prompt(papers[row_for_stem(s, config=config).anthology_id])
+                for s in stems
+                if row_for_stem(s, config=config).anthology_id in papers
+            ),
+            None,
+        )
+        print(f"[dry run] {len(stems)} papers ready for the closed-book contamination probe.")
+        print("This calls the model once per paper (real API cost, uses GEMINI_API_KEY).")
+        print("Pass --allow-run to proceed, or --score-only to score existing outputs offline.")
+        if example:
+            print("\nExample probe prompt (first paper):\n" + "-" * 60 + f"\n{example}")
+        return
+
+    client = build_generator(config)
+    for stem in stems:
+        run_probe(stem, config=config, client=client, papers=papers)
+    _print_probe_summary(score_probe(config), config)
 
 
 # --------------------------------------------------------------------------- parser
@@ -356,7 +415,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--setup", type=int, default=1)
     p_run.add_argument("--start", choices=STAGES, default="download", help="first stage to run")
     p_run.add_argument("--stop", choices=STAGES, default="eval", help="last stage to run")
+    p_run.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="required to run gated stages (freeze, generate) — real API cost, supervisor-gated",
+    )
     p_run.set_defaults(func=cmd_run)
+
+    p_probe = sub.add_parser(
+        "probe", help="contamination probe: closed-book (title+venue) design vs gold"
+    )
+    p_probe.add_argument(
+        "--allow-run", action="store_true", help="actually call the model (real API cost)"
+    )
+    p_probe.add_argument(
+        "--score-only", action="store_true", help="score existing probe outputs offline (no API)"
+    )
+    p_probe.set_defaults(func=cmd_probe)
 
     return parser
 
