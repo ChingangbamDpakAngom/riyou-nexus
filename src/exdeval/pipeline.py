@@ -9,10 +9,12 @@ Network/keys: ``download`` fetches PDFs (internet); ``distil`` and ``generate`` 
 ``GEMINI_API_KEY``. The ``freeze`` stage is ``verify --freeze`` — it honours the leak-gate and aborts
 the whole run if any brief still contains a gold answer name.
 
-    python run_pipeline.py                   # full Setup 1 run: download → … → eval
-    python run_pipeline.py --setup 2
-    python run_pipeline.py --start generate   # reuse frozen briefs: generate + eval only
-    exdeval run --start freeze --stop eval     # same idea, via the installed console script
+    exdeval run                              # full Setup 1 run: download → … → eval
+    exdeval run --setup 2
+    exdeval run --start generate --allow-generate   # reuse frozen briefs: generate + eval only
+
+The gated stages (freeze, generate) require ``--allow-generate``. For multi-setup runs and the
+three-way comparison, use ``run_all_setups.py`` (a thin orchestrator over this module).
 """
 
 from __future__ import annotations
