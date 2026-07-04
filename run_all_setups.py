@@ -15,8 +15,8 @@ and 3 in turn, then reads each setup's metrics report and writes a single cross-
     python run_all_setups.py --help                # all options
 
 The model stages (distil, generate) need ``GEMINI_API_KEY`` in ``.env``; offline slices
-(freeze, eval, and the comparison) do not. This is a thin orchestrator over ``exdeval`` — the
-single-setup entry point remains ``run_pipeline.py`` / ``exdeval run``.
+(freeze, eval, and the comparison) do not. This is a thin orchestrator over ``exdeval``; for a bare
+single-setup run the installed console command ``exdeval run --setup N`` does the same job.
 """
 
 from __future__ import annotations

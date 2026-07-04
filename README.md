@@ -62,17 +62,19 @@ Python 3.11+. PDF OCR fallback uses `pytesseract`, which needs the Tesseract bin
 Instead of chaining the six verbs below by hand, run the entire flow end to end:
 
 ```bash
-python run_pipeline.py                    # Setup 1: download → extract → distil → freeze → generate → eval
-python run_pipeline.py --setup 2          # the same stages for Setup 2
-python run_pipeline.py --start generate   # reuse the frozen briefs: generate + eval only
-python run_pipeline.py --start eval       # just re-score existing generations (fully offline)
-exdeval run --start freeze --stop eval    # equivalent, via the installed console script
+python run_all_setups.py                       # all three setups, then the three-way comparison
+python run_all_setups.py --setups 1            # a single setup: download → … → eval
+python run_all_setups.py --start eval           # just re-score existing generations (fully offline)
+python run_all_setups.py --compare-only         # (re)build the cross-setup comparison, no run
+exdeval run --setup 2 --start freeze --stop eval --allow-generate   # single setup via the console script
 ```
 
-`--start` / `--stop` select an inclusive slice of `download, extract, distil, freeze, generate, eval`.
-The model stages (`distil`, `generate`) need `GEMINI_API_KEY` in `.env` — the runner checks for it up
-front and stops with a clear message rather than failing midway. `freeze` is the leak-gate: if any
-brief still contains a gold answer name, the run aborts before generation.
+`--setups` picks which setups to run (default all three); `--start` / `--stop` select an inclusive slice
+of `download, extract, distil, freeze, generate, eval`. The model stages (`distil`, `generate`) need
+`GEMINI_API_KEY` in `.env`. `freeze` is the leak-gate: if any brief still contains a gold answer name,
+the run aborts before generation. **The gated stages (`freeze`, `generate`) are refused unless you pass
+`--allow-generate`** — they re-freeze inputs and spend real API calls, so offline slices (`--start eval`,
+`--compare-only`, `exdeval verify`) stay safe by default. See [`HOW_TO_RUN.md`](HOW_TO_RUN.md).
 
 ## CLI
 

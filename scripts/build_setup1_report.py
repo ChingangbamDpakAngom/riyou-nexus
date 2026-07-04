@@ -284,8 +284,8 @@ roughly a third of the datasets and metrics, and fewer of the baselines.</p>"""
 <tr><th>Prompt version</th><td>{esc(prov['prompt_version'])}</td></tr>
 <tr><th>Example input hash</th><td><code>{esc(prov['input_hash'])}</code></td></tr>
 </table>
-<p class="small muted">Reproduce end to end with <code>python run_pipeline.py</code> (or
-<code>exdeval run --setup 1</code>): download → extract → distil → freeze → generate → eval. Every
+<p class="small muted">Reproduce end to end with <code>exdeval run --setup 1</code> (or
+<code>python run_all_setups.py --setups 1</code>): download → extract → distil → freeze → generate → eval. Every
 prediction is read from <code>data/generations/setup1/</code>; scores in
 <code>results/reports/setup1_metrics.json</code>. The companion notebook
 <code>notebooks/02_setup1_end_to_end.ipynb</code> walks this same example live.</p>
