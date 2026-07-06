@@ -91,6 +91,11 @@ def cmd_distil(config: Config, args: argparse.Namespace) -> None:
             sections = json.loads(sec_path.read_text(encoding="utf-8"))
             draft = distil_for_setup(setup, sections, client=client)
             clean, removed = strip_leakage(draft, gz)
+            if _is_degenerate_brief(clean):
+                raise ValueError(
+                    f"draft is empty/near-empty ({len(clean.strip())} chars) — "
+                    f"section(s) missing from extraction? Refusing to write it."
+                )
             draft_path(config, stem, setup=setup).write_text(clean, encoding="utf-8")
             removed_path(config, stem, setup=setup).write_text(
                 json.dumps(removed, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -110,7 +115,11 @@ def cmd_distil(config: Config, args: argparse.Namespace) -> None:
 
 
 def _gold_answer_names(config: Config, stem: str) -> set[str]:
-    """Names (>=3 chars) in a paper's GOLD design — used ONLY to QA briefs, never to feed a model."""
+    """Names (>=2 chars) in a paper's GOLD design — used ONLY to QA briefs, never to feed a model.
+
+    Short names (T5, F1, WS, ML) are real, discriminating answers and ARE checked — the word-boundary
+    match below keeps them precise (T5 never fires inside T5000).
+    """
     path = annotation_path(config, stem)
     if not path.is_file():
         return set()
@@ -119,17 +128,73 @@ def _gold_answer_names(config: Config, stem: str) -> set[str]:
     for category in ("datasets", "baselines", "metrics", "significance_tests"):
         for item in design.get(category, []):
             name = (item.get("name") or "").strip()
-            if len(name) >= 3:
+            if len(name) >= 2:
                 names.add(name)
     return names
 
 
-def _leaked_gold_names(brief: str, gold_names: set[str]) -> list[str]:
-    """Gold answer names that survive in a brief (word-boundary, case-insensitive) — i.e. leaks."""
+def _normalize_alnum(text: str) -> str:
+    """Lowercase alnum-only view — spacing/punctuation variants collapse to one form."""
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def _gold_surface_variants(name: str, aliases: dict[str, str]) -> set[str]:
+    """A gold name plus every alias surface tied to it (variant → canonical and back)."""
+    variants = {name}
+    low = name.strip().lower()
+    canonical = aliases.get(low)  # alias table maps variant(lower) → canonical
+    if canonical:
+        variants.add(canonical)
+    canon_low = (canonical or name).strip().lower()
+    for variant, canon in aliases.items():
+        if canon.strip().lower() == canon_low:
+            variants.add(variant)
+            variants.add(canon)
+    return {v for v in variants if v.strip()}
+
+
+# Normalised-substring matching only for names long enough that a bare substring is unambiguous.
+_MIN_NORM_MATCH = 5
+
+
+def _leaked_gold_names(
+    brief: str, gold_names: set[str], aliases: dict[str, str] | None = None
+) -> list[str]:
+    """Gold answer names that survive in a brief — i.e. leaks the freeze must refuse.
+
+    Hardened audit (deliberately STRICTER than the guard):
+    1. word-boundary, case-insensitive surface match — all lengths, so short names (T5, F1) count;
+    2. spacing/punctuation-insensitive match (alnum-normalised substring) for names >= 5 alnum chars,
+       so ``CNN/Daily Mail`` cannot evade a gold ``CNN/DailyMail``;
+    3. every gold name is expanded through the alias table, so a surviving known variant (``CNNDM``)
+       is caught even though the gold spells it differently.
+    False positives are acceptable here: this gate only flags for human review / blocks freezing.
+    """
+    aliases = aliases or {}
     lowered = brief.lower()
-    return sorted(
-        n for n in gold_names if re.search(rf"(?<!\w){re.escape(n.lower())}(?!\w)", lowered)
-    )
+    normalized = _normalize_alnum(brief)
+    leaked: set[str] = set()
+    for gold in gold_names:
+        for surface in _gold_surface_variants(gold, aliases):
+            s = surface.lower()
+            if re.search(rf"(?<!\w){re.escape(s)}(?!\w)", lowered):
+                leaked.add(gold)
+                break
+            ns = _normalize_alnum(s)
+            if len(ns) >= _MIN_NORM_MATCH and ns in normalized:
+                leaked.add(gold)
+                break
+    return sorted(leaked)
+
+
+# A draft this short cannot be a real brief (Setup 1 is 3-5 sentences; Setups 2-3 are full sections).
+# Guards against the silent-empty-section failure: an empty input would pass the leak-gate vacuously.
+MIN_BRIEF_CHARS = 100
+
+
+def _is_degenerate_brief(text: str) -> bool:
+    """True for empty/near-empty drafts that must never be frozen or generated against."""
+    return len(text.strip()) < MIN_BRIEF_CHARS
 
 
 def cmd_verify(config: Config, args: argparse.Namespace) -> None:
@@ -141,7 +206,9 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
             "no draft briefs in %s — run `exdeval distil --setup %d` first", inputs_dir, setup
         )
 
+    gz = Gazetteer.load(config.paths.lexicons)  # aliases expand the gold names the audit checks
     leaky: dict[str, list[str]] = {}
+    degenerate: list[str] = []
     total_removed = 0
     for draft_file in drafts:
         stem = draft_file.name.removesuffix(".draft.txt")
@@ -151,7 +218,11 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
             json.loads(removed_file.read_text(encoding="utf-8")) if removed_file.is_file() else []
         )
         total_removed += len(removed)
-        leaks = _leaked_gold_names(brief, _gold_answer_names(config, stem))
+        if _is_degenerate_brief(brief):
+            degenerate.append(stem)
+            print(f"[EMPTY] {stem}  -> brief is empty/near-empty ({len(brief.strip())} chars)")
+            continue
+        leaks = _leaked_gold_names(brief, _gold_answer_names(config, stem), aliases=gz.aliases)
         if leaks:
             leaky[stem] = leaks
             print(f"[LEAK] {stem}  -> gold names still present: {leaks}")
@@ -162,16 +233,23 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
 
     print(
         f"\n{len(drafts)} briefs · {total_removed} terms guarded · {len(leaky)} with residual leaks"
+        + (f" · {len(degenerate)} empty" if degenerate else "")
     )
 
     if args.freeze:
-        if leaky:
-            print("\nREFUSING to freeze — these briefs still contain a gold answer name:")
-            for stem, names in leaky.items():
-                print(f"  {stem}: {names}")
-            print(
-                "Add the names to data/lexicons/ and re-run distil (or re-guard), then verify again."
-            )
+        if leaky or degenerate:
+            if leaky:
+                print("\nREFUSING to freeze — these briefs still contain a gold answer name:")
+                for stem, names in leaky.items():
+                    print(f"  {stem}: {names}")
+                print(
+                    "Add the names to data/lexicons/ and re-run distil (or re-guard), "
+                    "then verify again."
+                )
+            if degenerate:
+                print("\nREFUSING to freeze — these briefs are empty/near-empty (bad extraction?):")
+                for stem in degenerate:
+                    print(f"  {stem}")
             raise SystemExit(1)
         for draft_file in drafts:
             stem = draft_file.name.removesuffix(".draft.txt")
@@ -264,7 +342,9 @@ def cmd_strip_report(config: Config, args: argparse.Namespace) -> None:
         leaks: list[str] = []
         if src.is_file():
             leaks = _leaked_gold_names(
-                src.read_text(encoding="utf-8"), _gold_answer_names(config, stem)
+                src.read_text(encoding="utf-8"),
+                _gold_answer_names(config, stem),
+                aliases=gz.aliases,
             )
         if leaks:
             total_leaky += 1

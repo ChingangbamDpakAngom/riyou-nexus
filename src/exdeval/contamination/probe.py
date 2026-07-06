@@ -81,7 +81,10 @@ def run_probe(
 
     generator_model = client.model if client is not None else config.models.generator
     probe_input = build_probe_input(paper)
-    cache_key = content_hash(probe_input, PROBE_PROMPT_VERSION, generator_model)
+    # Key includes the prompt TEXT so editing probe.v1.txt can never replay stale cached output.
+    cache_key = content_hash(
+        probe_input, PROBE_PROMPT_VERSION, load_prompt(PROBE_PROMPT_VERSION), generator_model
+    )
     out_path = probe_dir(config) / f"{stem}.json"
 
     if out_path.is_file():
