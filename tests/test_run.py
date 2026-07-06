@@ -90,6 +90,18 @@ def test_setup2_prepare_is_guard_only_and_verbatim():
         distil_for_setup(1, sections)
 
 
+def test_hyphenation_splits_are_rejoined_before_the_guard():
+    """PDF line-break hyphenation ("IEMO-\\nCAP") must reassemble so the guard can strip the name."""
+    from exdeval.scrub.distil import distil_for_setup
+
+    body = "We evaluate on IEMO-\nCAP and other corpora. " + "x" * 400
+    out = distil_for_setup(2, {"methodology": body})
+    assert "IEMOCAP" in out and "IEMO-\nCAP" not in out
+    # A real hyphenated compound keeps flowing as one word (accepted cosmetic trade-off).
+    out2 = distil_for_setup(2, {"methodology": "state-of-\nthe-art results " + "y" * 400})
+    assert "\n" not in out2.split(" results")[0]
+
+
 def test_rerun_is_cache_noop(tmp_config, make_client):
     _write_frozen_brief(tmp_config, SAPGRAPH_STEM)
     client = make_client(MODEL_RESPONSE, model="gemini-2.5-flash")

@@ -101,3 +101,32 @@ m2m-100
 top-k Sampling
 MemNN
 CAiRE
+# --- Setup 3 related-work baselines (D2 audit, 2026-07-03; general published methods) ---
+CosT
+Seq2Set
+DAG-ERC
+DialogueGCN
+KET
+RGAT
+EmbedRank
+MDERank
+SIFRank
+ReDial
+SummPip
+PACER
+PacSum
+GPL
+SentiLARE
+LetSum
+BPE
+BPE-dropout
+DPE
+# --- hardened-audit batch (2026-07-06; published entities surfaced by the stricter gate) ---
+UniLMv2
+REINFORCE
+FROST
+Legal-PEGASUS
+XLM-RoBERTa
+TAPAS_LARGE
+HipoRank
+SentiX
