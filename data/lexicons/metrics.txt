@@ -53,3 +53,5 @@ ROC AUC micro
 Self-Entailment
 Spurious Program Rate
 Uniqueness
+# --- hardened-audit batch (2026-07-06) ---
+Self-BERTScore

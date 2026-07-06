@@ -62,3 +62,12 @@ UK-Abs
 Urban
 WordNet
 i2b2
+# --- Setup 3 related-work datasets (D2 audit, 2026-07-03; general published corpora) ---
+VAST
+FewGLUE
+IEMOCAP
+MELD
+DailyDialog
+EmoryNLP
+# --- hardened-audit batch (2026-07-06) ---
+Swiss-Judgment-Prediction

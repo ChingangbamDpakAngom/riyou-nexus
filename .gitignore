@@ -33,3 +33,6 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Obsidian vault config (docs/ opened as a vault for report writing)
+.obsidian/

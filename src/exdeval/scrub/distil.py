@@ -10,6 +10,7 @@ is injected so tests can mock it and no network is touched.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -93,8 +94,20 @@ SETUP_DISTIL: dict[int, DistilSpec] = {
 }
 
 
+# PDF extraction preserves end-of-line hyphenation ("IEMO-\nCAP"), which splits entity names so the
+# guard's surface patterns cannot see them (the hardened leak-gate caught exactly this). Rejoining
+# hyphen+newline word breaks reassembles those names before the guard runs. The join drops the hyphen —
+# right for split names (IEMOCAP), cosmetically imperfect for split compounds ("state-of-\nthe-art" →
+# "state-ofthe-art") — an accepted trade-off: leakage-safety over prose polish.
+_HYPHEN_BREAK = re.compile(r"(\w)-\s*\n\s*(\w)")
+
+
+def _dehyphenate(text: str) -> str:
+    return _HYPHEN_BREAK.sub(r"\1\2", text)
+
+
 def _join_sections(sections: dict[str, str], keys: tuple[str, ...]) -> str:
-    return "\n\n".join((sections.get(key) or "").strip() for key in keys).strip()
+    return "\n\n".join(_dehyphenate((sections.get(key) or "").strip()) for key in keys).strip()
 
 
 def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client | None = None) -> str:
@@ -111,7 +124,10 @@ def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client | 
         return _join_sections(sections, spec.sections)
     if client is None:
         raise ValueError(f"setup {setup} distillation needs a model client (summarise=True)")
-    blocks = [f"{key.upper()}:\n{(sections.get(key) or '').strip()}" for key in spec.sections]
+    blocks = [
+        f"{key.upper()}:\n{_dehyphenate((sections.get(key) or '').strip())}"
+        for key in spec.sections
+    ]
     prompt = spec.instruction + "\n\n" + "\n\n".join(blocks) + "\n"
     return client.complete(prompt, system=spec.system).strip()
 

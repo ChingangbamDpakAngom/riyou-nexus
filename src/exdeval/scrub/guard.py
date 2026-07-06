@@ -26,6 +26,29 @@ _NUMBER_PATTERNS: list[re.Pattern[str]] = [
 ]
 
 
+_ALNUM_RUN = re.compile(r"[A-Za-z0-9]+")
+# Camel-case / digit segmentation within a run: DailyMail -> Daily+Mail, RoBERTa -> Ro+BER+Ta,
+# IEMOCAP -> IEMOCAP (all-caps stays whole), T5 -> T+5.
+_CAMEL = re.compile(r"[0-9]+|[A-Z]+(?![a-z])|[A-Z][a-z]+|[a-z]+")
+
+
+def _tolerant(name: str) -> str | None:
+    """A separator-tolerant pattern for one name: its word segments joined by up to two non-word chars.
+
+    ``Pointer-Generator`` then also matches ``Pointer Generator`` and ``PointerGenerator``;
+    ``XLM-RoBERTa`` matches ``XLMRoBERTa``; ``CNN/DailyMail`` matches ``CNN Daily Mail``. This closes
+    the variant class the hardened leak-gate catches (spacing/punctuation/hyphenation-join forms) at
+    the *guard* level too, so redaction and audit agree. Word boundaries outside the name keep
+    suffixes discriminating (T5 never fires in T5000).
+    """
+    segments: list[str] = []
+    for run in _ALNUM_RUN.findall(name):
+        segments.extend(_CAMEL.findall(run))
+    if not segments:
+        return None
+    return r"[\W_]{0,2}".join(re.escape(s) for s in segments)
+
+
 def _name_pattern(names: set[str]) -> re.Pattern[str] | None:
     """One alternation over all gazetteer names, longest-first so ``ROUGE-L`` wins over ``ROUGE``.
 
@@ -34,9 +57,10 @@ def _name_pattern(names: set[str]) -> re.Pattern[str] | None:
     """
     if not names:
         return None
-    ordered = sorted(names, key=len, reverse=True)
-    alternation = "|".join(re.escape(n) for n in ordered)
-    return re.compile(rf"(?<!\w)(?:{alternation})(?!\w)", re.IGNORECASE)
+    # Longest ALNUM content first, so a more specific name outranks its prefix in the alternation.
+    ordered = sorted(names, key=lambda n: len("".join(_ALNUM_RUN.findall(n))), reverse=True)
+    patterns = [p for p in (_tolerant(n) for n in ordered) if p]
+    return re.compile(rf"(?<!\w)(?:{'|'.join(patterns)})(?!\w)", re.IGNORECASE)
 
 
 def strip_leakage(text: str, gz: Gazetteer) -> tuple[str, list[str]]:
