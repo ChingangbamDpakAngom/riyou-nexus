@@ -100,3 +100,32 @@ def test_rerun_is_cache_noop(tmp_config, make_client):
     # Second run with unchanged input/prompt/model must not call the model again.
     run_setup1(SAPGRAPH_STEM, config=tmp_config, client=client)
     assert client.calls == 1
+
+
+def test_legacy_cache_key_still_hits(tmp_config, make_client):
+    """Records hashed under the old (pre-prompt-text) key scheme must not be re-billed."""
+    from exdeval.generate.client import content_hash
+    from exdeval.generate.run import prompt_version_for
+    from exdeval.scrub.build_input import build_setup_input
+
+    _write_frozen_brief(tmp_config, SAPGRAPH_STEM)
+    client = make_client(MODEL_RESPONSE, model="gemini-2.5-flash")
+    record = run_setup1(SAPGRAPH_STEM, config=tmp_config, client=client)
+    assert client.calls == 1
+
+    # Rewrite the stored record's hash to the LEGACY scheme (input, version, model — no prompt text).
+    legacy = content_hash(
+        build_setup_input(tmp_config, SAPGRAPH_STEM, setup=1),
+        prompt_version_for(tmp_config, 1),
+        "gemini-2.5-flash",
+    )
+    out = generation_path(tmp_config, SAPGRAPH_STEM)
+    data = json.loads(out.read_text(encoding="utf-8"))
+    data["provenance"]["input_hash"] = legacy
+    out.write_text(json.dumps(data), encoding="utf-8")
+
+    # Re-run: the legacy-keyed record must be accepted as a cache hit (no new model call).
+    record2 = run_setup1(SAPGRAPH_STEM, config=tmp_config, client=client)
+    assert client.calls == 1
+    assert record2.provenance["input_hash"] == legacy
+    assert record2.experimental_design == record.experimental_design

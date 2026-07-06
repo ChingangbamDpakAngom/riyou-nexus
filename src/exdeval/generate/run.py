@@ -132,18 +132,23 @@ def run_setup(
     prompt_version = prompt_version_for(config, setup)
     generator_model = client.model if client is not None else config.models.generator
 
-    cache_key = content_hash(input_text, prompt_version, generator_model)
+    # The key hashes the prompt TEXT (not just its version name), so editing a template without
+    # renaming it can never silently replay stale cached output. ``legacy_key`` (the pre-hardening
+    # scheme) is still accepted on read so existing records/caches aren't re-billed.
+    prompt_template = load_prompt(prompt_version)
+    cache_key = content_hash(input_text, prompt_version, prompt_template, generator_model)
+    legacy_key = content_hash(input_text, prompt_version, generator_model)
     out_path = generation_path(config, stem, setup=setup)
 
     # True no-op: an existing record produced from the same input/prompt/model.
     if out_path.is_file():
         existing = GenerationRecord.model_validate_json(out_path.read_text(encoding="utf-8"))
-        if existing.provenance.get("input_hash") == cache_key:
+        if existing.provenance.get("input_hash") in (cache_key, legacy_key):
             logger.info("skip   %s (cache hit, unchanged)", stem)
             return existing
 
     cache = DiskCache(config.paths.cache)
-    cached = cache.get(cache_key)
+    cached = cache.get(cache_key) or cache.get(legacy_key)
     if cached is not None:
         design = _parse_design(cached["response"])
         logger.info("reuse  %s (cached model response)", stem)
