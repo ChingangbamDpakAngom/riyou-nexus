@@ -1,0 +1,1315 @@
+{
+  "n_papers": 49,
+  "threshold": 0.82,
+  "per_category": {
+    "datasets": {
+      "micro": {
+        "precision": 0.2532,
+        "recall": 0.2532,
+        "f1": 0.2532,
+        "tp": 39,
+        "fp": 115,
+        "fn": 115
+      },
+      "macro_f1": 0.2842
+    },
+    "baselines": {
+      "micro": {
+        "precision": 0.2054,
+        "recall": 0.1289,
+        "f1": 0.1583,
+        "tp": 46,
+        "fp": 178,
+        "fn": 311
+      },
+      "macro_f1": 0.1548
+    },
+    "metrics": {
+      "micro": {
+        "precision": 0.2796,
+        "recall": 0.3831,
+        "f1": 0.3233,
+        "tp": 59,
+        "fp": 152,
+        "fn": 95
+      },
+      "macro_f1": 0.351
+    }
+  },
+  "per_paper": {
+    "01_BRIO_Bringing_Order_to_Abstractive_Summarization": {
+      "datasets": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.1429,
+        "f1": 0.1818,
+        "tp": 1,
+        "fp": 3,
+        "fn": 6
+      },
+      "metrics": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    "02_JointCL_A_Joint_Contrastive_Learning_Framework": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 10
+      },
+      "metrics": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1
+      }
+    },
+    "03_Dynamic_Schema_Graph_Fusion_Network_for": {
+      "datasets": {
+        "precision": 0.5,
+        "recall": 0.3333,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 1,
+        "fn": 2
+      },
+      "baselines": {
+        "precision": 0.3333,
+        "recall": 0.1,
+        "f1": 0.1538,
+        "tp": 1,
+        "fp": 2,
+        "fn": 9
+      },
+      "metrics": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "tp": 1,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    "04_Attention_Temperature_Matters_in_Abstractive_Summarization": {
+      "datasets": {
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.1429,
+        "f1": 0.1818,
+        "tp": 1,
+        "fp": 3,
+        "fn": 6
+      },
+      "metrics": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    "05_Towards_Making_the_Most_of_Cross-Lingual": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 6,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 5
+      },
+      "metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "06_An_Unsupervised_Multiple-Task_and_Multiple-Teacher_Model": {
+      "datasets": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 10
+      },
+      "metrics": {
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0
+      }
+    },
+    "07_New_Intent_Discovery_with_Pre-training_and": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.0909,
+        "f1": 0.1333,
+        "tp": 1,
+        "fp": 3,
+        "fn": 10
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 3
+      }
+    },
+    "08_GLM_General_Language_Model_Pretraining_with": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 6,
+        "fn": 2
+      },
+      "baselines": {
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1": 0.7692,
+        "tp": 5,
+        "fp": 3,
+        "fn": 0
+      },
+      "metrics": {
+        "precision": 0.1111,
+        "recall": 0.5,
+        "f1": 0.1818,
+        "tp": 1,
+        "fp": 8,
+        "fn": 1
+      }
+    },
+    "09_e-CARE_a_New_Dataset_for_Exploring": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 7
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 5
+      }
+    },
+    "10_Fantastic_Questions_and_Where_to_Find": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.4,
+        "recall": 0.4,
+        "f1": 0.4,
+        "tp": 2,
+        "fp": 3,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.3333,
+        "recall": 0.6667,
+        "f1": 0.4444,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      }
+    },
+    "11_FewNLU_Benchmarking_State-of-the-Art_Methods_for_Few-Shot": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.2,
+        "recall": 0.1111,
+        "f1": 0.1429,
+        "tp": 1,
+        "fp": 4,
+        "fn": 8
+      },
+      "metrics": {
+        "precision": 0.25,
+        "recall": 0.1667,
+        "f1": 0.2,
+        "tp": 1,
+        "fp": 3,
+        "fn": 5
+      }
+    },
+    "12_Learn_to_Adapt_for_Generalized_Zero-Shot": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 5
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 7
+      },
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "tp": 3,
+        "fp": 0,
+        "fn": 2
+      }
+    },
+    "13_TableFormer_Robust_Transformer_Modeling_for_Table-Text": {
+      "datasets": {
+        "precision": 0.5,
+        "recall": 0.3333,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 1,
+        "fn": 2
+      },
+      "baselines": {
+        "precision": 0.3333,
+        "recall": 0.1667,
+        "f1": 0.2222,
+        "tp": 1,
+        "fp": 2,
+        "fn": 5
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 5
+      }
+    },
+    "14_DEAM_Dialogue_Coherence_Evaluation_using_AMR-based": {
+      "datasets": {
+        "precision": 0.5,
+        "recall": 0.25,
+        "f1": 0.3333,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 2
+      }
+    },
+    "15_AdapLeR_Speeding_up_Inference_by_Adaptive": {
+      "datasets": {
+        "precision": 1.0,
+        "recall": 0.3,
+        "f1": 0.4615,
+        "tp": 3,
+        "fp": 0,
+        "fn": 7
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.25,
+        "f1": 0.25,
+        "tp": 1,
+        "fp": 3,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.2,
+        "recall": 0.2,
+        "f1": 0.2,
+        "tp": 1,
+        "fp": 4,
+        "fn": 4
+      }
+    },
+    "16_Nested_Named_Entity_Recognition_with_Span-level": {
+      "datasets": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "baselines": {
+        "precision": 0.3333,
+        "recall": 0.0769,
+        "f1": 0.125,
+        "tp": 1,
+        "fp": 2,
+        "fn": 12
+      },
+      "metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "17_Parallel_Instance_Query_Network_for_Named": {
+      "datasets": {
+        "precision": 0.5,
+        "recall": 0.2222,
+        "f1": 0.3077,
+        "tp": 2,
+        "fp": 2,
+        "fn": 7
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 10
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      }
+    },
+    "18_Modeling_Multi-hop_Question_Answering_as_Single": {
+      "datasets": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.2,
+        "recall": 0.25,
+        "f1": 0.2222,
+        "tp": 1,
+        "fp": 4,
+        "fn": 3
+      }
+    },
+    "19_Learning_Disentangled_Semantic_Representations_for_Zero-Shot": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.2,
+        "recall": 0.25,
+        "f1": 0.2222,
+        "tp": 1,
+        "fp": 4,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 2
+      }
+    },
+    "20_HiTab_A_Hierarchical_Table_Dataset_for": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 8
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 5
+      }
+    },
+    "21_FrugalScore_Learning_Cheaper_Lighter_and_Faster": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 5
+      },
+      "baselines": {
+        "precision": 0.3333,
+        "recall": 0.2,
+        "f1": 0.25,
+        "tp": 1,
+        "fp": 2,
+        "fn": 4
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 3
+      }
+    },
+    "22_A_Well-Composed_Text_is_Half_Done": {
+      "datasets": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "tp": 2,
+        "fp": 2,
+        "fn": 0
+      },
+      "baselines": {
+        "precision": 0.0833,
+        "recall": 0.125,
+        "f1": 0.1,
+        "tp": 1,
+        "fp": 11,
+        "fn": 7
+      },
+      "metrics": {
+        "precision": 0.2,
+        "recall": 0.375,
+        "f1": 0.2609,
+        "tp": 3,
+        "fp": 12,
+        "fn": 5
+      }
+    },
+    "23_Chasing_the_Tail_with_Domain_Generalization": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 8,
+        "fn": 2
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.3333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 2,
+        "fn": 1
+      }
+    },
+    "24_Multi-Party_Empathetic_Dialogue_Generation_A_New": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.4,
+        "recall": 0.3333,
+        "f1": 0.3636,
+        "tp": 2,
+        "fp": 3,
+        "fn": 4
+      },
+      "metrics": {
+        "precision": 0.1,
+        "recall": 0.2,
+        "f1": 0.1333,
+        "tp": 1,
+        "fp": 9,
+        "fn": 4
+      }
+    },
+    "25_An_Empirical_Study_on_Cross-X_Transfer": {
+      "datasets": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 4
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 1
+      }
+    },
+    "26_Missing_Modality_meets_Meta_Sampling_M3S": {
+      "datasets": {
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 8,
+        "fn": 4
+      },
+      "metrics": {
+        "precision": 0.2,
+        "recall": 0.1429,
+        "f1": 0.1667,
+        "tp": 1,
+        "fp": 4,
+        "fn": 6
+      }
+    },
+    "27_S_PAGE_A_Speaker_and_Position-Aware_Graph": {
+      "datasets": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.5,
+        "recall": 0.2857,
+        "f1": 0.3636,
+        "tp": 2,
+        "fp": 2,
+        "fn": 5
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 2
+      }
+    },
+    "28_This_Patient_Looks_Like_That_Patient": {
+      "datasets": {
+        "precision": 0.3333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 2,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 8
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 7,
+        "fn": 3
+      }
+    },
+    "29_AGRank_Augmented_Graph-based_Unsupervised_Keyphrase_Extraction": {
+      "datasets": {
+        "precision": 0.3333,
+        "recall": 0.25,
+        "f1": 0.2857,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.8,
+        "recall": 0.3077,
+        "f1": 0.4444,
+        "tp": 4,
+        "fp": 1,
+        "fn": 9
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 3
+      }
+    },
+    "30_Hate_Speech_and_Offensive_Language_Detection": {
+      "datasets": {
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 0
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.25,
+        "f1": 0.25,
+        "tp": 1,
+        "fp": 3,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 5
+      }
+    },
+    "31_Named_Entity_Recognition_in_Twitter_A": {
+      "datasets": {
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0
+      },
+      "baselines": {
+        "precision": 0.1667,
+        "recall": 0.1667,
+        "f1": 0.1667,
+        "tp": 1,
+        "fp": 5,
+        "fn": 5
+      },
+      "metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "32_AugCSE_Contrastive_Sentence_Embedding_with_Diverse": {
+      "datasets": {
+        "precision": 0.25,
+        "recall": 0.25,
+        "f1": 0.25,
+        "tp": 1,
+        "fp": 3,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.2,
+        "recall": 0.1111,
+        "f1": 0.1429,
+        "tp": 1,
+        "fp": 4,
+        "fn": 8
+      },
+      "metrics": {
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.5714,
+        "tp": 2,
+        "fp": 3,
+        "fn": 0
+      }
+    },
+    "33_Hypergraph_Transformer_Weakly-Supervised_Multi-hop_Reasoning_for": {
+      "datasets": {
+        "precision": 0.3333,
+        "recall": 0.25,
+        "f1": 0.2857,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 10
+      },
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "tp": 1,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    "34_Transferring_Knowledge_via_Neighborhood-Aware_Optimal_Transport": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 6,
+        "fn": 8
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 1
+      }
+    },
+    "35_RecInDial_A_Unified_Framework_for_Conversational": {
+      "datasets": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.125,
+        "f1": 0.1667,
+        "tp": 1,
+        "fp": 3,
+        "fn": 7
+      },
+      "metrics": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "tp": 4,
+        "fp": 4,
+        "fn": 4
+      }
+    },
+    "36_SummVD_An_efficient_approach_for_unsupervised": {
+      "datasets": {
+        "precision": 0.3333,
+        "recall": 0.1667,
+        "f1": 0.2222,
+        "tp": 1,
+        "fp": 2,
+        "fn": 5
+      },
+      "baselines": {
+        "precision": 0.2,
+        "recall": 0.1667,
+        "f1": 0.1818,
+        "tp": 1,
+        "fp": 4,
+        "fn": 5
+      },
+      "metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific": {
+      "datasets": {
+        "precision": 0.3333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 2,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.5,
+        "recall": 0.2222,
+        "f1": 0.3077,
+        "tp": 2,
+        "fp": 2,
+        "fn": 7
+      },
+      "metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "39_Unsupervised_Domain_Adaptation_for_Sparse_Retrieval": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 5
+      },
+      "baselines": {
+        "precision": 0.4286,
+        "recall": 0.375,
+        "f1": 0.4,
+        "tp": 3,
+        "fp": 4,
+        "fn": 5
+      },
+      "metrics": {
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0
+      }
+    },
+    "40_KESA_A_Knowledge_Enhanced_Approach_To": {
+      "datasets": {
+        "precision": 0.25,
+        "recall": 0.25,
+        "f1": 0.25,
+        "tp": 1,
+        "fp": 3,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.2,
+        "f1": 0.2222,
+        "tp": 1,
+        "fp": 3,
+        "fn": 4
+      },
+      "metrics": {
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333,
+        "tp": 1,
+        "fp": 4,
+        "fn": 0
+      }
+    },
+    "41_Cross-lingual_Few-Shot_Learning_on_Unseen_Languages": {
+      "datasets": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.25,
+        "f1": 0.25,
+        "tp": 1,
+        "fp": 3,
+        "fn": 3
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 1
+      }
+    },
+    "42_HaRiM_Evaluating_Summary_Quality_with_Hallucination": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.5,
+        "recall": 0.1818,
+        "f1": 0.2667,
+        "tp": 2,
+        "fp": 2,
+        "fn": 9
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      }
+    },
+    "43_Fine-grained_Contrastive_Learning_for_Definition_Generation": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.3333,
+        "recall": 0.1667,
+        "f1": 0.2222,
+        "tp": 1,
+        "fp": 2,
+        "fn": 5
+      },
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 2
+      }
+    },
+    "44_Legal_Case_Document_Summarization_Extractive_and": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 9
+      },
+      "metrics": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "tp": 3,
+        "fp": 2,
+        "fn": 0
+      }
+    },
+    "45_FPC_Fine-tuning_with_Prompt_Curriculum_for": {
+      "datasets": {
+        "precision": 0.6667,
+        "recall": 0.5,
+        "f1": 0.5714,
+        "tp": 2,
+        "fp": 1,
+        "fn": 2
+      },
+      "baselines": {
+        "precision": 0.25,
+        "recall": 0.0909,
+        "f1": 0.1333,
+        "tp": 1,
+        "fp": 3,
+        "fn": 10
+      },
+      "metrics": {
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 0
+      }
+    },
+    "46_Whodunit_Learning_to_Contrast_for_Authorship": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 4
+      },
+      "baselines": {
+        "precision": 0.2,
+        "recall": 0.0714,
+        "f1": 0.1053,
+        "tp": 1,
+        "fp": 4,
+        "fn": 13
+      },
+      "metrics": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "tp": 4,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    "47_BERTSeg_BERT_Based_Unsupervised_Subword_Segmentation": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 4,
+        "fn": 4
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 4
+      },
+      "metrics": {
+        "precision": 0.3333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "tp": 1,
+        "fp": 2,
+        "fn": 1
+      }
+    },
+    "48_Sparse_Progressive_Distillation_Resolving_Overfitting_under": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 8
+      },
+      "baselines": {
+        "precision": 0.4,
+        "recall": 0.2222,
+        "f1": 0.2857,
+        "tp": 2,
+        "fp": 3,
+        "fn": 7
+      },
+      "metrics": {
+        "precision": 0.1667,
+        "recall": 0.2,
+        "f1": 0.1818,
+        "tp": 1,
+        "fp": 5,
+        "fn": 4
+      }
+    },
+    "49_Systematic_Evaluation_of_Predictive_Fairness": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 3
+      },
+      "baselines": {
+        "precision": 0.3333,
+        "recall": 0.125,
+        "f1": 0.1818,
+        "tp": 1,
+        "fp": 2,
+        "fn": 7
+      },
+      "metrics": {
+        "precision": 0.125,
+        "recall": 0.25,
+        "f1": 0.1667,
+        "tp": 1,
+        "fp": 7,
+        "fn": 3
+      }
+    },
+    "50_CSS_Combining_Self-training_and_Self-supervised_Learning": {
+      "datasets": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 1
+      },
+      "baselines": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 6
+      },
+      "metrics": {
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0
+      }
+    }
+  }
+}
