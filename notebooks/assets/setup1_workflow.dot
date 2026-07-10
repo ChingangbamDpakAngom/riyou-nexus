@@ -1,32 +1,37 @@
 digraph setup1 {
-  rankdir=LR; bgcolor="transparent"; splines=spline; nodesep=0.35; ranksep=0.55;
-  node [shape=box style="rounded,filled" fontname="Arial" fontsize=11
-        color="#94A3B8" fillcolor="#F8FAFC" fontcolor="#1F2937" margin="0.12,0.08"];
-  edge [color="#5B6B7B" arrowsize=0.7 fontname="Arial" fontsize=9 fontcolor="#5B6B7B"];
+  rankdir=TB; bgcolor="transparent"; splines=polyline; nodesep=0.30; ranksep=0.40; pad=0.2;
+  fontname="Arial";
+  node [shape=box style="rounded,filled" fontname="Arial" fontsize=13 penwidth=1.3
+        color="#94A3B8" fillcolor="#F8FAFC" fontcolor="#1F2937" margin="0.20,0.12" width=2.6];
+  edge [color="#64748B" penwidth=1.3 arrowsize=0.8 fontname="Arial" fontsize=11 fontcolor="#64748B"];
 
   pdf      [label="paper PDF"];
-  extract  [label="extract sections\ncolumn-aware"];
-  sealed   [label="experimental section\nSEALED — never stored,\nnever shown to a model"
-            shape=note style="filled,dashed" color="#B91C1C" fillcolor="#FEF2F2" fontcolor="#B91C1C"];
-  input    [label="distil  (Gemini, temp 0)\nabstract + introduction  →  3–5 sentence idea"
-            color="#0F766E" fillcolor="#F0FDFA" fontcolor="#0F766E" penwidth=2];
+  extract  [label="extract sections\n(column-aware)"];
+  input    [label="build input  (Setup 1)\ndistil idea with an LLM,\nthen guard  ·  abstract + intro" color="#0F766E" fillcolor="#ECFDF5" fontcolor="#0F766E" penwidth=2.4];
   guard    [label="guard\nstrip names + numbers → [REMOVED]"];
-  gate     [label="leak-gate\naudit vs THIS paper's gold" shape=diamond
-            style=filled color="#0F766E" fillcolor="#FFFFFF" fontcolor="#1F2937"];
+  gate     [label="leak-gate\naudit vs THIS paper's gold\n— refuse to freeze on any leak" fillcolor="#FFFFFF" penwidth=1.8];
   freeze   [label="freeze\nfrozen input .txt"];
-  generate [label="generate\n(Gemini, temp 0, cached)"];
-  design   [label="proposed design\nJSON (datasets/baselines/metrics)"];
-  gold     [label="gold answer\nhand-annotated, read-only" shape=cylinder
-            color="#B45309" fillcolor="#FFFBEB" fontcolor="#B45309"];
-  score    [label="score\nname-set match"];
-  prf      [label="Precision / Recall / F1" color="#0F766E" fillcolor="#F0FDFA" fontcolor="#0F766E" penwidth=2];
+  generate [label="generate design\n(Gemini, temp 0, cached)"];
+  score    [label="score  ·  name-set match" ];
+  prf      [label="Precision / Recall / F1" color="#0F766E" fillcolor="#ECFDF5" fontcolor="#0F766E" penwidth=2.4];
 
-  pdf -> extract -> input -> guard -> gate -> freeze -> generate -> design -> score -> prf;
+  // answer-isolation lane (right)
+  sealed   [label="experimental section\nSEALED — never stored,\nnever shown to a model"
+            shape=note style="filled,dashed" color="#B91C1C" fillcolor="#FEF2F2" fontcolor="#B91C1C" width=2.3];
+  gold     [label="gold answer\nhand-annotated, read-only"
+            shape=cylinder color="#B45309" fillcolor="#FFFBEB" fontcolor="#B45309" width=2.3];
 
-  extract -> sealed [style=dashed color="#B91C1C"];
-  sealed  -> gold   [style=dashed color="#B91C1C" label="answer lives\nonly here"];
-  gold    -> score  [style=dashed color="#B45309"];
-  gate    -> guard  [style=dashed constraint=false label="leak → refuse,\nfix lexicon"];
+  // main spine (vertical)
+  pdf -> extract -> input -> guard -> gate -> freeze -> generate -> score -> prf;
 
-  { rank=same; sealed; }
+  // side lane + scoring against gold
+  extract -> sealed [style=dashed color="#B91C1C" constraint=false];
+  sealed  -> gold   [style=dashed color="#B91C1C"];
+  gold    -> score  [style=dashed color="#B45309" constraint=false xlabel="the answer,\nheld out"];
+
+  // refuse loop
+  gate -> guard [style=dashed color="#0F766E" constraint=false xlabel="  leak →\n  fix lexicon"];
+
+  { rank=same; input; sealed; }
+  { rank=same; generate; gold; }
 }
