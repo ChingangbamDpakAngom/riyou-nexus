@@ -85,12 +85,11 @@ llm-experiment-design-eval/
 │       │   └── correlation.py      # automatic vs human                          [P5]
 │       └── cli.py                  # download|extract|distil|verify|generate|eval [P1+]
 │
-├── notebooks/                      # authored LAST, after run_setup is stable     [P6]
-│   ├── 00_data_overview.ipynb
-│   ├── 01_extraction_demo.ipynb
-│   ├── 02_setup1_end_to_end.ipynb  #   SUPERVISOR DEMO: one paper, sealed → strip-diff → design → score
-│   ├── 03_evaluation_walkthrough.ipynb
-│   └── 04_results.ipynb
+├── notebooks/                      # one end-to-end walkthrough per setup (reads committed artifacts)
+│   ├── 01_setup1_idea_only.ipynb        #   Setup 1: one paper, sealed → strip-diff → design → score
+│   ├── 02_setup2_detailed_methods.ipynb #   Setup 2: same, guard-only methodology
+│   ├── 03_setup3_related_work.ipynb     #   Setup 3: same, guard-only related work
+│   └── assets/                          #   Graphviz workflow diagrams (setup{1,2,3}_workflow.{dot,svg})
 │
 ├── tests/
 │   ├── test_schemas.py             # round-trips; model emits design block only   [P0]
@@ -104,12 +103,11 @@ llm-experiment-design-eval/
 │   └── reports/                    # generated csv / json metrics
 │
 └── docs/
-    ├── PROJECT_STRUCTURE.md        # this file
-    ├── PROMPT_Setup1_ClaudeCode.md # the build prompt for Setup 1
-    ├── Setup1_Specification.docx   # styled spec for Dr Zhao
-    ├── Progress_Tracker.md
-    ├── annotation_guidelines.md    # gold schema + annotation conventions
-    └── rubric.md                   # human-eval rubric definition
+    ├── PROJECT_STRUCTURE.md                 # this file
+    ├── IMPLEMENTATION_CHECKLIST.md          # phase-by-phase build status
+    ├── leakage_methodology.md               # the leakage/rigor framing
+    ├── notebooks_workflow_and_principles.md # workflow + principles behind the notebooks
+    └── runbook_generation.md                # how to (re)generate the artifacts
 ```
 
 ## Notes

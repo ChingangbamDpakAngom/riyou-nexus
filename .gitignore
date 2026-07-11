@@ -36,3 +36,7 @@ Thumbs.db
 
 # Obsidian vault config (docs/ opened as a vault for report writing)
 .obsidian/
+.claude/
+.claude-flow/
+.coverage
+.difftmp/
