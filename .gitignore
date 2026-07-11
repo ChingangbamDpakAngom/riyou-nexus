@@ -40,3 +40,23 @@ Thumbs.db
 .claude-flow/
 .coverage
 .difftmp/
+
+# --- Private / professor-facing — NEVER commit ---------------------------------
+# Supervisor + second-marker drafts, emails, marked-up docs, dissertation report,
+# and personal resources are shared directly (not via GitHub). Broad binary-type
+# patterns below auto-ignore any *new* office/image doc dropped into the repo,
+# since this project only ever commits code, markdown, json, and svg/dot assets.
+*.docx
+*.pdf
+*.jpeg
+*.jpg
+*.pptx
+data/papers/*.pdf          # (still ignored; the *.pdf rule above already covers it)
+docs/IMPLEMENTATION.md
+docs/REPORT_OUTLINE.md
+docs/Setup2_Setup3_Architecture_Review.html
+docs/email_to_dr_zhao.md
+docs/reply_to_wei_2nd_marker.md
+docs/saturday_talking_points.md
+docs/report/
+University resources/
