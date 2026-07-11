@@ -104,6 +104,6 @@ make lint            # ruff + black --check
 
 ## Status
 
-See `docs/Progress_Tracker.md`. Setups 2–3, automatic evaluation, human eval, contamination checks
-and statistics are later phases; the architecture leaves clean seams for them (`run_setup1` is a thin
-wrapper over a shared path; `eval/` is a stub).
+See `docs/IMPLEMENTATION_CHECKLIST.md`. All three setups now run end to end and are scored, with a
+three-way comparison (`results/reports/setup1_vs_setup2_vs_setup3.json`). Human evaluation,
+the contamination probe, and statistics are the remaining later phases.
