@@ -37,6 +37,10 @@ class ExperimentalDesign(BaseModel):
 class PaperRecord(BaseModel):
     """Paper metadata. `anthology_id` is the canonical key tying PDF ↔ sections ↔ gold ↔ generation,
     the basis of the PDF URL, and the 2022-vs-post-cutoff partition. Every artifact is named by it.
+
+    `pdf_url` is an optional explicit download URL. When set (a paper list carries a "Direct PDF"
+    column) it is fetched verbatim, so the loader works for *any* source, not only ACL Anthology; when
+    empty the URL is derived from `anthology_id`.
     """
 
     paper_id: int
@@ -45,6 +49,7 @@ class PaperRecord(BaseModel):
     year: str
     anthology_id: str
     link: str
+    pdf_url: str = ""
 
 
 class GenerationRecord(PaperRecord):

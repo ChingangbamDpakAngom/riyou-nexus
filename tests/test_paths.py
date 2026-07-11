@@ -8,6 +8,7 @@ from exdeval.paths import (
     row_for_stem,
     serial_of_stem,
     stem_for,
+    stem_from_title,
 )
 
 SAPGRAPH_STEM = "38_SAPGraph_Structure-aware_Extractive_Summarization"
@@ -17,6 +18,21 @@ def test_serial_of_stem():
     assert serial_of_stem("38_SAPGraph_Structure-aware") == 38
     assert serial_of_stem("01_BRIO_Bringing_Order") == 1  # zero-padded serial parses to int
     assert serial_of_stem("no_serial_here") is None
+
+
+def test_stem_from_title_bootstrap():
+    # {serial:02d}_{TitleWords}, capped, punctuation -> single separators, hyphens kept.
+    assert stem_from_title(1, "BRIO: Bringing Order to Abstractive Summarization") == (
+        "01_BRIO_Bringing_Order_to_Abstractive_Summarization"
+    )
+    assert stem_from_title(38, "SAPGraph: Structure-aware Extractive Summarization") == (
+        "38_SAPGraph_Structure-aware_Extractive_Summarization"
+    )
+    # capped at max_words; the serial round-trips back out via serial_of_stem
+    capped = stem_from_title(7, "a b c d e f g h i j", max_words=3)
+    assert capped == "07_a_b_c"
+    assert serial_of_stem(capped) == 7
+    assert stem_from_title(5, "!!! ???") == "05_paper"  # no usable words -> 'paper'
 
 
 def test_stem_for_and_row_join(tmp_config):

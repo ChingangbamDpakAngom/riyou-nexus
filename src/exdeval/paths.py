@@ -40,6 +40,21 @@ def serial_of_stem(stem: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
+def stem_from_title(paper_id: int, title: str, *, max_words: int = 8) -> str:
+    """Derive a filesystem-safe stem ``{serial}_{TitleWords}`` from a corpus row.
+
+    This is the **bootstrap** used to name a *fresh* corpus that has no gold yet (a new user brings
+    their own paper list). Where gold already exists it stays the naming authority — see
+    :func:`build_manifest`; the module invariant "never re-slugify from titles" holds for any corpus
+    that already has annotations. ASCII letters/digits are kept, hyphens preserved, everything else
+    becomes a single ``_``, and the title is capped to ``max_words`` words to keep filenames short.
+    """
+    cleaned = re.sub(r"[^A-Za-z0-9\s-]", " ", title)
+    words = cleaned.split()
+    slug = "_".join(words[:max_words]) if words else "paper"
+    return f"{paper_id:02d}_{slug}"
+
+
 # Cache parsed manifests by resolved path so repeated lookups don't re-read the CSV.
 _MANIFEST_CACHE: dict[Path, list[ManifestRow]] = {}
 

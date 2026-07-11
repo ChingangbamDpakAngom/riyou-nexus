@@ -41,7 +41,29 @@ The **join key is the integer serial** (digits before the first underscore = the
 
 The **experimental section is gold-only** — extracted and sealed, never read or passed to any model.
 
-### Placing already-downloaded PDFs
+## Bring your own corpus
+
+This repo ships **code, config, lexicons, and headline reports — not PDFs or gold answers.** Each user
+supplies their own paper list and annotations; everything under `data/` (except `data/lexicons/`) is
+git-ignored, so the repo is safe to share as-is. Full walkthrough:
+[`docs/annotation_guide.md`](docs/annotation_guide.md).
+
+```bash
+# 1. Load a paper list (.md table or .csv) → build manifest → download PDFs (one command)
+python scripts/load_corpus.py --list corpus_papers_list.md
+#    …or your own list, e.g. examples/corpus_list_example.csv (a "Direct PDF" URL works for ANY source)
+
+# 2. Extract sections, then write your gold to data/annotations/{stem}.json
+exdeval extract
+#    template: examples/gold_annotation_example.json  (schema: src/exdeval/schemas.py)
+
+# 3. Rebuild the manifest so gold filenames become the naming authority, then run the pipeline
+python scripts/build_manifest.py
+```
+
+With **no gold yet**, `build_manifest` derives artifact names from titles (bootstrap) so you can
+download and extract first; once `data/annotations/` is populated, the gold filenames take over as the
+canonical stems. Already have PDFs? Skip the download and place them directly:
 
 ```bash
 python scripts/place_pdfs.py --src <your_pdf_folder>          # dry-run: reports matches
