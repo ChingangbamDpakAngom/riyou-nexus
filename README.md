@@ -5,18 +5,20 @@
 > Author: Deepak Angom Chingangbam (52535318) · Supervisor: Dr Wei Zhao
 
 A benchmark that measures whether an LLM can design experiments a human researcher would trust.
-This repository currently implements **Phase 0 (scaffold)** and **Phase 2 (Setup 1: idea-only)**.
+All **three setups** run end to end and are scored: **Setup 1** (idea-only), **Setup 2** (detailed
+methods), and **Setup 3** (related work). See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full design.
 
-## Setup 1 in one breath
+## The task in one breath
 
-An LLM reads a **distilled idea** of a paper (problem + proposed approach, with every evaluation
-specific removed) and proposes an experimental design — `datasets`, `baselines`, `metrics`, and
-`significance_tests` — in a fixed JSON schema. That prediction is later compared against the human
-authors' real design (the sealed *gold* annotation).
+An LLM reads a leakage-guarded slice of a paper — Setup 1: a **distilled idea** (problem + proposed
+approach); Setup 2: the **full methodology**, guard-scrubbed; Setup 3: the **related-work section**,
+guard-scrubbed — and proposes an experimental design (`datasets`, `baselines`, `metrics`,
+`significance_tests`) in a fixed JSON schema. That prediction is scored against the human authors'
+real design (the sealed *gold* annotation) by name-set Precision/Recall/F1.
 
-**The single most important property: the answer must never leak into the input.** DeepSeek distils
-the idea (convenience, not trusted); a *deterministic* guard then strips any specific that survived.
-The rules are the contract; the model is not.
+**The single most important property: the answer must never leak into the input.** Gemini distils
+the Setup 1 idea (convenience, not trusted); a *deterministic* guard then strips any specific that
+survived. The rules are the contract; the model is not.
 
 ## Pipeline
 
@@ -25,12 +27,12 @@ corpus_papers_list.md ──┐
 data/annotations/{stem}.json (gold filenames) ──┘ → data/manifest.csv  (paper_id, anthology_id, stem, title, url)
    │  download        corpus/download.py     → data/papers/{stem}.pdf      (git-ignored)
    │  extract         extract/sections.py    → data/sections/{stem}.json   (4 sections + sealed experimental)
-   │  distil          scrub/distil.py        → draft idea brief            (DeepSeek, reduce-only)
+   │  distil          scrub/distil.py        → draft brief (Setup 1: Gemini, reduce-only; Setups 2–3: verbatim section, no model call)
    │  guard           scrub/guard.py         → cleaned brief + removed terms
-   │  verify + freeze cli verify             → data/inputs/setup1/{stem}.txt (human gate, committed)
-   │  generate        generate/run.py        → data/generations/setup1/{stem}.json (Gemini, temp 0)
+   │  verify + freeze cli verify             → data/inputs/setup{N}/{stem}.txt (leak-gate + human gate)
+   │  generate        generate/run.py        → data/generations/setup{N}/{stem}.json (Gemini, temp 0)
    ▼
-compared at the end against gold in data/annotations/{stem}.json  (eval lands in a later phase)
+   eval               eval/metrics.py        → results/reports/setup{N}_metrics.json (name-set P/R/F1 vs gold)
 ```
 
 **Naming convention.** Every artifact is named `{stem}.{ext}`, where the **stem is the gold annotation
@@ -74,7 +76,7 @@ python scripts/place_pdfs.py --src <your_pdf_folder> --apply  # copy into data/p
 
 ```bash
 make setup           # pip install -e ".[dev]"
-cp .env.example .env # then fill in DEEPSEEK_API_KEY and GEMINI_API_KEY
+cp .env.example .env # then fill in GEMINI_API_KEY (DEEPSEEK_API_KEY only if you switch the distiller)
 ```
 
 Python 3.11+. PDF OCR fallback uses `pytesseract`, which needs the Tesseract binary installed locally.
@@ -106,8 +108,8 @@ Or drive each stage yourself:
 exdeval download                 # md → data/papers/
 exdeval extract                  # PDFs → data/sections/
 exdeval distil   --setup 1       # sections → draft briefs (Gemini, reduce-only)
-exdeval verify   --setup 1       # show strip-diff per paper; freeze the inputs with --freeze
-exdeval generate --setup 1       # frozen briefs → data/generations/setup1/ (Gemini, temp 0)
+exdeval verify   --setup 1       # show strip-diff per paper; freeze with --freeze --allow-generate
+exdeval generate --setup 1 --allow-generate  # frozen briefs → data/generations/setup1/ (Gemini, temp 0)
 exdeval eval     --setup 1       # score generations vs gold → results/reports/setup1_metrics.json
 exdeval run      --setup 1       # all of the above, in order
 ```
@@ -126,6 +128,7 @@ make lint            # ruff + black --check
 
 ## Status
 
-See `docs/IMPLEMENTATION_CHECKLIST.md`. All three setups now run end to end and are scored, with a
-three-way comparison (`results/reports/setup1_vs_setup2_vs_setup3.json`). Human evaluation,
-the contamination probe, and statistics are the remaining later phases.
+See `docs/IMPLEMENTATION_CHECKLIST.md`. All three setups run end to end and are scored, with a
+three-way comparison (`results/reports/setup1_vs_setup2_vs_setup3.json`). The contamination probe is
+built (`exdeval probe`, dry-run by default) but has not yet been run; human evaluation and
+significance statistics are the remaining phases.

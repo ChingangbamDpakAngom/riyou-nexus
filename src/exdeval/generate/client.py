@@ -1,4 +1,4 @@
-"""Model clients (DeepSeek distiller, Gemini generator): call, retry, cache.
+"""Model clients (Gemini and DeepSeek — chosen per model string in config.yaml): call, retry, cache.
 
 Both clients expose the same ``complete(prompt, system=None) -> str`` surface so the rest of the
 pipeline is model-agnostic and easily mocked in tests. Generation is deterministic (temperature 0);

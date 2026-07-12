@@ -58,9 +58,13 @@ def _run_stage(stage: str, config: Config, setup: int) -> None:
     elif stage == "distil":
         cli.cmd_distil(config, argparse.Namespace(setup=setup))
     elif stage == "freeze":
-        cli.cmd_verify(config, argparse.Namespace(setup=setup, freeze=True, show_briefs=False))
+        # allow_generate=True: run_pipeline's own gate has already been passed by this point.
+        cli.cmd_verify(
+            config,
+            argparse.Namespace(setup=setup, freeze=True, show_briefs=False, allow_generate=True),
+        )
     elif stage == "generate":
-        cli.cmd_generate(config, argparse.Namespace(setup=setup))
+        cli.cmd_generate(config, argparse.Namespace(setup=setup, allow_generate=True))
     elif stage == "eval":
         cli.cmd_eval(config, argparse.Namespace(setup=setup))
     else:  # pragma: no cover - stage_slice already rejects unknown names

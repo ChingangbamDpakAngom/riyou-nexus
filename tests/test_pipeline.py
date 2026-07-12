@@ -10,13 +10,15 @@ import argparse
 import dataclasses
 import json
 
+import pytest
+
 from exdeval.cli import cmd_distil, cmd_generate, cmd_verify
 from exdeval.extract.sections import Sections
 from exdeval.paths import brief_path, draft_path, generation_path, removed_path, sections_path
 
 SAPGRAPH_STEM = "38_SAPGraph_Structure-aware_Extractive_Summarization"
 
-# What the (mocked) DeepSeek distiller returns — deliberately leaks a dataset name + a result number.
+# What the (mocked) distiller returns — deliberately leaks a dataset name + a result number.
 DRAFT_WITH_LEAKAGE = (
     "We propose a heterogeneous graph for scientific document summarisation. "
     "We evaluate on CNN/DailyMail and report ROUGE-L of 41.2."
@@ -79,8 +81,16 @@ def test_full_setup1_pipeline_offline(tmp_config, monkeypatch):
     assert "CNN/DailyMail" in removed and "ROUGE-L" in removed and "41.2" in removed
     assert "CNN/DailyMail" not in draft and "41.2" not in draft
 
-    # verify --freeze → frozen brief committed
-    cmd_verify(tmp_config, argparse.Namespace(setup=1, freeze=True, show_briefs=False))
+    # verify --freeze without --allow-generate → refused (freeze is supervisor-gated)
+    with pytest.raises(SystemExit):
+        cmd_verify(tmp_config, argparse.Namespace(setup=1, freeze=True, show_briefs=False))
+    assert not brief_path(tmp_config, SAPGRAPH_STEM).is_file()
+
+    # verify --freeze --allow-generate → frozen brief committed
+    cmd_verify(
+        tmp_config,
+        argparse.Namespace(setup=1, freeze=True, show_briefs=False, allow_generate=True),
+    )
     assert brief_path(tmp_config, SAPGRAPH_STEM).is_file()
 
     # generate (mock Gemini) → schema-valid record with metadata + blanked citations
@@ -88,7 +98,10 @@ def test_full_setup1_pipeline_offline(tmp_config, monkeypatch):
         "exdeval.generate.run.build_generator",
         lambda config: _Mock(GEN_RESPONSE, "gemini-2.5-flash"),
     )
-    cmd_generate(tmp_config, argparse.Namespace(setup=1))
+    # without --allow-generate → refused (generation spends real API calls)
+    with pytest.raises(SystemExit):
+        cmd_generate(tmp_config, argparse.Namespace(setup=1))
+    cmd_generate(tmp_config, argparse.Namespace(setup=1, allow_generate=True))
 
     out = generation_path(tmp_config, SAPGRAPH_STEM)
     assert out.is_file()

@@ -13,7 +13,8 @@ One script does everything: **`run_all_setups.py`**. Setups are 1 = idea-only, 2
 ## Safe by default (no cost, nothing changes)
 
 The stages that **spend API calls and re-freeze inputs** (`freeze`, `generate`) are **off unless you
-pass `--allow-generate`**. Without that flag, a full run is politely refused. So a reviewer can safely
+pass `--allow-generate`** — everywhere: `run_all_setups.py`, `exdeval run`, and the individual
+`exdeval generate` / `exdeval verify --freeze` verbs all refuse without it. So a reviewer can safely
 inspect results without risk of triggering a paid run.
 
 **Recommended for checking the work (offline, free):**
@@ -24,8 +25,13 @@ python run_all_setups.py --setups 1 --start eval
 python run_all_setups.py --setups 2 --start eval
 python run_all_setups.py --setups 3 --start eval
 
-# See the leakage guard + leak-gate for a setup (the core contribution)
-python -m exdeval.cli verify --setup 1
+# Per-paper guard strip report + leak-gate audit (the core contribution) — works for every setup
+python -m exdeval.cli strip-report --setup 1
+python -m exdeval.cli strip-report --setup 2
+python -m exdeval.cli strip-report --setup 3
+
+# Leak-check the *draft* briefs (Setups 2 & 3 keep their drafts on disk; Setup 1's drafts were
+# consumed at freeze time — use the strip-report above to audit its frozen briefs instead)
 python -m exdeval.cli verify --setup 2
 python -m exdeval.cli verify --setup 3
 
