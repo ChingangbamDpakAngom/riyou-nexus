@@ -237,6 +237,12 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
     )
 
     if args.freeze:
+        if not getattr(args, "allow_generate", False):
+            raise SystemExit(
+                "REFUSING to freeze without --allow-generate.\n"
+                "Freezing commits the drafts as the model inputs (supervisor-gated). "
+                "Re-run with --allow-generate once you intend to; plain `verify` stays read-only."
+            )
         if leaky or degenerate:
             if leaky:
                 print("\nREFUSING to freeze — these briefs still contain a gold answer name:")
@@ -262,6 +268,12 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
 
 
 def cmd_generate(config: Config, args: argparse.Namespace) -> None:
+    if not getattr(args, "allow_generate", False):
+        raise SystemExit(
+            "REFUSING to generate without --allow-generate.\n"
+            "Generation calls the LLM (real API cost) and is supervisor-gated. "
+            "Re-run with --allow-generate once you intend to spend calls."
+        )
     setup = args.setup
     papers = load_papers(config)
     frozen = sorted(config.inputs_dir(setup).glob("*.txt"))
@@ -465,7 +477,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_parser("extract", help="PDFs -> section JSON").set_defaults(func=cmd_extract)
 
-    p_distil = sub.add_parser("distil", help="sections -> draft briefs (DeepSeek) + guard")
+    p_distil = sub.add_parser(
+        "distil", help="sections -> draft briefs (distiller model from config; API cost) + guard"
+    )
     p_distil.add_argument("--setup", type=int, default=1)
     p_distil.set_defaults(func=cmd_distil)
 
@@ -473,10 +487,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify.add_argument("--setup", type=int, default=1)
     p_verify.add_argument("--freeze", action="store_true", help="commit drafts as frozen inputs")
     p_verify.add_argument("--show-briefs", action="store_true", help="print each brief's full text")
+    p_verify.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="required together with --freeze — freezing commits the model inputs (supervisor-gated)",
+    )
     p_verify.set_defaults(func=cmd_verify)
 
     p_generate = sub.add_parser("generate", help="frozen briefs -> generations (Gemini)")
     p_generate.add_argument("--setup", type=int, default=1)
+    p_generate.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="required — generation spends real API calls and is supervisor-gated",
+    )
     p_generate.set_defaults(func=cmd_generate)
 
     p_eval = sub.add_parser("eval", help="score generations vs gold (name-set P/R/F1)")

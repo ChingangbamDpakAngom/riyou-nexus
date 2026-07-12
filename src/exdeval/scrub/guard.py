@@ -1,6 +1,6 @@
 """Deterministic leakage guard.
 
-After DeepSeek distils a brief (convenience, not trusted), this guard strips any evaluation specific
+After the distiller model distils a brief (convenience, not trusted), this guard strips any evaluation specific
 that survived — gazetteer names (dataset / metric / baseline) and result-shaped numbers — *including
 anything the model recalled from training*. **The rules are the contract; the model is not.**
 

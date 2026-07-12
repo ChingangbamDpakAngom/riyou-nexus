@@ -1,4 +1,8 @@
-"""DeepSeek distiller: reduce a paper's section(s) to a short, specifics-free brief (reduce only).
+"""LLM distiller: reduce a paper's section(s) to a short, specifics-free brief (reduce only).
+
+The distiller model comes from ``config.yaml`` (``models.distiller``; the reported runs used
+``gemini-2.5-flash`` — a single-LLM setup where Gemini both distils and generates as separate,
+stateless temperature-0 calls).
 
 Each setup feeds the distiller a different source — Setup 1 the idea (abstract + introduction),
 Setup 2 the methodology — and a setup-appropriate system prompt, but the contract is identical:
