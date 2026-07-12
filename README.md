@@ -133,8 +133,49 @@ exdeval distil   --setup 1       # sections → draft briefs (Gemini, reduce-onl
 exdeval verify   --setup 1       # show strip-diff per paper; freeze with --freeze --allow-generate
 exdeval generate --setup 1 --allow-generate  # frozen briefs → data/generations/setup1/ (Gemini, temp 0)
 exdeval eval     --setup 1       # score generations vs gold → results/reports/setup1_metrics.json
-exdeval run      --setup 1       # all of the above, in order
+exdeval strip-report --setup 1   # per-paper guard-strip + leak-gate audit CSV (offline, free)
+exdeval probe                    # contamination probe — DRY RUN by default; --allow-run to spend calls
+exdeval run      --setup 1       # the full pipeline, in order
 ```
+
+The **contamination probe** (2nd-marker request) tests memorisation: closed-book generation from
+title/venue only, scored with the same matcher, flagging papers whose design the model may have seen
+in pre-training (`results/reports/contamination_probe.json`).
+
+## Notebooks (demo walkthroughs)
+
+One notebook per setup under [`notebooks/`](notebooks/) — each walks the leak-gate first (the core
+contribution), then the results, with a Graphviz workflow diagram per setup (`notebooks/assets/`).
+All cells run offline — no API key, no model calls — but they read local run artifacts
+(`data/annotations|sections|generations` + `results/reports/`), so on a fresh clone you need your own
+corpus data first (see *Bring your own corpus*). Companion doc:
+[`docs/notebooks_workflow_and_principles.md`](docs/notebooks_workflow_and_principles.md).
+
+## Repository layout
+
+```text
+ARCHITECTURE.md        system design: components, leakage defence, gating, decisions
+HOW_TO_RUN.md          runbook: safe offline slices vs gated full reproduction
+config.yaml            single source of truth for a run (models, paths, prompts)
+run_all_setups.py      all-setups orchestrator + three-way comparison
+corpus_papers_list.md  the 50-paper corpus list (single source of truth)
+src/exdeval/           the package: corpus/ extract/ scrub/ generate/ eval/ contamination/
+scripts/               load_corpus.py · build_manifest.py · place_pdfs.py
+data/                  per-user, git-ignored: papers/ sections/ annotations/ inputs/ generations/
+data/lexicons/         tracked guard vocabulary: datasets/metrics/baselines + aliases.csv
+results/reports/       tracked headline artifacts: metrics, comparison, strip reports
+notebooks/             per-setup demo walkthroughs + workflow diagrams
+tests/                 69 offline tests, model clients mocked
+docs/                  see the index below
+examples/              corpus-list + gold-annotation templates for bring-your-own-corpus
+```
+
+Full annotated tree (per phase): [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
+
+**Docs index:** [`docs/leakage_methodology.md`](docs/leakage_methodology.md) (why the defence is
+built this way) · [`docs/annotation_guide.md`](docs/annotation_guide.md) (how to produce gold) ·
+[`docs/runbook_generation.md`](docs/runbook_generation.md) (operational notes for gated runs) ·
+[`docs/IMPLEMENTATION_CHECKLIST.md`](docs/IMPLEMENTATION_CHECKLIST.md) (phase-by-phase status).
 
 ## Configuration
 
@@ -154,3 +195,7 @@ See `docs/IMPLEMENTATION_CHECKLIST.md`. All three setups run end to end and are 
 three-way comparison (`results/reports/setup1_vs_setup2_vs_setup3.json`). The contamination probe is
 built (`exdeval probe`, dry-run by default) but has not yet been run; human evaluation and
 significance statistics are the remaining phases.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
