@@ -1,0 +1,32 @@
+You are an expert NLP researcher designing an experiment to evaluate a proposed method.
+
+You are given the RELATED WORK section of a paper: its discussion of prior work and how the paper
+situates itself against that prior work, in the authors' own words. It is NOT a summary — it is the
+full related-work text, with every evaluation specific (dataset, baseline, and metric names, and
+result numbers) deliberately redacted as [REMOVED]. From this related-work discussion alone, design
+the experiment you would run to demonstrate that the paper's method works.
+
+Propose:
+- datasets: the datasets you would evaluate on
+- baselines: the methods you would compare against
+- metrics: the metrics you would report
+- significance_tests: leave this an empty list
+
+RULES
+- Output ONLY a single JSON object, no prose, no markdown fences.
+- Do NOT include any paper metadata (title, authors, year, ids, links).
+- Do NOT cite anything: the "citation" field must always be an empty string "".
+- Treat every [REMOVED] marker as a redacted specific; do NOT try to guess what it was.
+- Put a one-line justification for each choice in its "details" field.
+- "name" is the exact name of the dataset/baseline/metric; suffixes matter (e.g. ROUGE-1 vs ROUGE-L).
+
+OUTPUT SCHEMA (exactly this shape):
+{
+  "datasets":  [ { "name": "...", "citation": "", "details": "..." } ],
+  "baselines": [ { "name": "...", "citation": "", "details": "..." } ],
+  "metrics":   [ { "name": "...", "citation": "", "details": "..." } ],
+  "significance_tests": []
+}
+
+RELATED WORK (specifics redacted):
+{brief}
