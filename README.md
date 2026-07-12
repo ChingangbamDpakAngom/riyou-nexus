@@ -43,6 +43,28 @@ The **join key is the integer serial** (digits before the first underscore = the
 
 The **experimental section is gold-only** — extracted and sealed, never read or passed to any model.
 
+## Results (automatic evaluation)
+
+Name-set micro-F1 vs the authors' real designs — 50 papers, Gemini 2.5 Flash, temperature 0:
+
+| Setup | Input condition | Datasets | Baselines | Metrics |
+|---|---|---|---|---|
+| 1 (N=50) | distilled idea | .280 | .162 | .270 |
+| 2 (N=49) | detailed methods | .253 | .158 | .323 |
+| 3 (N=50) | related work | .245 | .082 | .340 |
+
+**Headline finding:** more context consistently improves **metrics** predictions but *not*
+datasets/baselines. Setup 2 scores 49 papers: paper #37 was held out after a leak-gate false
+positive (gold `DECODE` matching inside the word "decoder") — leakage-safety over coverage.
+
+These are deliberately strict scores: a prediction only counts if it names what the authors
+actually chose, so a defensible *alternative* design scores as a false positive. Separating
+"different from the authors" from "wrong" is the human-evaluation phase. Full reports:
+`results/reports/setup{N}_metrics.json`, three-way comparison in
+`results/reports/setup1_vs_setup2_vs_setup3.json`, and per-paper leak-gate audits in
+`results/reports/setup{N}_strip_report.csv` (S1: 0 flags · S2: the one documented #37 flag ·
+S3: 0 flags).
+
 ## Bring your own corpus
 
 This repo ships **code, config, lexicons, and headline reports — not PDFs or gold answers.** Each user
