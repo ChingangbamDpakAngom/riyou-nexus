@@ -1,4 +1,8 @@
-"""DeepSeek distiller: reduce a paper's section(s) to a short, specifics-free brief (reduce only).
+"""LLM distiller: reduce a paper's section(s) to a short, specifics-free brief (reduce only).
+
+The distiller model comes from ``config.yaml`` (``models.distiller``; the reported runs used
+``gemini-2.5-flash`` — a single-LLM setup where Gemini both distils and generates as separate,
+stateless temperature-0 calls).
 
 Each setup feeds the distiller a different source — Setup 1 the idea (abstract + introduction),
 Setup 2 the methodology — and a setup-appropriate system prompt, but the contract is identical:
@@ -10,6 +14,7 @@ is injected so tests can mock it and no network is touched.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -26,6 +31,13 @@ METHOD_SYSTEM = (
     "components and how they work) in 3-5 sentences. Do NOT mention any dataset, baseline, metric, "
     "evaluation method, result, or number, and do NOT describe the experimental setup. Output only "
     "the brief, no preamble."
+)
+
+RELATED_WORK_SYSTEM = (
+    "You compress a research paper's RELATED WORK into a brief. You REDUCE only — never add, infer, "
+    "or recall anything not present in the given text. Describe how the paper situates itself against "
+    "prior work in 3-5 sentences. Do NOT mention any dataset, baseline, metric, evaluation method, "
+    "result, or number, and do NOT describe the experimental setup. Output only the brief, no preamble."
 )
 
 # Backwards-compatible alias (Setup 1 imported this name).
@@ -71,11 +83,35 @@ SETUP_DISTIL: dict[int, DistilSpec] = {
         system=METHOD_SYSTEM,
         summarise=False,
     ),
+    3: DistilSpec(
+        sections=("related_work",),
+        # Setup 3 is the RELATED-WORK condition: the full related_work section is used verbatim (no
+        # LLM rewrite), mirroring Setup 2's guard-only construction, and only the guard strips
+        # dataset/baseline/metric names + result numbers. NOTE: related-work legitimately names *other*
+        # papers' datasets/baselines/metrics, which the gazetteer strips uniformly by vocabulary — so
+        # redaction volume is expected to run higher here than in Setup 2; the per-paper leak-gate then
+        # audits the frozen brief against *this* paper's gold. instruction/system kept for the record.
+        instruction="(guard-only: full related work used verbatim, then the guard strips specifics)",
+        system=RELATED_WORK_SYSTEM,
+        summarise=False,
+    ),
 }
 
 
+# PDF extraction preserves end-of-line hyphenation ("IEMO-\nCAP"), which splits entity names so the
+# guard's surface patterns cannot see them (the hardened leak-gate caught exactly this). Rejoining
+# hyphen+newline word breaks reassembles those names before the guard runs. The join drops the hyphen —
+# right for split names (IEMOCAP), cosmetically imperfect for split compounds ("state-of-\nthe-art" →
+# "state-ofthe-art") — an accepted trade-off: leakage-safety over prose polish.
+_HYPHEN_BREAK = re.compile(r"(\w)-\s*\n\s*(\w)")
+
+
+def _dehyphenate(text: str) -> str:
+    return _HYPHEN_BREAK.sub(r"\1\2", text)
+
+
 def _join_sections(sections: dict[str, str], keys: tuple[str, ...]) -> str:
-    return "\n\n".join((sections.get(key) or "").strip() for key in keys).strip()
+    return "\n\n".join(_dehyphenate((sections.get(key) or "").strip()) for key in keys).strip()
 
 
 def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client | None = None) -> str:
@@ -92,7 +128,10 @@ def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client | 
         return _join_sections(sections, spec.sections)
     if client is None:
         raise ValueError(f"setup {setup} distillation needs a model client (summarise=True)")
-    blocks = [f"{key.upper()}:\n{(sections.get(key) or '').strip()}" for key in spec.sections]
+    blocks = [
+        f"{key.upper()}:\n{_dehyphenate((sections.get(key) or '').strip())}"
+        for key in spec.sections
+    ]
     prompt = spec.instruction + "\n\n" + "\n\n".join(blocks) + "\n"
     return client.complete(prompt, system=spec.system).strip()
 

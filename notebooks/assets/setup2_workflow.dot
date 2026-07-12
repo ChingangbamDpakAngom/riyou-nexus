@@ -1,0 +1,35 @@
+digraph setup2 {
+  rankdir=TB; bgcolor="white"; ranksep=0.42; nodesep=0.34; pad=0.35; fontname="Arial";
+  labelloc="t"; labeljust="l"; label=<<b><font point-size="17" color="#0F172A">Setup 2</font></b><font point-size="17" color="#D97706">  &#183;  detailed methods</font><br/><font point-size="10.5" color="#64748B">one paper, from PDF to a trustworthy score &#8212; the answer is never shown to the model</font>>;
+  node [fontname="Arial" fontcolor="white"];
+  edge [color="#94A3B8" penwidth=1.7 arrowsize=0.9 fontname="Arial" fontsize=10 fontcolor="#64748B"];
+  subgraph cluster_1 {
+    label="  1 &#183; EXTRACT  "; labeljust="l"; fontname="Arial" fontsize=11 fontcolor="#64748B";
+    style="rounded,filled"; fillcolor="#F1F5F9"; color="#E2E8F0"; margin=12;
+  pdf [label=<<b><font point-size="14">paper PDF</font></b><br/><font point-size="9.5" color="#CBD5E1">the source document</font>> shape=box style="rounded,filled" fillcolor="#1E293B" color="none" penwidth=0 margin="0.24,0.15"];
+  extract [label=<<b><font point-size="14">extract sections</font></b><br/><font point-size="9.5" color="#CBD5E1">column-aware; experimental part located</font>> shape=box style="rounded,filled" fillcolor="#1E293B" color="none" penwidth=0 margin="0.24,0.15"];
+  }
+  subgraph cluster_2 {
+    label="  2 &#183; BUILD &amp; PROTECT  "; labeljust="l"; fontname="Arial" fontsize=11 fontcolor="#64748B";
+    style="rounded,filled"; fillcolor="#F1F5F9"; color="#E2E8F0"; margin=12;
+  input [label=<<b><font point-size="14">build input</font></b><br/><font point-size="9.5" color="#DCFCE7">full methodology, verbatim (no model)</font>> shape=box style="rounded,filled" fillcolor="#D97706" color="#D97706" penwidth=2.4 margin="0.24,0.15"];
+  guard [label=<<b><font point-size="14">guard</font></b><br/><font point-size="9.5" color="#CBD5E1">strip names + numbers &#8594; [REMOVED]</font>> shape=box style="rounded,filled" fillcolor="#1E293B" color="none" penwidth=0 margin="0.24,0.15"];
+  gate [label=<<b><font point-size="14">leak-gate</font></b><br/><font point-size="9.5" color="#CBD5E1">audit vs THIS paper's gold &#8212; refuse to freeze on a leak</font>> shape=box style="rounded,filled" fillcolor="#0E7490" color="#155E75" penwidth=2 margin="0.24,0.15"];
+  freeze [label=<<b><font point-size="14">freeze</font></b><br/><font point-size="9.5" color="#CBD5E1">commit the frozen input .txt</font>> shape=box style="rounded,filled" fillcolor="#1E293B" color="none" penwidth=0 margin="0.24,0.15"];
+  }
+  subgraph cluster_3 {
+    label="  3 &#183; GENERATE &amp; SCORE  "; labeljust="l"; fontname="Arial" fontsize=11 fontcolor="#64748B";
+    style="rounded,filled"; fillcolor="#F1F5F9"; color="#E2E8F0"; margin=12;
+  generate [label=<<b><font point-size="14">generate design</font></b><br/><font point-size="9.5" color="#CBD5E1">Gemini &#183; temperature 0 &#183; cached</font>> shape=box style="rounded,filled" fillcolor="#1E293B" color="none" penwidth=0 margin="0.24,0.15"];
+  score [label=<<b><font point-size="14">score</font></b><br/><font point-size="9.5" color="#CBD5E1">name-set match vs gold</font>> shape=box style="rounded,filled" fillcolor="#1E293B" color="none" penwidth=0 margin="0.24,0.15"];
+  prf [label=<<b><font point-size="14">Precision / Recall / F1</font></b><br/><font point-size="9.5" color="#DCFCE7">how faithful is the design?</font>> shape=box style="rounded,filled" fillcolor="#D97706" color="#D97706" penwidth=2.4 margin="0.24,0.15"];
+  }
+  sealed [label=<<b><font point-size="14">experimental section</font></b><br/><font point-size="9.5" color="#FEE2E2">SEALED &#8212; never stored, never shown</font>> shape=note style="rounded,filled" fillcolor="#DC2626" color="#991B1B" penwidth=1 margin="0.24,0.15"];
+  gold [label=<<b><font point-size="14">gold answer</font></b><br/><font point-size="9.5" color="#FEF3C7">hand-annotated, read-only</font>> shape=cylinder style="rounded,filled" fillcolor="#92400E" color="#78350F" penwidth=1 margin="0.24,0.15"];
+
+  pdf -> extract -> input -> guard -> gate -> freeze -> generate -> score -> prf;
+  extract -> sealed [style=dashed color="#DC2626" penwidth=1.6 constraint=false];
+  sealed -> gold [style=dashed color="#DC2626" penwidth=1.6];
+  gold -> score [style=dashed color="#92400E" penwidth=1.6 constraint=false];
+  gate -> guard [style=dashed color="#D97706" penwidth=1.6 constraint=false];
+}

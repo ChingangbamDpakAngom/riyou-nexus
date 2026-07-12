@@ -1,0 +1,52 @@
+{
+  "paper_id": 1,
+  "title": "Example Paper: A Method for Illustrative Summarization",
+  "authors": ["Ada Lovelace", "Alan Turing"],
+  "year": "2022",
+  "anthology_id": "2022.acl-long.1",
+  "link": "https://aclanthology.org/2022.acl-long.1/",
+  "experimental_design": {
+    "datasets": [
+      {
+        "name": "CNN/DailyMail",
+        "citation": "Hermann et al. (2015)",
+        "details": "News articles with highlight summaries; standard abstractive-summarization benchmark. `name` is the ONLY scored field; `citation` and `details` are for the human rubric only."
+      },
+      {
+        "name": "XSum",
+        "citation": "Narayan et al. (2018)",
+        "details": "Single-sentence extreme summarization; BBC articles."
+      }
+    ],
+    "baselines": [
+      {
+        "name": "BART",
+        "citation": "Lewis et al. (2020)",
+        "details": "Fine-tuned denoising seq2seq baseline."
+      },
+      {
+        "name": "PEGASUS",
+        "citation": "Zhang et al. (2020)",
+        "details": "Gap-sentence pre-training baseline."
+      }
+    ],
+    "metrics": [
+      {
+        "name": "ROUGE-1",
+        "citation": "Lin (2004)",
+        "details": "Unigram overlap. Suffixes are discriminating: ROUGE-1 / ROUGE-2 / ROUGE-L are three DISTINCT items — annotate each variant the paper actually reports."
+      },
+      {
+        "name": "ROUGE-2",
+        "citation": "Lin (2004)",
+        "details": "Bigram overlap."
+      },
+      {
+        "name": "ROUGE-L",
+        "citation": "Lin (2004)",
+        "details": "Longest-common-subsequence overlap."
+      }
+    ],
+    "significance_tests": []
+  }
+}

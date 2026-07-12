@@ -91,6 +91,11 @@ def cmd_distil(config: Config, args: argparse.Namespace) -> None:
             sections = json.loads(sec_path.read_text(encoding="utf-8"))
             draft = distil_for_setup(setup, sections, client=client)
             clean, removed = strip_leakage(draft, gz)
+            if _is_degenerate_brief(clean):
+                raise ValueError(
+                    f"draft is empty/near-empty ({len(clean.strip())} chars) — "
+                    f"section(s) missing from extraction? Refusing to write it."
+                )
             draft_path(config, stem, setup=setup).write_text(clean, encoding="utf-8")
             removed_path(config, stem, setup=setup).write_text(
                 json.dumps(removed, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -110,7 +115,11 @@ def cmd_distil(config: Config, args: argparse.Namespace) -> None:
 
 
 def _gold_answer_names(config: Config, stem: str) -> set[str]:
-    """Names (>=3 chars) in a paper's GOLD design — used ONLY to QA briefs, never to feed a model."""
+    """Names (>=2 chars) in a paper's GOLD design — used ONLY to QA briefs, never to feed a model.
+
+    Short names (T5, F1, WS, ML) are real, discriminating answers and ARE checked — the word-boundary
+    match below keeps them precise (T5 never fires inside T5000).
+    """
     path = annotation_path(config, stem)
     if not path.is_file():
         return set()
@@ -119,17 +128,73 @@ def _gold_answer_names(config: Config, stem: str) -> set[str]:
     for category in ("datasets", "baselines", "metrics", "significance_tests"):
         for item in design.get(category, []):
             name = (item.get("name") or "").strip()
-            if len(name) >= 3:
+            if len(name) >= 2:
                 names.add(name)
     return names
 
 
-def _leaked_gold_names(brief: str, gold_names: set[str]) -> list[str]:
-    """Gold answer names that survive in a brief (word-boundary, case-insensitive) — i.e. leaks."""
+def _normalize_alnum(text: str) -> str:
+    """Lowercase alnum-only view — spacing/punctuation variants collapse to one form."""
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def _gold_surface_variants(name: str, aliases: dict[str, str]) -> set[str]:
+    """A gold name plus every alias surface tied to it (variant → canonical and back)."""
+    variants = {name}
+    low = name.strip().lower()
+    canonical = aliases.get(low)  # alias table maps variant(lower) → canonical
+    if canonical:
+        variants.add(canonical)
+    canon_low = (canonical or name).strip().lower()
+    for variant, canon in aliases.items():
+        if canon.strip().lower() == canon_low:
+            variants.add(variant)
+            variants.add(canon)
+    return {v for v in variants if v.strip()}
+
+
+# Normalised-substring matching only for names long enough that a bare substring is unambiguous.
+_MIN_NORM_MATCH = 5
+
+
+def _leaked_gold_names(
+    brief: str, gold_names: set[str], aliases: dict[str, str] | None = None
+) -> list[str]:
+    """Gold answer names that survive in a brief — i.e. leaks the freeze must refuse.
+
+    Hardened audit (deliberately STRICTER than the guard):
+    1. word-boundary, case-insensitive surface match — all lengths, so short names (T5, F1) count;
+    2. spacing/punctuation-insensitive match (alnum-normalised substring) for names >= 5 alnum chars,
+       so ``CNN/Daily Mail`` cannot evade a gold ``CNN/DailyMail``;
+    3. every gold name is expanded through the alias table, so a surviving known variant (``CNNDM``)
+       is caught even though the gold spells it differently.
+    False positives are acceptable here: this gate only flags for human review / blocks freezing.
+    """
+    aliases = aliases or {}
     lowered = brief.lower()
-    return sorted(
-        n for n in gold_names if re.search(rf"(?<!\w){re.escape(n.lower())}(?!\w)", lowered)
-    )
+    normalized = _normalize_alnum(brief)
+    leaked: set[str] = set()
+    for gold in gold_names:
+        for surface in _gold_surface_variants(gold, aliases):
+            s = surface.lower()
+            if re.search(rf"(?<!\w){re.escape(s)}(?!\w)", lowered):
+                leaked.add(gold)
+                break
+            ns = _normalize_alnum(s)
+            if len(ns) >= _MIN_NORM_MATCH and ns in normalized:
+                leaked.add(gold)
+                break
+    return sorted(leaked)
+
+
+# A draft this short cannot be a real brief (Setup 1 is 3-5 sentences; Setups 2-3 are full sections).
+# Guards against the silent-empty-section failure: an empty input would pass the leak-gate vacuously.
+MIN_BRIEF_CHARS = 100
+
+
+def _is_degenerate_brief(text: str) -> bool:
+    """True for empty/near-empty drafts that must never be frozen or generated against."""
+    return len(text.strip()) < MIN_BRIEF_CHARS
 
 
 def cmd_verify(config: Config, args: argparse.Namespace) -> None:
@@ -141,7 +206,9 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
             "no draft briefs in %s — run `exdeval distil --setup %d` first", inputs_dir, setup
         )
 
+    gz = Gazetteer.load(config.paths.lexicons)  # aliases expand the gold names the audit checks
     leaky: dict[str, list[str]] = {}
+    degenerate: list[str] = []
     total_removed = 0
     for draft_file in drafts:
         stem = draft_file.name.removesuffix(".draft.txt")
@@ -151,7 +218,11 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
             json.loads(removed_file.read_text(encoding="utf-8")) if removed_file.is_file() else []
         )
         total_removed += len(removed)
-        leaks = _leaked_gold_names(brief, _gold_answer_names(config, stem))
+        if _is_degenerate_brief(brief):
+            degenerate.append(stem)
+            print(f"[EMPTY] {stem}  -> brief is empty/near-empty ({len(brief.strip())} chars)")
+            continue
+        leaks = _leaked_gold_names(brief, _gold_answer_names(config, stem), aliases=gz.aliases)
         if leaks:
             leaky[stem] = leaks
             print(f"[LEAK] {stem}  -> gold names still present: {leaks}")
@@ -162,16 +233,29 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
 
     print(
         f"\n{len(drafts)} briefs · {total_removed} terms guarded · {len(leaky)} with residual leaks"
+        + (f" · {len(degenerate)} empty" if degenerate else "")
     )
 
     if args.freeze:
-        if leaky:
-            print("\nREFUSING to freeze — these briefs still contain a gold answer name:")
-            for stem, names in leaky.items():
-                print(f"  {stem}: {names}")
-            print(
-                "Add the names to data/lexicons/ and re-run distil (or re-guard), then verify again."
+        if not getattr(args, "allow_generate", False):
+            raise SystemExit(
+                "REFUSING to freeze without --allow-generate.\n"
+                "Freezing commits the drafts as the model inputs (supervisor-gated). "
+                "Re-run with --allow-generate once you intend to; plain `verify` stays read-only."
             )
+        if leaky or degenerate:
+            if leaky:
+                print("\nREFUSING to freeze — these briefs still contain a gold answer name:")
+                for stem, names in leaky.items():
+                    print(f"  {stem}: {names}")
+                print(
+                    "Add the names to data/lexicons/ and re-run distil (or re-guard), "
+                    "then verify again."
+                )
+            if degenerate:
+                print("\nREFUSING to freeze — these briefs are empty/near-empty (bad extraction?):")
+                for stem in degenerate:
+                    print(f"  {stem}")
             raise SystemExit(1)
         for draft_file in drafts:
             stem = draft_file.name.removesuffix(".draft.txt")
@@ -184,6 +268,12 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
 
 
 def cmd_generate(config: Config, args: argparse.Namespace) -> None:
+    if not getattr(args, "allow_generate", False):
+        raise SystemExit(
+            "REFUSING to generate without --allow-generate.\n"
+            "Generation calls the LLM (real API cost) and is supervisor-gated. "
+            "Re-run with --allow-generate once you intend to spend calls."
+        )
     setup = args.setup
     papers = load_papers(config)
     frozen = sorted(config.inputs_dir(setup).glob("*.txt"))
@@ -264,7 +354,9 @@ def cmd_strip_report(config: Config, args: argparse.Namespace) -> None:
         leaks: list[str] = []
         if src.is_file():
             leaks = _leaked_gold_names(
-                src.read_text(encoding="utf-8"), _gold_answer_names(config, stem)
+                src.read_text(encoding="utf-8"),
+                _gold_answer_names(config, stem),
+                aliases=gz.aliases,
             )
         if leaks:
             total_leaky += 1
@@ -310,7 +402,66 @@ def cmd_strip_report(config: Config, args: argparse.Namespace) -> None:
 
 def cmd_run(config: Config, args: argparse.Namespace) -> None:
     """Run the whole pipeline end to end (download → … → eval), or a slice via --start/--stop."""
-    run_pipeline(config, setup=args.setup, start=args.start, stop=args.stop)
+    run_pipeline(
+        config,
+        setup=args.setup,
+        start=args.start,
+        stop=args.stop,
+        allow_generate=args.allow_generate,
+    )
+
+
+def _print_probe_summary(report: dict, config: Config) -> None:
+    from .contamination.probe import probe_report_path
+
+    print(f"\nContamination probe — {report['n_papers']} papers, closed-book (title+venue only)")
+    for cat, d in report.get("overall_closed_book", {}).items():
+        print(f"  {cat:10s} closed-book F1 {d['micro']['f1']:.3f}")
+    print(
+        f"  suspect memorised (mean F1 >= {report['flag_threshold']}): "
+        f"{report['n_suspect_memorised']}/{report['n_papers']}"
+    )
+    print(f"wrote {probe_report_path(config)}")
+
+
+def cmd_probe(config: Config, args: argparse.Namespace) -> None:
+    """Contamination/memorisation probe: closed-book (title+venue only) generation vs gold.
+
+    Gated: a dry run by default (builds prompts, calls nothing). ``--allow-run`` actually calls the
+    model (real API cost); ``--score-only`` re-scores existing probe outputs offline.
+    """
+    from .contamination.probe import build_probe_prompt, run_probe, score_probe
+    from .generate.client import build_generator
+    from .generate.run import load_papers
+    from .paths import row_for_stem
+
+    if args.score_only:
+        _print_probe_summary(score_probe(config), config)
+        return
+
+    stems = [p.stem for p in sorted(config.paths.annotations.glob("*.json"))]
+    papers = load_papers(config)
+
+    if not args.allow_run:
+        example = next(
+            (
+                build_probe_prompt(papers[row_for_stem(s, config=config).anthology_id])
+                for s in stems
+                if row_for_stem(s, config=config).anthology_id in papers
+            ),
+            None,
+        )
+        print(f"[dry run] {len(stems)} papers ready for the closed-book contamination probe.")
+        print("This calls the model once per paper (real API cost, uses GEMINI_API_KEY).")
+        print("Pass --allow-run to proceed, or --score-only to score existing outputs offline.")
+        if example:
+            print("\nExample probe prompt (first paper):\n" + "-" * 60 + f"\n{example}")
+        return
+
+    client = build_generator(config)
+    for stem in stems:
+        run_probe(stem, config=config, client=client, papers=papers)
+    _print_probe_summary(score_probe(config), config)
 
 
 # --------------------------------------------------------------------------- parser
@@ -326,7 +477,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_parser("extract", help="PDFs -> section JSON").set_defaults(func=cmd_extract)
 
-    p_distil = sub.add_parser("distil", help="sections -> draft briefs (DeepSeek) + guard")
+    p_distil = sub.add_parser(
+        "distil", help="sections -> draft briefs (distiller model from config; API cost) + guard"
+    )
     p_distil.add_argument("--setup", type=int, default=1)
     p_distil.set_defaults(func=cmd_distil)
 
@@ -334,10 +487,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify.add_argument("--setup", type=int, default=1)
     p_verify.add_argument("--freeze", action="store_true", help="commit drafts as frozen inputs")
     p_verify.add_argument("--show-briefs", action="store_true", help="print each brief's full text")
+    p_verify.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="required together with --freeze — freezing commits the model inputs (supervisor-gated)",
+    )
     p_verify.set_defaults(func=cmd_verify)
 
     p_generate = sub.add_parser("generate", help="frozen briefs -> generations (Gemini)")
     p_generate.add_argument("--setup", type=int, default=1)
+    p_generate.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="required — generation spends real API calls and is supervisor-gated",
+    )
     p_generate.set_defaults(func=cmd_generate)
 
     p_eval = sub.add_parser("eval", help="score generations vs gold (name-set P/R/F1)")
@@ -356,7 +519,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--setup", type=int, default=1)
     p_run.add_argument("--start", choices=STAGES, default="download", help="first stage to run")
     p_run.add_argument("--stop", choices=STAGES, default="eval", help="last stage to run")
+    p_run.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="required to run gated stages (freeze, generate) — real API cost, supervisor-gated",
+    )
     p_run.set_defaults(func=cmd_run)
+
+    p_probe = sub.add_parser(
+        "probe", help="contamination probe: closed-book (title+venue) design vs gold"
+    )
+    p_probe.add_argument(
+        "--allow-run", action="store_true", help="actually call the model (real API cost)"
+    )
+    p_probe.add_argument(
+        "--score-only", action="store_true", help="score existing probe outputs offline (no API)"
+    )
+    p_probe.set_defaults(func=cmd_probe)
 
     return parser
 

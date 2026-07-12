@@ -57,8 +57,9 @@ PY
 ```
 
 ## 5. Present the results
-`notebooks/02_setup1_end_to_end.ipynb` reads the committed artifacts and presents one paper end to
-end — sealed sections → guard strip-diff → prompt → prediction beside the sealed gold → P/R/F1. Run
+`notebooks/01_setup1_idea_only.ipynb` (and the per-setup `02_`/`03_` notebooks) read the committed
+artifacts and present one paper end to end — sealed sections → guard strip-diff → prompt → prediction
+beside the sealed gold → P/R/F1. Run
 `Restart & Run All` after `data/generations/setup1/{stem}.json` and the metrics report exist. That
 turns the demo from plumbing into **a finding: a real model design beside the sealed gold.**
 

@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-07-10T01:44:59+00:00",
+  "setups_compared": [
+    "1",
+    "2",
+    "3"
+  ],
+  "per_setup": {
+    "1": {
+      "n_papers": 50,
+      "datasets": {
+        "precision": 0.2867,
+        "recall": 0.2739,
+        "f1": 0.2801,
+        "macro_f1": 0.2856
+      },
+      "baselines": {
+        "precision": 0.2156,
+        "recall": 0.1295,
+        "f1": 0.1618,
+        "macro_f1": 0.1614
+      },
+      "metrics": {
+        "precision": 0.2222,
+        "recall": 0.3439,
+        "f1": 0.27,
+        "macro_f1": 0.289
+      }
+    },
+    "2": {
+      "n_papers": 49,
+      "datasets": {
+        "precision": 0.2532,
+        "recall": 0.2532,
+        "f1": 0.2532,
+        "macro_f1": 0.2842
+      },
+      "baselines": {
+        "precision": 0.2054,
+        "recall": 0.1289,
+        "f1": 0.1583,
+        "macro_f1": 0.1548
+      },
+      "metrics": {
+        "precision": 0.2796,
+        "recall": 0.3831,
+        "f1": 0.3233,
+        "macro_f1": 0.351
+      }
+    },
+    "3": {
+      "n_papers": 50,
+      "datasets": {
+        "precision": 0.281,
+        "recall": 0.2166,
+        "f1": 0.2446,
+        "macro_f1": 0.2211
+      },
+      "baselines": {
+        "precision": 0.1144,
+        "recall": 0.0634,
+        "f1": 0.0816,
+        "macro_f1": 0.0758
+      },
+      "metrics": {
+        "precision": 0.3152,
+        "recall": 0.3694,
+        "f1": 0.3402,
+        "macro_f1": 0.3739
+      }
+    }
+  },
+  "deltas_vs_setup1": {
+    "2": {
+      "datasets_f1": -0.0269,
+      "baselines_f1": -0.0035,
+      "metrics_f1": 0.0533
+    },
+    "3": {
+      "datasets_f1": -0.0355,
+      "baselines_f1": -0.0802,
+      "metrics_f1": 0.0702
+    }
+  }
+}

@@ -81,3 +81,31 @@ def test_repo_lexicons_load_and_strip():
     assert gz.metrics  # non-empty
     _, removed = strip_leakage("We report ROUGE-L and BERTScore.", gz)
     assert "ROUGE-L" in removed
+
+
+def test_separator_variants_are_stripped(gazetteer: Gazetteer):
+    """The guard matches names across separator variants (space/hyphen/joined) — the same class the
+    hardened leak-gate audits, so redaction and audit agree."""
+    text = (
+        "We compare a Pointer Generator and a PointerGenerator against XLMRoBERTa "
+        "on the CNN Daily Mail corpus."
+    )
+    gz = Gazetteer(
+        datasets={"CNN/DailyMail"},
+        metrics=set(),
+        baselines={"Pointer-Generator", "XLM-RoBERTa"},
+    )
+    clean, removed = strip_leakage(text, gz)
+    assert "Pointer Generator" not in clean
+    assert "PointerGenerator" not in clean
+    assert "XLMRoBERTa" not in clean
+    assert "CNN Daily Mail" not in clean
+    assert len(removed) == 4
+
+
+def test_tolerant_matching_keeps_word_boundaries(gazetteer: Gazetteer):
+    """Tolerance never bleeds into unrelated words: T5000 and 'the caretaker' survive."""
+    gz = Gazetteer(datasets={"e-CARE"}, metrics=set(), baselines={"T5"})
+    clean, removed = strip_leakage("The T5000 machine and the caretaker discussed eCARE.", gz)
+    assert "T5000" in clean and "caretaker" in clean
+    assert removed == ["eCARE"]

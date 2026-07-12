@@ -1,0 +1,53 @@
+stem,removed_total,datasets,metrics,baselines,numbers,leak_flag,leaked_gold_names,removed_terms
+01_BRIO_Bringing_Order_to_Abstractive_Summarization,10,0,0,10,0,ok,,Seq2Seq; seq2seq; recent; BERT; reranker; BART
+02_JointCL_A_Joint_Contrastive_Learning_Framework,3,1,0,2,0,ok,,VAST; Liu et al; BERT
+03_Dynamic_Schema_Graph_Fusion_Network_for,6,0,1,4,1,ok,,Recent; BERT; Em; 1 %
+04_Attention_Temperature_Matters_in_Abstractive_Summarization,17,3,0,12,2,ok,,Seq2Seq; Transformer; BART; CNNDM; T5; PEGASUS; Recent; DistilBERT; BERT; GLUE; SQuAD; Liu et al; 4.4; 4.2
+05_Towards_Making_the_Most_of_Cross-Lingual,15,0,0,14,1,ok,,"Liu et al; seq2seq; mBART; mT5; ProphetNet; Liu
+et al; SixT"
+06_An_Unsupervised_Multiple-Task_and_Multiple-Teacher_Model,0,0,0,0,0,ok,,
+07_New_Intent_Discovery_with_Pre-training_and,5,0,0,4,1,ok,,recent; Liu et al; BERT; 4.3
+08_GLM_General_Language_Model_Pretraining_with,8,0,0,7,1,ok,,BART; T5; RoBERTa; Liu et al; GPT-2; GPT-3; 0.1%
+09_e-CARE_a_New_Dataset_for_Exploring,24,13,2,0,9,ok,,precision; e-CARE; eCARE; WordNet; accuracy; 92%; 89.5%; 50.1; 0.935; 0.832
+10_Fantastic_Questions_and_Where_to_Find,11,9,0,2,0,ok,,FairytaleQA; RACE; recent
+11_FewNLU_Benchmarking_State-of-the-Art_Methods_for_Few-Shot,3,1,0,2,0,ok,,Liu et al; FewGLUE
+12_Learn_to_Adapt_for_Generalized_Zero-Shot,3,0,0,3,0,ok,,recent; Liu et al; cost
+13_TableFormer_Robust_Transformer_Modeling_for_Table-Text,7,0,0,6,1,ok,,Liu et al; seq2seq; BART; Transformer; global; TAPASLARGE
+14_DEAM_Dialogue_Coherence_Evaluation_using_AMR-based,8,0,0,8,0,ok,,Vakulenko et al; local; Mesgar et al; recent
+15_AdapLeR_Speeding_up_Inference_by_Adaptive,4,0,0,4,0,ok,,core; transformer; local; global
+16_Nested_Named_Entity_Recognition_with_Span-level,5,0,0,1,4,ok,,hypergraph; Hypergraph; pyramid
+17_Parallel_Instance_Query_Network_for_Named,9,1,0,6,2,ok,,hypergraph; decode; BART; Seq2Set; seq2seq
+18_Modeling_Multi-hop_Question_Answering_as_Single,14,5,0,9,0,ok,,T5; BART; HotpotQA; recent; dense retrieval; SQuAD; Recent; Natural Questions; transformer; BERT; Liu et al
+19_Learning_Disentangled_Semantic_Representations_for_Zero-Shot,4,0,0,4,0,ok,,Recent; BERT; Liu et al
+20_HiTab_A_Hierarchical_Table_Dataset_for,8,3,3,0,2,ok,,HiTab; Hitab; Accuracy; BLEU; PARENT; 5%; 32.6
+21_FrugalScore_Learning_Cheaper_Lighter_and_Faster,49,2,28,17,2,ok,,ROUGE; BLEU; ELMo; cost; recall; BERT; BERTScore; MoverScore; F1-score; F 1; vast; RoBERTa; Liu et al; GPT-2; BLEURT; BERTscore; MNLI; 2.2
+22_A_Well-Composed_Text_is_Half_Done,10,2,0,8,0,ok,,frost; CNN/DailyMail; focus sampling; drop; top-k sampling; nucleus sampling; cost
+23_Chasing_the_Tail_with_Domain_Generalization,0,0,0,0,0,ok,,
+24_Multi-Party_Empathetic_Dialogue_Generation_A_New,7,1,1,5,0,ok,,Caire; recent; GRU; MELD; accuracy
+25_An_Empirical_Study_on_Cross-X_Transfer,1,0,0,1,0,ok,,transformer
+26_Missing_Modality_meets_Meta_Sampling_M3S,8,0,1,6,1,ok,,accuracy; MISA; Han; MMIM; recent; MMIN; 90%
+27_S_PAGE_A_Speaker_and_Position-Aware_Graph,20,7,0,13,0,ok,,IEMOCAP; MELD; DailyDialog; EmoryNLP; recent; GRU; global; Transformer; KET; DialogueGCN; RGAT; DAG-ERC; BERT
+28_This_Patient_Looks_Like_That_Patient,3,0,0,3,0,ok,,Transformer; BERT
+29_AGRank_Augmented_Graph-based_Unsupervised_Keyphrase_Extraction,7,0,0,7,0,ok,,TextRank; EmbedRank; SIFRank; local; global; MDERank; BERT
+30_Hate_Speech_and_Offensive_Language_Detection,8,0,1,5,2,ok,,accuracy; tf-idf; transformer; BERT; XLMRoBERTa; 87.5%
+31_Named_Entity_Recognition_in_Twitter_A,6,1,0,3,2,ok,,CoNLL2003; recent; Liu et al; TweetNER7; 3.3
+32_AugCSE_Contrastive_Sentence_Embedding_with_Diverse,11,1,0,10,0,ok,,ImageNet; BERT; SimCSE; DiffCSE; ELECTRA
+33_Hypergraph_Transformer_Weakly-Supervised_Multi-hop_Reasoning_for,9,0,0,4,5,ok,,hypergraph; transformer; Liu et al; Hypergraph; Transformer; core
+34_Transferring_Knowledge_via_Neighborhood-Aware_Optimal_Transport,2,0,0,2,0,ok,,BERT
+35_RecInDial_A_Unified_Framework_for_Conversational,4,0,0,4,0,ok,,REDIAL; Liu et al
+36_SummVD_An_efficient_approach_for_unsupervised,17,1,2,14,0,ok,,TextRank; recent; GPT-2; ROUGE; F1; SummPip; WordNet; Word2Vec; LSA; GloVe; global; local; BERT
+37_Director_Generator-Classifiers_For_Supervised_Language_Modeling,7,0,0,7,0,ok,,recent; reranker; FUDGE; PACER
+38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific,12,2,0,10,0,ok,,Transformer; ArXiv; PubMed; Global; local; Longformer; BERT; LexRank; TextRank; PACSUM; HIPORANK; HSG
+39_Unsupervised_Domain_Adaptation_for_Sparse_Retrieval,3,0,0,2,1,ok,,"dense
+retrieval; GPL"
+40_KESA_A_Knowledge_Enhanced_Approach_To,11,0,0,10,1,ok,,BERT; XLNet; ALBERT; BART; RoBERTa; Liu et al; SentiLARE; SentiX; 3.0
+41_Cross-lingual_Few-Shot_Learning_on_Unseen_Languages,2,0,0,2,0,ok,,Liu et al
+42_HaRiM_Evaluating_Summary_Quality_with_Hallucination,8,1,5,2,0,ok,,BLEU; ROUGE; METEOR; BERTScore; BERT; BARTScore; COCO; PYRAMID
+43_Fine-grained_Contrastive_Learning_for_Definition_Generation,5,0,0,5,0,ok,,local; global; BART; T5; transformer
+44_Legal_Case_Document_Summarization_Extractive_and,20,0,0,20,0,ok,,LexRank; LSA; PacSum; recent; BERT; LetSum; KMM; TF-IDF; CaseSummarizer; MMR; Gist; LSTM; Pointer-Generator; Pegasus; BART; Longformer; transformer
+45_FPC_Fine-tuning_with_Prompt_Curriculum_for,8,0,0,8,0,ok,,recent; Liu et al; GPT-3; Han
+46_Whodunit_Learning_to_Contrast_for_Authorship,4,2,0,2,0,ok,,IMDb62; TF-IDF; BertAA; TuringBench
+47_BERTSeg_BERT_Based_Unsupervised_Subword_Segmentation,5,0,0,5,0,ok,,BPE; DPE; BPE-dropout; global
+48_Sparse_Progressive_Distillation_Resolving_Overfitting_under,11,2,1,1,7,ok,,GLUE; accuracy; Transformer; drop; 10%; 50%; 0.25; 0.50
+49_Systematic_Evaluation_of_Predictive_Fairness,0,0,0,0,0,ok,,
+50_CSS_Combining_Self-training_and_Self-supervised_Learning,3,0,0,3,0,ok,,BERT
