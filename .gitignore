@@ -89,3 +89,5 @@ docs/reply_to_wei_2nd_marker.md
 docs/saturday_talking_points.md
 docs/report/
 University resources/
+# cross-session task-state handoff (private ops doc, lives only on disk)
+HANDOFF.md
