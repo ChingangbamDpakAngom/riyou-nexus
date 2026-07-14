@@ -1,0 +1,105 @@
+{
+  "method": "Wilcoxon signed-rank (two-sided) on per-paper F1, paired over common papers; zero-difference pairs excluded (SciPy default); Holm step-down correction over all 9 tests",
+  "generated_at": "2026-07-14",
+  "tests": [
+    {
+      "pair": "S1 vs S2",
+      "category": "datasets",
+      "n_pairs": 49,
+      "n_nonzero": 28,
+      "mean_f1_delta": -0.0072,
+      "W": 195.5,
+      "p_raw": 0.8644,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "pair": "S1 vs S2",
+      "category": "baselines",
+      "n_pairs": 49,
+      "n_nonzero": 34,
+      "mean_f1_delta": -0.0099,
+      "W": 278.0,
+      "p_raw": 0.7388,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "pair": "S1 vs S2",
+      "category": "metrics",
+      "n_pairs": 49,
+      "n_nonzero": 36,
+      "mean_f1_delta": 0.0561,
+      "W": 243.0,
+      "p_raw": 0.1573,
+      "p_holm": 0.9439,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "pair": "S1 vs S3",
+      "category": "datasets",
+      "n_pairs": 50,
+      "n_nonzero": 27,
+      "mean_f1_delta": -0.0645,
+      "W": 132.5,
+      "p_raw": 0.1744,
+      "p_holm": 0.9439,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "pair": "S1 vs S3",
+      "category": "baselines",
+      "n_pairs": 50,
+      "n_nonzero": 30,
+      "mean_f1_delta": -0.0857,
+      "W": 71.0,
+      "p_raw": 0.0009,
+      "p_holm": 0.0071,
+      "significant_at_0.05_holm": true
+    },
+    {
+      "pair": "S1 vs S3",
+      "category": "metrics",
+      "n_pairs": 50,
+      "n_nonzero": 34,
+      "mean_f1_delta": 0.0849,
+      "W": 148.5,
+      "p_raw": 0.0108,
+      "p_holm": 0.0759,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "pair": "S2 vs S3",
+      "category": "datasets",
+      "n_pairs": 49,
+      "n_nonzero": 24,
+      "mean_f1_delta": -0.0586,
+      "W": 117.0,
+      "p_raw": 0.3455,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "pair": "S2 vs S3",
+      "category": "baselines",
+      "n_pairs": 49,
+      "n_nonzero": 32,
+      "mean_f1_delta": -0.0775,
+      "W": 81.0,
+      "p_raw": 0.0006,
+      "p_holm": 0.0056,
+      "significant_at_0.05_holm": true
+    },
+    {
+      "pair": "S2 vs S3",
+      "category": "metrics",
+      "n_pairs": 49,
+      "n_nonzero": 31,
+      "mean_f1_delta": 0.0306,
+      "W": 196.5,
+      "p_raw": 0.3126,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    }
+  ]
+}
