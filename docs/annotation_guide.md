@@ -4,6 +4,10 @@ This repo ships **code, config, lexicons, and headline reports** — not paper P
 Each user supplies their own. This guide covers the whole bring-your-own-data flow: a paper list in,
 downloaded PDFs and (your) gold annotations, scored designs out.
 
+> **One corpus per clone.** The pipeline reads and writes `data/` in place. To work on a
+> second corpus, use a separate clone — don't point the loader at a clone whose `data/`
+> already holds a corpus you care about.
+
 Nothing here is shared via GitHub: your paper list, PDFs, gold, and every derived artifact under
 `data/` are git-ignored (see `.gitignore` → "Bring-your-own-data"). Only the folder placeholders
 (`.gitkeep`) are tracked.

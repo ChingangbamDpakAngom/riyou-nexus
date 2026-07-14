@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or the leakage-safety tooling, please cite it as below."
+title: "exdeval: a leakage-safe benchmark for LLM experimental design"
+authors:
+  - family-names: "Chingangbam"
+    given-names: "Deepak Angom"
+type: software
+repository-code: "https://github.com/ChingangbamDpakAngom/riyou-nexus"
+license: MIT
+version: 0.1.0
+date-released: "2026-07-14"
+abstract: >-
+  A benchmark of 50 ACL 2022 papers with hand-annotated gold experimental designs
+  (datasets, baselines, metrics), three graded input conditions (idea, methodology,
+  related work), and a two-layer leakage-safety construction: an answer-blind guard
+  that builds every model input, plus an independent leak-gate that audits each frozen
+  input against that paper's gold and proves, per input, that no answer term survives.
+  Bring-your-own-corpus tooling included.
