@@ -22,26 +22,49 @@ survived. The rules are the contract; the model is not.
 
 ## Pipeline
 
-```
-corpus_papers_list.md ──┐
-data/annotations/{stem}.json (gold filenames) ──┘ → data/manifest.csv  (paper_id, anthology_id, stem, title, url)
-   │  download        corpus/download.py     → data/papers/{stem}.pdf      (git-ignored)
-   │  extract         extract/sections.py    → data/sections/{stem}.json   (4 sections + sealed experimental)
-   │  distil          scrub/distil.py        → draft brief (Setup 1: Gemini, reduce-only; Setups 2–3: verbatim section, no model call)
-   │  guard           scrub/guard.py         → cleaned brief + removed terms
-   │  verify + freeze cli verify             → data/inputs/setup{N}/{stem}.txt (leak-gate + human gate)
-   │  generate        generate/run.py        → data/generations/setup{N}/{stem}.json (Gemini, temp 0)
-   ▼
-   eval               eval/metrics.py        → results/reports/setup{N}_metrics.json (name-set P/R/F1 vs gold)
+```mermaid
+graph TD
+    subgraph L1 [Layer 1 — Corpus & Gold Ingestion]
+        A1[corpus_papers_list.md] --> A3
+        A0[(data/annotations/*.json<br/>gold — naming authority)] --> A3[build_manifest.py]
+        A3 --> A4[(data/manifest.csv<br/>paper_id · anthology_id · stem)]
+        A4 --> A5[corpus/download.py] --> A6[(data/papers/*.pdf)]
+        A6 --> A7[extract/sections.py] --> A8[(data/sections/*.json<br/>4 sections — experimental sealed out)]
+    end
+
+    subgraph L2 [Layer 2 — Distil & Leak-Gate Guard]
+        A8 --> B1[scrub/distil.py<br/>S1: Gemini reduce-only · S2/S3: verbatim section]
+        B1 --> B2[scrub/guard.py<br/>deterministic strip vs gold + lexicons]
+        B2 --> B3{cli verify --freeze<br/>leak-gate}
+        B3 -->|0 leaks| B4[(data/inputs/setupN/*.txt<br/>frozen brief)]
+        B3 -->|leak found| B1
+    end
+
+    subgraph L3 [Layer 3 — Generation]
+        B4 --> C1[generate/run.py<br/>Gemini 2.5 Flash, temp 0]
+        C1 --> C2[(data/generations/setupN/*.json)]
+    end
+
+    subgraph L4 [Layer 4 — Scoring & Reports]
+        C2 --> D1[eval/metrics.py<br/>name-set P/R/F1 vs gold]
+        A0 --> D1
+        D1 --> D2[(results/reports/setupN_metrics.json)]
+        D2 --> D3[three-way comparison<br/>setup1_vs_setup2_vs_setup3.json]
+    end
 ```
 
-**Naming convention.** Every artifact is named `{stem}.{ext}`, where the **stem is the gold annotation
-filename minus `.json`** (e.g. `38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific`).
-The **join key is the integer serial** (digits before the first underscore = the corpus `paper_id`).
-`anthology_id` lives only *inside* each JSON record (it still derives the PDF URL); never in a filename.
-`data/manifest.csv` is the join table — rebuild it with `python scripts/build_manifest.py`.
+**Pipeline highlights**
 
-The **experimental section is gold-only** — extracted and sealed, never read or passed to any model.
+- **Naming convention.** Every artifact is named `{stem}.{ext}`, where the **stem is the gold
+  annotation filename minus `.json`** (e.g. `38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific`).
+  The **join key is the integer serial** (digits before the first underscore = the corpus `paper_id`).
+  `anthology_id` lives only *inside* each JSON record (it still derives the PDF URL); never in a filename.
+- **The experimental section is gold-only** — extracted and sealed at Layer 1, never read or passed
+  to any model in Layers 2–3.
+- **The leak-gate is the contract, not a courtesy.** `verify --freeze` refuses to freeze any brief
+  that still contains a gold answer surface form; a flagged brief loops back to distil/guard rather
+  than freezing with a leak.
+- `data/manifest.csv` is the join table — rebuild it any time with `python scripts/build_manifest.py`.
 
 ## Results (automatic evaluation)
 
