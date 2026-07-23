@@ -13,29 +13,16 @@
 The system asks one LLM the same question three times per paper, varying **only how much context it
 gets**, and scores each answer against the paper's real, human-annotated experimental design:
 
-```
-                        ┌───────────────────────────────────────────────┐
-  paper PDF ──extract──▶│ abstract │ introduction │ methodology │ related_work │  (model-facing)
-                        └───────────────────────────────────────────────┘
-                        │ experimental section — SEALED, never persisted │  (gold-only)
-                        └───────────────────────────────────────────────┘
+![The exdeval pipeline: a paper PDF is extracted into four model-facing sections plus a
+sealed gold-only experimental section; the three setups feed a deterministic guard and a
+leak-gate that freezes only clean inputs; generation runs Gemini at temperature 0; and
+predictions are scored against the sealed gold.](docs/architecture-pipeline.png)
 
-  Setup 1  (idea-only)         abstract+introduction ─▶ LLM distils a 3-5 sentence idea brief
-  Setup 2  (detailed methods)  methodology            ─▶ verbatim, no model call
-  Setup 3  (related work)      related_work           ─▶ verbatim, no model call
-                                        │
-                                        ▼
-                    deterministic GUARD strips names + numbers
-                                        │
-                                        ▼
-                    leak-gate VERIFY vs gold; FREEZE on pass (human gate)
-                                        │
-                                        ▼
-                    GENERATE: frozen brief ─▶ Gemini (temp 0) ─▶ design JSON
-                                        │
-                                        ▼
-                    EVAL: name-set P/R/F1 vs sealed gold  ─▶  three-way comparison
-```
+*Blue = model-facing · red = the sealed experimental section (gold only), which never
+enters a model-facing path — the dotted red arrows show it is used only to audit the
+freeze and to score the prediction. Diagram source: `docs/architecture-pipeline.dot`
+(regenerate the PNG with `dot -Tpng -Gdpi=150 docs/architecture-pipeline.dot -o
+docs/architecture-pipeline.png`).*
 
 The **independent variable** is the input condition (idea summary vs detailed method vs related
 work); everything else — prompt scaffold, model, temperature, schema, scorer — is held constant.
