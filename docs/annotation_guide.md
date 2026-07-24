@@ -75,6 +75,10 @@ Gold is **human-only, read-only, and never enters any model input.** One JSON fi
 `data/annotations/{stem}.json`, matching the schema in `src/exdeval/schemas.py`. A complete, annotated
 template is in [`examples/gold_annotation_example.json`](../examples/gold_annotation_example.json).
 
+For the methodology behind *how* annotation is done — decision rules for what counts as a
+dataset/baseline/metric, naming conventions, and the reliability limitation — see
+[`annotation_guidelines.md`](annotation_guidelines.md). This section stays the mechanical how-to.
+
 Shape:
 
 ```jsonc

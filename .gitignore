@@ -41,6 +41,18 @@ data/generations/setup2/*
 data/generations/setup3/*
 !data/generations/setup3/.gitkeep
 
+# --- Validation set (Prof. Ehud's ask, C5): separate corpus for prompt-engineering
+# design work, kept out of the scored 50-paper test set. Same per-user-data rules
+# as data/ above — only placeholders survive.
+data-validation/manifest.csv
+data-validation/annotations/*
+!data-validation/annotations/.gitkeep
+data-validation/sections/*
+!data-validation/sections/.gitkeep
+data-validation/inputs/
+data-validation/generations/
+.cache-validation/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -92,3 +104,7 @@ docs/report/
 University resources/
 # cross-session task-state handoff (private ops doc, lives only on disk)
 HANDOFF.md
+
+# Understand-Anything knowledge graph (local analysis artifact, may summarize private docs)
+.ua/
+.understand-anything/
