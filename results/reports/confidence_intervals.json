@@ -1,0 +1,96 @@
+{
+ "method": "Percentile bootstrap, 10,000 resamples, seed 20260731, on per-paper F1 differences (later - earlier) paired over common papers. 95% interval. Source: results/reports/setup{1,2,3}_metrics.json.",
+ "verifies": "significance_tests.json mean deltas and raw Wilcoxon p-values",
+ "intervals": [
+  {
+   "pair": "S1\u2192S2",
+   "category": "datasets",
+   "n_pairs": 49,
+   "mean_f1_delta": -0.0072,
+   "ci_low": -0.0941,
+   "ci_high": 0.0839,
+   "crosses_zero": true,
+   "p_holm_frozen": 1.0
+  },
+  {
+   "pair": "S1\u2192S2",
+   "category": "baselines",
+   "n_pairs": 49,
+   "mean_f1_delta": -0.0099,
+   "ci_low": -0.056,
+   "ci_high": 0.0332,
+   "crosses_zero": true,
+   "p_holm_frozen": 1.0
+  },
+  {
+   "pair": "S1\u2192S2",
+   "category": "metrics",
+   "n_pairs": 49,
+   "mean_f1_delta": 0.0561,
+   "ci_low": -0.0207,
+   "ci_high": 0.1355,
+   "crosses_zero": true,
+   "p_holm_frozen": 0.9439
+  },
+  {
+   "pair": "S1\u2192S3",
+   "category": "datasets",
+   "n_pairs": 50,
+   "mean_f1_delta": -0.0645,
+   "ci_low": -0.1481,
+   "ci_high": 0.0123,
+   "crosses_zero": true,
+   "p_holm_frozen": 0.9439
+  },
+  {
+   "pair": "S1\u2192S3",
+   "category": "baselines",
+   "n_pairs": 50,
+   "mean_f1_delta": -0.0857,
+   "ci_low": -0.1336,
+   "ci_high": -0.0406,
+   "crosses_zero": false,
+   "p_holm_frozen": 0.0071
+  },
+  {
+   "pair": "S1\u2192S3",
+   "category": "metrics",
+   "n_pairs": 50,
+   "mean_f1_delta": 0.0849,
+   "ci_low": 0.0121,
+   "ci_high": 0.1559,
+   "crosses_zero": false,
+   "p_holm_frozen": 0.0759
+  },
+  {
+   "pair": "S2\u2192S3",
+   "category": "datasets",
+   "n_pairs": 49,
+   "mean_f1_delta": -0.0586,
+   "ci_low": -0.1512,
+   "ci_high": 0.0217,
+   "crosses_zero": true,
+   "p_holm_frozen": 1.0
+  },
+  {
+   "pair": "S2\u2192S3",
+   "category": "baselines",
+   "n_pairs": 49,
+   "mean_f1_delta": -0.0775,
+   "ci_low": -0.1148,
+   "ci_high": -0.0392,
+   "crosses_zero": false,
+   "p_holm_frozen": 0.0056
+  },
+  {
+   "pair": "S2\u2192S3",
+   "category": "metrics",
+   "n_pairs": 49,
+   "mean_f1_delta": 0.0306,
+   "ci_low": -0.0656,
+   "ci_high": 0.1233,
+   "crosses_zero": true,
+   "p_holm_frozen": 1.0
+  }
+ ]
+}

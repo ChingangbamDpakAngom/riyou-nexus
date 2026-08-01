@@ -105,6 +105,12 @@ University resources/
 # cross-session task-state handoff (private ops doc, lives only on disk)
 HANDOFF.md
 
+# Supervision log: names the supervisor and the second marker and records their
+# meetings, so it falls under the no-supervisor-files-on-GitHub rule. Found during
+# the §9.11 privacy sweep as untracked-but-NOT-ignored, i.e. one `git add -A` from
+# being published. It is a Manual-recommended record, not an assessed deliverable.
+docs/PERSONAL_LOG.md
+
 # Understand-Anything knowledge graph (local analysis artifact, may summarize private docs)
 .ua/
 .understand-anything/
