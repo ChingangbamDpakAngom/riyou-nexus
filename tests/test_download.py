@@ -103,3 +103,64 @@ def test_pdf_url_only_row_is_fetchable_without_anthology_id(tmp_path: Path):
     assert papers[0].anthology_id == ""
     assert papers[0].pdf_url == "https://example.org/paper.pdf"
     assert papers[0].link == "https://example.org/paper.pdf"  # falls back to the PDF URL
+
+
+def test_trailing_non_corpus_tables_are_ignored(tmp_path: Path):
+    """A paper list may carry other tables after the corpus; they are not corpus rows.
+
+    The real corpus list keeps a summary count and a log of papers swapped in and out.
+    Both are markdown tables, and parsing their rows against the corpus header produced
+    spurious "skipping row" warnings. The swap log is the dangerous one: it owns an
+    "Anthology ID" column, so a parser that trusted every table could admit its rows as
+    papers — with the *replaced* title attached to the replacement's id.
+    """
+    md = tmp_path / "papers.md"
+    md.write_text(
+        "# Corpus\n"
+        "\n"
+        "| # | Title | Authors | Anthology Page | Direct PDF |\n"
+        "|---|---|---|---|---|\n"
+        "| 1 | Real Paper One | A. Author | https://aclanthology.org/2022.acl-long.1/ |"
+        " https://aclanthology.org/2022.acl-long.1.pdf |\n"
+        "\n"
+        "## Summary\n"
+        "\n"
+        "| Attribute | Count |\n"
+        "|---|---|\n"
+        "| Papers | 1 |\n"
+        "\n"
+        "## Replacements\n"
+        "\n"
+        "| Serial | Removed | Swapped in | Anthology ID | Task |\n"
+        "|---|---|---|---|---|\n"
+        "| #1 | Old Discarded Title | Real Paper One | 2022.acl-long.1 | Summarisation |\n",
+        encoding="utf-8",
+    )
+
+    papers = parse_paper_list(md)
+
+    assert len(papers) == 1, "only the corpus table should yield papers"
+    assert papers[0].title == "Real Paper One"
+    assert "Old Discarded Title" not in {p.title for p in papers}
+
+
+def test_corpus_table_split_across_several_blocks_is_fully_parsed(tmp_path: Path):
+    """The corpus table is broken up by section headings and repeats its header each time.
+
+    Truncating at the first blank line would silently drop most of the corpus, so every
+    block carrying a corpus header must be parsed.
+    """
+    header = "| # | Title | Authors | Anthology Page |\n" "|---|---|---|---|\n"
+    rows = [
+        f"| {i} | Paper {i} | Author {i} | https://aclanthology.org/2022.acl-long.{i}/ |\n"
+        for i in (1, 2, 3)
+    ]
+    md = tmp_path / "split.md"
+    md.write_text(
+        "# Corpus\n\n## ACL\n\n" + header + rows[0] + "\n## AACL\n\n" + header + rows[1] + rows[2],
+        encoding="utf-8",
+    )
+
+    papers = parse_paper_list(md)
+
+    assert [p.paper_id for p in papers] == [1, 2, 3]
