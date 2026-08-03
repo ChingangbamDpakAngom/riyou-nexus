@@ -114,3 +114,8 @@ docs/PERSONAL_LOG.md
 # Understand-Anything knowledge graph (local analysis artifact, may summarize private docs)
 .ua/
 .understand-anything/
+
+# Submission bundle — build outputs assembled for MyAberdeen, not source.
+# The archive and listing are regenerated from the tree; the thesis PDF is exported
+# from Word. Nothing here should live in the portfolio repo's history.
+SUBMIT/

@@ -1,8 +1,6 @@
 # Riyou-Nexus — `llm-experiment-design-eval`
 
 > **Can AI design experiments that are rigorous enough to be trusted by humans?**
-> CS5917 — MSc Project in Artificial Intelligence, University of Aberdeen
-> Author: Deepak Angom Chingangbam (52535318) · Supervisor: Dr Wei Zhao
 
 A benchmark that measures whether an LLM can design experiments a human researcher would trust.
 All **three setups** run end to end and are scored: **Setup 1** (idea-only), **Setup 2** (detailed
