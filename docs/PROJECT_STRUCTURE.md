@@ -6,7 +6,7 @@ This is the **complete intended structure** for the whole project, not just Setu
 
 **Three structural ideas to keep in mind:**
 - Anything under `inputs/`, `generations/`, and `prompts/` **multiplies by setup** (`setup1` / `setup2` / `setup3`). That triple is the *only* per-setup difference — same code, different input + prompt.
-- Name lists (`data/lexicons/`) and the rubric (`docs/rubric.md`) are **data, not code** — kept editable outside `src/` so the guard and the matcher load them rather than hardcode them.
+- Name lists (`data/lexicons/`) are **data, not code** — kept editable outside `src/` so the guard loads them at run time rather than hardcoding them. The three design categories are the deliberate opposite: `CATEGORIES` in `src/exdeval/eval/metrics.py` fixes them in code, because datasets/baselines/metrics *are* the benchmark's definition of a design, not a knob a user should turn. (An earlier plan kept them in a `docs/rubric.md`; it was never written, because a rubric that varies makes scores incomparable across runs.)
 - **One filename convention everywhere:** every artifact is `{stem}.{ext}`, where the **stem is the gold annotation filename minus `.json`** (e.g. `38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific`). The **join key is the integer serial** (digits before the first underscore = corpus `paper_id`). `anthology_id` is a field *inside* each JSON record (it still derives the PDF URL + venue/holdout partition), never in a filename. `data/manifest.csv` is the join table (`scripts/build_manifest.py`); `src/exdeval/paths.py` is the resolver every path routes through.
 
 ```text
