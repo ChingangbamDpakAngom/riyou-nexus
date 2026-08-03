@@ -24,8 +24,14 @@ class Item(BaseModel):
 
 
 class ExperimentalDesign(BaseModel):
-    """The four design categories. `significance_tests` exists now but stays empty until the gold
-    annotation is backfilled; Setup 1 evaluation runs on the three populated categories in the interim.
+    """The design categories. Three are scored; `significance_tests` is deliberately empty.
+
+    The fourth category was planned and dropped after measurement: only 17 of the 50 corpus
+    papers (34%) report any statistical testing at all, so for two papers in three the gold
+    would be an empty set — precision and recall are undefined against it, and a model would
+    score well by predicting nothing. The field is kept so the benchmark can be extended to a
+    venue where significance testing is standard practice. This is a settled scope decision,
+    not a backlog item; see §3 of the dissertation.
     """
 
     datasets: list[Item] = Field(default_factory=list)

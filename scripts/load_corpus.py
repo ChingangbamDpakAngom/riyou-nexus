@@ -57,7 +57,12 @@ def main(argv: list[str] | None = None) -> int:
         sys.exit(f"ABORT: paper list not found: {config.paths.corpus_list}")
 
     # 1-2. Build the manifest (delegates to build_manifest, which picks gold vs bootstrap mode).
+    # The list override must travel with it: build_manifest re-reads the config from disk, so
+    # without this it would name the *configured* corpus while step 3 below downloads the
+    # supplied one — every PDF saved under a different paper's name.
     manifest_argv = ["--config", args.config, "--out", str(config.paths.manifest)]
+    if args.list:
+        manifest_argv += ["--list", str(config.paths.corpus_list)]
     if args.bootstrap:
         manifest_argv.append("--bootstrap")
     rc = build_manifest.main(manifest_argv)

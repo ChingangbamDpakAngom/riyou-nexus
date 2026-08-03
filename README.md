@@ -1,8 +1,6 @@
 # Riyou-Nexus — `llm-experiment-design-eval`
 
 > **Can AI design experiments that are rigorous enough to be trusted by humans?**
-> CS5917 — MSc Project in Artificial Intelligence, University of Aberdeen
-> Author: Deepak Angom Chingangbam (52535318) · Supervisor: Dr Wei Zhao
 
 A benchmark that measures whether an LLM can design experiments a human researcher would trust.
 All **three setups** run end to end and are scored: **Setup 1** (idea-only), **Setup 2** (detailed
@@ -92,7 +90,12 @@ S3: 0 flags).
 
 This repo ships **code, config, lexicons, and headline reports — not PDFs or gold answers.** Each user
 supplies their own paper list and annotations; everything under `data/` (except `data/lexicons/`) is
-git-ignored, so the repo is safe to share as-is. Full walkthrough:
+git-ignored, so the repo is safe to share as-is.
+
+**The end-to-end procedure is [`docs/bring_your_own_corpus.md`](docs/bring_your_own_corpus.md)** —
+the quick version below gets you as far as extracted sections; the runbook covers the rest,
+including the three steps that fail *quietly* when skipped (writing gold annotations, rebuilding
+the manifest with `--list`, and extending the gazetteer for your domain). Annotation protocol:
 [`docs/annotation_guide.md`](docs/annotation_guide.md).
 
 ```bash
@@ -163,7 +166,10 @@ exdeval run      --setup 1       # the full pipeline, in order
 
 The **contamination probe** (2nd-marker request) tests memorisation: closed-book generation from
 title/venue only, scored with the same matcher, flagging papers whose design the model may have seen
-in pre-training (`results/reports/contamination_probe.json`).
+in pre-training. Running it with `--allow-run` writes `results/reports/contamination_probe.json`.
+That report is **not** included here: the probe ships as a reusable tool, but this study's position on
+pre-training contamination is argued from the withheld answer key and the recall-invariance of the
+between-condition comparison rather than measured by a probe run.
 
 ## Notebooks (demo walkthroughs)
 
