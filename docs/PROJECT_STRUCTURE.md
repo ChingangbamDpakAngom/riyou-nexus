@@ -9,6 +9,28 @@ This is the **complete intended structure** for the whole project, not just Setu
 - Name lists (`data/lexicons/`) are **data, not code** — kept editable outside `src/` so the guard loads them at run time rather than hardcoding them. The three design categories are the deliberate opposite: `CATEGORIES` in `src/exdeval/eval/metrics.py` fixes them in code, because datasets/baselines/metrics *are* the benchmark's definition of a design, not a knob a user should turn. (An earlier plan kept them in a `docs/rubric.md`; it was never written, because a rubric that varies makes scores incomparable across runs.)
 - **One filename convention everywhere:** every artifact is `{stem}.{ext}`, where the **stem is the gold annotation filename minus `.json`** (e.g. `38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific`). The **join key is the integer serial** (digits before the first underscore = corpus `paper_id`). `anthology_id` is a field *inside* each JSON record (it still derives the PDF URL + venue/holdout partition), never in a filename. `data/manifest.csv` is the join table (`scripts/build_manifest.py`); `src/exdeval/paths.py` is the resolver every path routes through.
 
+## What was built, and what was not
+
+The tree below is the **plan**. Several areas in it were never built, and that was a choice
+rather than an omission — each was optional in the submitted project plan or absent from it
+entirely. They are kept in the map so the shape of the design stays visible, but **do not go
+looking for them in the code**:
+
+| Planned path | Status |
+|---|---|
+| `src/exdeval/human/` (`rubric.py`, `blinding.py`, `agreement.py`) | **not built.** The human evaluation was run as a blinded rating exercise with its analysis kept outside the package; the plan required the evaluation to be *done*, not to live in `src/`. |
+| `src/exdeval/stats/` (`tests.py`, `correlation.py`) | **not built**, same reason. Wilcoxon with Holm correction, bootstrap confidence intervals and the trust/F1 correlations were computed in analysis scripts; their outputs ship as `results/reports/significance_tests.json` and `confidence_intervals.json`. |
+| `src/exdeval/novelty/`, `data/novelty/` | **not built.** The plan lists annotating related papers' designs as something to do *"perhaps"* — an optional way to enlarge the ground-truth pool. Depth on the three setups was chosen instead. |
+| `holdout_papers_list.md`, `data/holdout/`, `contamination/holdout.py` | **not built.** A post-cutoff comparison set was never a plan item. Pre-training contamination is handled by an explicit statement in the write-up, resting on the withheld answer key and the recall-invariance of the between-condition comparison. `contamination/probe.py` exists and is released; it was deliberately not run. |
+| `data/ratings/round1,round2` | **not built** as package directories; the ratings live with the human-evaluation analysis. |
+| `results/tables/`, `results/figures/` | **not built.** Reports are written to `results/reports/`; figures are generated into the write-up. |
+| `docs/rubric.md` | **not built** — see the note above on `CATEGORIES`. |
+
+Two places where the map *understates* what exists: `tests/` lists four files but there are
+thirteen (73 tests), and `src/exdeval/` also contains `paths.py` (the stem/manifest resolver
+every path routes through), `pipeline.py` (stage sequencing and gating) and `artifacts.py`.
+The repository directory is `riyou-nexus`; the package installed from it is `exdeval`.
+
 ```text
 llm-experiment-design-eval/
 ├── README.md
