@@ -4,12 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from exdeval.corpus.download import (
     _clean_pdf_url,
+    _verified_stem,
     landing_url,
     parse_paper_list,
     pdf_url,
 )
+from exdeval.schemas import PaperRecord
 
 FIXTURE = Path(__file__).parent / "fixtures" / "sample_papers.md"
 
@@ -164,3 +168,38 @@ def test_corpus_table_split_across_several_blocks_is_fully_parsed(tmp_path: Path
     papers = parse_paper_list(md)
 
     assert [p.paper_id for p in papers] == [1, 2, 3]
+
+
+def _record(paper_id: int, title: str, anthology_id: str) -> PaperRecord:
+    return PaperRecord(
+        paper_id=paper_id,
+        title=title,
+        year="2022",
+        anthology_id=anthology_id,
+        link=f"https://aclanthology.org/{anthology_id}/",
+    )
+
+
+def test_stem_refused_when_manifest_describes_a_different_paper(tmp_config):
+    """Downloading a list whose serials collide with another list's manifest must fail loudly.
+
+    ``paper_id`` is a positional serial within one list, so a ten-paper list and a
+    fifty-paper manifest both own a #1. Resolving the stem by serial alone wrote each PDF
+    under an unrelated paper's name and logged ``ok`` for every one of them — real bytes
+    filed under the wrong identity, which no later stage can detect. The anthology id is
+    the cross-check that turns it into a refusal.
+    """
+    intruder = _record(1, "AlephBERT: Language Model Pre-training", "2022.acl-long.4")
+
+    with pytest.raises(ValueError, match="manifest mismatch"):
+        _verified_stem(intruder, config=tmp_config)
+
+
+def test_stem_resolves_when_list_and_manifest_agree(tmp_config):
+    """The check is a guard, not an obstacle: a manifest built from this list resolves normally."""
+    same = _record(1, "BRIO: Bringing Order to Abstractive Summarization", "2022.acl-long.207")
+
+    assert (
+        _verified_stem(same, config=tmp_config)
+        == "01_BRIO_Bringing_Order_to_Abstractive_Summarization"
+    )
