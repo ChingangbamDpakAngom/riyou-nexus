@@ -17,7 +17,7 @@ from pathlib import Path
 
 import httpx
 
-from ..paths import stem_for
+from ..paths import row_for_paper_id
 from ..schemas import PaperRecord
 
 logger = logging.getLogger(__name__)
@@ -258,21 +258,49 @@ def _year_from_id(anthology_id: str) -> str:
     return match.group(1) if match else ""
 
 
+def _verified_stem(paper: PaperRecord, *, config) -> str:
+    """The manifest stem for ``paper``, proven to name *this* paper and not a different one.
+
+    Stems are looked up by ``paper_id``, which is a positional serial within one list. Point the
+    downloader at a list whose serials collide with a manifest built from a *different* list and
+    every PDF is written under another paper's name, with no error and a cheerful ``ok`` per file.
+    Cross-checking ``anthology_id`` turns that silent mislabelling into a refusal.
+    """
+    try:
+        row = row_for_paper_id(paper.paper_id, config=config)
+    except KeyError:
+        raise KeyError(
+            f"paper_id {paper.paper_id} not in manifest {config.paths.manifest}"
+        ) from None
+    if paper.anthology_id and row.anthology_id and paper.anthology_id != row.anthology_id:
+        raise ValueError(
+            f"manifest mismatch at paper_id {paper.paper_id}: the paper list says "
+            f"{paper.anthology_id!r} but {config.paths.manifest} says {row.anthology_id!r}. "
+            "The manifest was built from a different paper list; rebuild it for this one with "
+            "`python scripts/build_manifest.py --list <your list>` "
+            "(or `scripts/load_corpus.py --list <your list>`, which now does both)."
+        )
+    return row.stem
+
+
 def download_all(
     papers: list[PaperRecord], out_dir: Path, *, config, timeout: float = 30.0
 ) -> None:
     """Fetch every paper's PDF into ``out_dir`` as ``{stem}.pdf``; skip if already present.
 
-    The filename is the canonical stem (resolved via the manifest); the URL is the paper's explicit
-    ``pdf_url`` when set, else derived from its ``anthology_id``. Logs one line per paper per outcome
-    and never drops a paper silently — a failed download is logged as an error and the loop continues.
+    The filename is the canonical stem (resolved via the manifest and verified to belong to this
+    paper); the URL is the paper's explicit ``pdf_url`` when set, else derived from its
+    ``anthology_id``. Logs one line per paper per outcome and never drops a paper silently — a failed
+    download is logged as an error and the loop continues. A manifest that describes a *different*
+    corpus is not a per-paper failure but a configuration error, so it raises instead: writing real
+    bytes under the wrong paper's name is worse than writing nothing.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     with httpx.Client(timeout=timeout, follow_redirects=True) as client:
         for paper in papers:
-            stem = stem_for(paper.paper_id, config=config)
+            stem = _verified_stem(paper, config=config)
             dest = out_dir / f"{stem}.pdf"
             if dest.exists():
                 logger.info("skip   %s (already downloaded)", stem)
