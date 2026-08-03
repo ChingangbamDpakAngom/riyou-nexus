@@ -90,7 +90,12 @@ S3: 0 flags).
 
 This repo ships **code, config, lexicons, and headline reports — not PDFs or gold answers.** Each user
 supplies their own paper list and annotations; everything under `data/` (except `data/lexicons/`) is
-git-ignored, so the repo is safe to share as-is. Full walkthrough:
+git-ignored, so the repo is safe to share as-is.
+
+**The end-to-end procedure is [`docs/bring_your_own_corpus.md`](docs/bring_your_own_corpus.md)** —
+the quick version below gets you as far as extracted sections; the runbook covers the rest,
+including the three steps that fail *quietly* when skipped (writing gold annotations, rebuilding
+the manifest with `--list`, and extending the gazetteer for your domain). Annotation protocol:
 [`docs/annotation_guide.md`](docs/annotation_guide.md).
 
 ```bash
