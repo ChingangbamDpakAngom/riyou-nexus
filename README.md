@@ -161,7 +161,10 @@ exdeval run      --setup 1       # the full pipeline, in order
 
 The **contamination probe** (2nd-marker request) tests memorisation: closed-book generation from
 title/venue only, scored with the same matcher, flagging papers whose design the model may have seen
-in pre-training (`results/reports/contamination_probe.json`).
+in pre-training. Running it with `--allow-run` writes `results/reports/contamination_probe.json`.
+That report is **not** included here: the probe ships as a reusable tool, but this study's position on
+pre-training contamination is argued from the withheld answer key and the recall-invariance of the
+between-condition comparison rather than measured by a probe run.
 
 ## Notebooks (demo walkthroughs)
 

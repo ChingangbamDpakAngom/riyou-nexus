@@ -119,3 +119,9 @@ docs/PERSONAL_LOG.md
 # The archive and listing are regenerated from the tree; the thesis PDF is exported
 # from Word. Nothing here should live in the portfolio repo's history.
 SUBMIT/
+
+# Personal profile page ("Live Agentic Profile") — carries the author's own details and
+# has nothing to do with the benchmark. Found untracked-but-NOT-ignored during the
+# 2026-08-03 repo review, i.e. one `git add -A` from being published, the same failure
+# mode as docs/PERSONAL_LOG.md above.
+knowledge.html
