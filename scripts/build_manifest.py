@@ -39,6 +39,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument(
+        "--list",
+        default=None,
+        help="paper list .md/.csv whose papers define the manifest "
+        "(default: paths.corpus_list from config). Pass the same list you intend to download, "
+        "or the manifest will name a different corpus than the one you fetch.",
+    )
+    parser.add_argument(
         "--gold",
         default=None,
         help="folder of gold *.json files whose names define the canonical stems "
@@ -55,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
+    if args.list:
+        config.paths.corpus_list = Path(args.list).resolve()
     out = Path(args.out) if args.out else config.paths.manifest
     gold_dir = Path(args.gold) if args.gold else config.paths.annotations
 
