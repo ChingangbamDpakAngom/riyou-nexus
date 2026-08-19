@@ -1,0 +1,29 @@
+project: Riyou-Nexus-DeepSeek-Replication
+
+# Read the exact published corpus, gold, lexicons and frozen inputs. Write every new artefact under
+# this run directory so the Gemini record and release handoff cannot be overwritten.
+paths:
+  corpus_list: ../../corpus_papers_list.md
+  manifest: ../../data/manifest.csv
+  papers: ../../data/papers
+  sections: ../../data/sections
+  annotations: ../../data/annotations
+  lexicons: ../../data/lexicons
+  inputs: ../../data/inputs
+  generations: data/generations
+  cache: .cache
+
+models:
+  # The distiller is recorded for Setup 1 provenance but is NOT called in this replication.
+  # DeepSeek receives the already-frozen, byte-identical published inputs.
+  distiller: gemini-2.5-flash
+  generator: deepseek-v4-flash
+
+generation:
+  temperature: 0
+  max_retries: 1
+
+prompts:
+  setup1: setup1.v1
+  setup2: setup2.v2
+  setup3: setup3.v1
