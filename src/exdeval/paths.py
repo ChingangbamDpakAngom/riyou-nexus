@@ -20,7 +20,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .config import Config
+from .config import DEFAULT_CONFIG_PATH, Config
 
 SERIAL_RE = re.compile(r"^(\d+)_")
 
@@ -144,6 +144,34 @@ def generation_path(config: Config, stem: str, *, setup: int = 1) -> Path:
     return config.generations_dir(setup) / f"{stem}.json"
 
 
+def reports_slug(config: Config) -> str | None:
+    """Report subfolder for this config, or ``None`` for the project's own ``config.yaml``.
+
+    Derived from the config *filename*, not from the ``project:`` field, so a user who copies
+    ``config.yaml`` and edits only the paths still gets their own reports folder — forgetting to
+    rename the project cannot silently point their run at the scored record.
+    """
+    name = Path(config.source).name
+    if name == DEFAULT_CONFIG_PATH.name:
+        return None
+    stem = Path(name).stem
+    stem = stem[len("config.") :] if stem.startswith("config.") else stem
+    slug = re.sub(r"[^A-Za-z0-9-]+", "-", stem).strip("-").lower()
+    return slug or "custom"
+
+
+def reports_dir(config: Config) -> Path:
+    """Where every report for this config is written.
+
+    The scored corpus (``config.yaml``) keeps ``results/reports/``; any other config gets
+    ``results/<slug>/reports/``. This is the *only* place the reports location is decided, so no
+    writer can reach the scored record by accident.
+    """
+    slug = reports_slug(config)
+    base = config.root / "results"
+    return (base / "reports") if slug is None else (base / slug / "reports")
+
+
 def metrics_report_path(config: Config, *, setup: int = 1) -> Path:
     """The per-setup automatic-evaluation report written by ``exdeval eval``."""
-    return config.root / "results" / "reports" / f"setup{setup}_metrics.json"
+    return reports_dir(config) / f"setup{setup}_metrics.json"

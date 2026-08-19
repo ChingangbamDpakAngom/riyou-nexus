@@ -149,32 +149,42 @@ def run_setup(
 
     cache = DiskCache(config.paths.cache)
     cached = cache.get(cache_key) or cache.get(legacy_key)
+    provider_metadata: dict = {}
     if cached is not None:
         design = _parse_design(cached["response"])
+        provider_metadata = cached.get("provider_metadata", {})
         logger.info("reuse  %s (cached model response)", stem)
     else:
         if client is None:
             client = build_generator(config)
         prompt = build_prompt(config, stem, setup=setup)  # single render path (template + brief)
         design, raw = _generate_design(client, prompt, max_retries=config.generation.max_retries)
-        cache.set(cache_key, {"response": raw})  # cache only the response that validated
+        provider_metadata = getattr(client, "last_response_metadata", {})
+        cache.set(
+            cache_key,
+            {"response": raw, "provider_metadata": provider_metadata},
+        )
         logger.info("ok     %s (generated)", stem)
 
     # Guard-only setups (Setup 2: full methodology) make no distiller call — the provenance must say so.
     spec = SETUP_DISTIL.get(setup)
     guard_only = spec is not None and not spec.summarise
+    provenance = {
+        "setup": setup,
+        "generator_model": generator_model,
+        "distiller_model": "none (guard-only)" if guard_only else config.models.distiller,
+        "input_mode": "full methodology, guarded" if guard_only else "distilled brief",
+        "prompt_version": prompt_version,
+        "input_hash": cache_key,
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+    if provider_metadata:
+        provenance["provider_metadata"] = provider_metadata
+
     record = GenerationRecord(
         **paper.model_dump(),
         experimental_design=design,
-        provenance={
-            "setup": setup,
-            "generator_model": generator_model,
-            "distiller_model": "none (guard-only)" if guard_only else config.models.distiller,
-            "input_mode": "full methodology, guarded" if guard_only else "distilled brief",
-            "prompt_version": prompt_version,
-            "input_hash": cache_key,
-            "generated_at": datetime.now(UTC).isoformat(),
-        },
+        provenance=provenance,
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
