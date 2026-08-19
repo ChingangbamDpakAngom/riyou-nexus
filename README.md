@@ -120,14 +120,39 @@ python scripts/place_pdfs.py --src <your_pdf_folder>          # dry-run: reports
 python scripts/place_pdfs.py --src <your_pdf_folder> --apply  # copy into data/papers/{stem}.pdf
 ```
 
+## Choose the correct workspace
+
+| Goal | Start with |
+|---|---|
+| Reproduce the published scores/audits | Code ZIP with `reproduction-data.zip` overlaid into the same folder; no API key |
+| Run a completely new corpus | A fresh, separate code-only extraction; never overlay the reproduction archive |
+| View the setup notebooks | The combined data workspace; install the notebook extra |
+| Run notebook 00 on your own corpus | The separate code-only workspace and a copied config with separate data/results paths |
+
+The reproduction archive contains the paper's 50-paper manifest and answer-key material.
+It is not starter data for a new corpus. See [REPRODUCE.md](REPRODUCE.md) for the reproduction route and
+[the own-corpus guide](docs/bring_your_own_corpus.md) for a new study.
+
 ## Install
 
 ```bash
-make setup           # pip install -e ".[dev]"
-cp .env.example .env # then fill in GEMINI_API_KEY (DEEPSEEK_API_KEY only if you switch the distiller)
+pip install -e ".[dev,notebook,analysis]"
+# Copy .env.example to .env only if you intend to run model stages, then add GEMINI_API_KEY.
 ```
 
-Python 3.11+. PDF OCR fallback uses `pytesseract`, which needs the Tesseract binary installed locally.
+Python 3.11+. `make setup` first checks the interpreter version, because on Python 3.10 `pip`
+backtracks through the dev extras for several minutes before failing with an unhelpful message.
+No `make` (e.g. on Windows)? Nothing is missing: all documented commands use Python directly.
+
+PDF OCR fallback uses `pytesseract`, which needs the Tesseract binary installed locally.
+
+### Reproducing the paper's numbers
+
+This repository ships the code, the gazetteer and `results/reports/`, but **not** the gold
+annotations, frozen inputs or generations — they are withheld from the public release (§4.5).
+Those are supplied separately as `reproduction-data.zip`; unpack it over this directory and the
+offline checks in [REPRODUCE.md](REPRODUCE.md) will reproduce the reported scores and audits
+without an API key. Without it, only `--compare-only` has anything to read.
 
 ## Run the whole pipeline in one command
 
@@ -138,15 +163,17 @@ python run_all_setups.py                       # all three setups, then the thre
 python run_all_setups.py --setups 1            # a single setup: download → … → eval
 python run_all_setups.py --start eval           # just re-score existing generations (fully offline)
 python run_all_setups.py --compare-only         # (re)build the cross-setup comparison, no run
-exdeval run --setup 2 --start freeze --stop eval --allow-generate   # single setup via the console script
+python run_all_setups.py --cross-generator-only # Gemini vs DeepSeek across S1/S2/S3, offline
+exdeval run --setup 2 --start generate --stop eval --allow-generate # regenerate from frozen inputs
 ```
 
 `--setups` picks which setups to run (default all three); `--start` / `--stop` select an inclusive slice
 of `download, extract, distil, freeze, generate, eval`. The model stages (`distil`, `generate`) need
 `GEMINI_API_KEY` in `.env`. `freeze` is the leak-gate: if any brief still contains a gold answer name,
 the run aborts before generation. **The gated stages (`freeze`, `generate`) are refused unless you pass
-`--allow-generate`** — they re-freeze inputs and spend real API calls, so offline slices (`--start eval`,
-`--compare-only`, `exdeval verify`) stay safe by default. See [`HOW_TO_RUN.md`](HOW_TO_RUN.md).
+`--allow-generate`** — freeze mutates frozen inputs and generation spends real API calls, so offline slices (`--start eval`,
+`--compare-only`, `--cross-generator-only`, `exdeval verify`) stay safe by default. See
+[`REPRODUCE.md`](REPRODUCE.md).
 
 ## CLI
 
@@ -164,27 +191,28 @@ exdeval probe                    # contamination probe — DRY RUN by default; -
 exdeval run      --setup 1       # the full pipeline, in order
 ```
 
-The **contamination probe** (2nd-marker request) tests memorisation: closed-book generation from
+The **contamination probe** (an added robustness check) tests memorisation: closed-book generation from
 title/venue only, scored with the same matcher, flagging papers whose design the model may have seen
 in pre-training. Running it with `--allow-run` writes `results/reports/contamination_probe.json`.
-That report is **not** included here: the probe ships as a reusable tool, but this study's position on
-pre-training contamination is argued from the withheld answer key and the recall-invariance of the
-between-condition comparison rather than measured by a probe run.
+The final study ran this probe in an isolated repeat directory. It flagged 9/50 papers at
+mean F1 ≥ .5; the report and the complete Phase-1/Phase-2 comparison live under
+`runs/phase2/results/reports/`. A flag is evidence consistent with paper-identity recall or
+strong title cues, not proof that a paper occurred in training.
 
 ## Notebooks (demo walkthroughs)
 
-One notebook per setup under [`notebooks/`](notebooks/) — each walks the leak-gate first (the core
-contribution), then the results, with a Graphviz workflow diagram per setup (`notebooks/assets/`).
-All cells run offline — no API key, no model calls — but they read local run artifacts
-(`data/annotations|sections|generations` + `results/reports/`), so on a fresh clone you need your own
-corpus data first (see *Bring your own corpus*). Companion doc:
+The three setup demo notebooks under [`notebooks/`](notebooks/) walk through the leak gate and the
+published results. Their cells run offline, but they need the private `reproduction-data.zip`
+overlaid because they read annotations, sections, generations and reports. Notebook 00 is different:
+it performs a pipeline run and is for a separate own-corpus config, with paid stages disabled by
+default. Companion doc:
 [`docs/notebooks_workflow_and_principles.md`](docs/notebooks_workflow_and_principles.md).
 
 ## Repository layout
 
 ```text
 ARCHITECTURE.md        system design: components, leakage defence, gating, decisions
-HOW_TO_RUN.md          runbook: safe offline slices vs gated full reproduction
+REPRODUCE.md           guide: setup, offline reproduction, notebooks, gated full run
 config.yaml            single source of truth for a run (models, paths, prompts)
 run_all_setups.py      all-setups orchestrator + three-way comparison
 corpus_papers_list.md  the 50-paper corpus list (single source of truth)
@@ -194,7 +222,7 @@ data/                  per-user, git-ignored: papers/ sections/ annotations/ inp
 data/lexicons/         tracked guard vocabulary: datasets/metrics/baselines + aliases.csv
 results/reports/       tracked headline artifacts: metrics, comparison, strip reports
 notebooks/             per-setup demo walkthroughs + workflow diagrams
-tests/                 69 offline tests, model clients mocked
+tests/                 offline tests, model clients mocked
 docs/                  see the index below
 examples/              corpus-list + gold-annotation templates for bring-your-own-corpus
 ```
@@ -204,7 +232,7 @@ Full annotated tree (per phase): [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRU
 **Docs index:** [`docs/leakage_methodology.md`](docs/leakage_methodology.md) (why the defence is
 built this way) · [`docs/annotation_guide.md`](docs/annotation_guide.md) (how to produce gold) ·
 [`docs/runbook_generation.md`](docs/runbook_generation.md) (operational notes for gated runs) ·
-[`docs/IMPLEMENTATION_CHECKLIST.md`](docs/IMPLEMENTATION_CHECKLIST.md) (phase-by-phase status).
+[`REPRODUCE.md`](REPRODUCE.md) (tested reproduction commands).
 
 ## Configuration
 
@@ -220,10 +248,10 @@ make lint            # ruff + black --check
 
 ## Status
 
-See `docs/IMPLEMENTATION_CHECKLIST.md`. All three setups run end to end and are scored, with a
-three-way comparison (`results/reports/setup1_vs_setup2_vs_setup3.json`). The contamination probe is
-built (`exdeval probe`, dry-run by default) but has not yet been run; human evaluation and
-significance statistics are the remaining phases.
+All three setups run end to end and are scored, with a
+three-way comparison (`results/reports/setup1_vs_setup2_vs_setup3.json`). A second isolated full
+run and the contamination probe are complete under `runs/phase2/`; the original frozen run is
+preserved under `runs/phase1/` for direct comparison.
 
 ## License
 

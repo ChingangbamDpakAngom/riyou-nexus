@@ -8,9 +8,10 @@ and 3 in turn, then reads each setup's metrics report and writes a single cross-
 
     python run_all_setups.py                      # setups 1,2,3: full run, then compare
     python run_all_setups.py --setups 1,2         # only these setups
-    python run_all_setups.py --start freeze       # reuse frozen briefs: freeze -> generate -> eval
+    python run_all_setups.py --start generate --allow-generate  # regenerate from frozen briefs
     python run_all_setups.py --start eval          # just re-score existing generations, then compare
     python run_all_setups.py --compare-only        # skip running; only (re)build the comparison
+    python run_all_setups.py --cross-generator-only # offline Gemini vs DeepSeek comparison
     python run_all_setups.py --continue-on-error   # keep going if one setup isn't ready yet
     python run_all_setups.py --help                # all options
 
@@ -22,18 +23,27 @@ single-setup run the installed console command ``exdeval run --setup N`` does th
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import logging
+import subprocess
+import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 from exdeval.config import load_config
-from exdeval.paths import metrics_report_path
+from exdeval.paths import metrics_report_path, reports_dir
 from exdeval.pipeline import GATED_STAGES, STAGES, run_pipeline, stage_slice
 
 logger = logging.getLogger("run_all_setups")
 
 CATEGORIES = ("datasets", "baselines", "metrics")
 COMPARISON_NAME = "setup1_vs_setup2_vs_setup3.json"
+ROOT = Path(__file__).resolve().parent
+CROSS_GENERATOR_ANALYSIS = ROOT / "runs" / "deepseek_replication" / "analyse.py"
+CROSS_GENERATOR_REPORT = (
+    ROOT / "runs" / "deepseek_replication" / "results" / "reports" / "cross_generator_analysis.json"
+)
 
 
 def _parse_setups(raw: str) -> list[int]:
@@ -121,6 +131,62 @@ def _print_table(comparison: dict) -> None:
     print("=" * 60)
 
 
+def run_cross_generator_analysis() -> dict:
+    """Rebuild and return the frozen Gemini--DeepSeek comparison.
+
+    The delegated analysis reads existing reports and generations only. It does not call either
+    provider API. Running it as a subprocess preserves the locked analysis script as the single
+    implementation of the preregistered statistical families.
+    """
+    missing = [name for name in ("numpy", "scipy") if importlib.util.find_spec(name) is None]
+    if missing:
+        raise RuntimeError(
+            "cross-generator statistics require the analysis dependencies "
+            f"({', '.join(missing)} missing); run: uv sync --extra analysis"
+        )
+    if not CROSS_GENERATOR_ANALYSIS.is_file():
+        raise FileNotFoundError(
+            f"cross-generator analysis script not found: {CROSS_GENERATOR_ANALYSIS}"
+        )
+    subprocess.run(
+        [sys.executable, str(CROSS_GENERATOR_ANALYSIS)],
+        cwd=ROOT,
+        check=True,
+    )
+    if not CROSS_GENERATOR_REPORT.is_file():
+        raise FileNotFoundError(
+            f"cross-generator analysis did not write its report: {CROSS_GENERATOR_REPORT}"
+        )
+    return json.loads(CROSS_GENERATOR_REPORT.read_text(encoding="utf-8"))
+
+
+def _print_cross_generator_table(report: dict) -> None:
+    rows = report.get("cross_model", [])
+    print("\n" + "=" * 76)
+    print("GEMINI VS DEEPSEEK — paired per-paper F1 differences")
+    print("DeepSeek minus Gemini; positive values favour DeepSeek")
+    print("=" * 76)
+    print(
+        f"  {'setup':7s} {'category':10s} {'mean delta':>11s} {'Holm p':>10s} {'significant':>12s}"
+    )
+    for row in sorted(rows, key=lambda item: (item["setup"], CATEGORIES.index(item["category"]))):
+        significant = "yes" if row["significant_at_0.05_holm"] else "no"
+        print(
+            f"  S{row['setup']:<6d} {row['category']:10s} {row['mean_delta']:>+11.4f} "
+            f"{row['p_holm']:>10.6f} {significant:>12s}"
+        )
+
+    paired_significant = sum(row["significant_at_0.05_holm"] for row in rows)
+    interactions = report.get("model_by_context_interactions", [])
+    interaction_significant = sum(row["significant_at_0.05_holm"] for row in interactions)
+    print(f"\n  {paired_significant}/{len(rows)} paired differences survive Holm")
+    print(
+        f"  {interaction_significant}/{len(interactions)} model-by-context interactions "
+        "survive Holm"
+    )
+    print("=" * 76)
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(
@@ -139,6 +205,12 @@ def main(argv: list[str] | None = None) -> int:
         help="skip running the pipeline; only (re)build the comparison from existing reports",
     )
     parser.add_argument(
+        "--cross-generator-only",
+        action="store_true",
+        help="offline: rebuild and print the locked Gemini-vs-DeepSeek comparison for S1/S2/S3; "
+        "makes no API calls",
+    )
+    parser.add_argument(
         "--continue-on-error",
         action="store_true",
         help="keep going to the next setup (and the comparison) if one setup fails",
@@ -147,10 +219,25 @@ def main(argv: list[str] | None = None) -> int:
         "--allow-generate",
         action="store_true",
         help="REQUIRED to run the gated stages (freeze, generate). Without it, a stage range that "
-        "includes freeze/generate is refused — these mutate frozen inputs and spend real API "
-        "calls, and Setup 2/3 are gated on supervisor sign-off.",
+        "includes freeze/generate is refused — freeze mutates frozen inputs, generation spends "
+        "real API calls, and Setup 2/3 are gated on an explicit opt-in.",
     )
     args = parser.parse_args(argv)
+
+    if args.cross_generator_only:
+        try:
+            report = run_cross_generator_analysis()
+        except (
+            FileNotFoundError,
+            RuntimeError,
+            subprocess.CalledProcessError,
+            json.JSONDecodeError,
+        ) as exc:
+            logger.error("cross-generator analysis failed: %s", exc)
+            return 1
+        _print_cross_generator_table(report)
+        print(f"\nwrote {CROSS_GENERATOR_REPORT}")
+        return 0
 
     config = load_config(args.config)
     setups = _parse_setups(args.setups)
@@ -161,8 +248,9 @@ def main(argv: list[str] | None = None) -> int:
         if gated and not args.allow_generate:
             logger.error(
                 "REFUSING to run gated stage(s) %s without --allow-generate.\n"
-                "These re-freeze inputs and call the LLM (real cost), and Setups 2/3 are gated on "
-                "sign-off. Re-run with --allow-generate once you intend to, or use an offline slice "
+                "Freeze mutates frozen inputs and generation calls the LLM (real cost); Setups 2/3 "
+                "are gated on "
+                "opt-in. Re-run with --allow-generate once you intend to, or use an offline slice "
                 "(e.g. --stop freeze is still gated; --start eval / --compare-only are safe).",
                 ", ".join(sorted(gated)),
             )
@@ -194,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
                     break
 
     comparison = build_comparison(config, setups)
-    out = config.root / "results" / "reports" / COMPARISON_NAME
+    out = reports_dir(config) / COMPARISON_NAME
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(comparison, ensure_ascii=False, indent=2), encoding="utf-8")
     _print_table(comparison)

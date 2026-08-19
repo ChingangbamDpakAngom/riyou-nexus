@@ -1,6 +1,6 @@
 # Validation set — separate from the 50-paper gold test set
 
-Addresses Prof. Ehud's 2nd-marker point: prompt/guard design must never be tuned
+A core methodological requirement: prompt/guard design must never be tuned
 against the scored test set. This document records a held-out corpus reserved for
 that purpose, and the isolation contract that keeps the two sets from mixing.
 
@@ -62,7 +62,7 @@ leak-gate contract (`docs/leakage_methodology.md`) and structural rules (name-on
 scoring, distil-then-guard), not by iterating against gold answers in the 50-paper
 test set — but there was no separate held-out set actively in use during that
 design phase either. This document is the mechanism that closes that gap for any
-future iteration and gives an honest, citable answer if asked at viva: *"a
+future iteration and gives an honest, citable answer if questioned: *"a
 dedicated validation set, disjoint from the scored test papers, now exists and any
 future prompt change is checked here first."*
 
