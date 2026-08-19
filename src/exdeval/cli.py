@@ -4,9 +4,10 @@
     exdeval extract                  # PDFs -> data/sections/
     exdeval distil   --setup 1       # Setup 1: abstract+intro -> idea brief (Gemini) + guard strip
     exdeval distil   --setup 2       # Setup 2: full methodology -> guard-only (NO model call)
-    exdeval verify   --setup N       # leak-gate per paper; freeze on sign-off (--freeze)
+    exdeval verify   --setup N       # read-only leak-gate audit
+    exdeval verify   --setup N --freeze --allow-generate  # commit audited frozen inputs
     exdeval strip-report --setup N   # per-paper guard strip report (CSV) for human review
-    exdeval generate --setup N       # frozen inputs -> data/generations/setupN/ (Gemini)
+    exdeval generate --setup N --allow-generate  # frozen inputs -> generations (Gemini)
     exdeval eval     --setup N       # score generations vs gold (name-set P/R/F1)
     exdeval run      --setup N       # all of the above, in order
 
@@ -33,6 +34,7 @@ from .paths import (
     draft_path,
     metrics_report_path,
     removed_path,
+    reports_dir,
     row_for_stem,
     sections_path,
 )
@@ -172,7 +174,7 @@ def _leaked_gold_names(
     """
     aliases = aliases or {}
     lowered = brief.lower()
-    normalized = _normalize_alnum(brief)
+    normalized, offsets = _normalize_alnum_with_offsets(brief)
     leaked: set[str] = set()
     for gold in gold_names:
         for surface in _gold_surface_variants(gold, aliases):
@@ -181,10 +183,52 @@ def _leaked_gold_names(
                 leaked.add(gold)
                 break
             ns = _normalize_alnum(s)
-            if len(ns) >= _MIN_NORM_MATCH and ns in normalized:
+            if len(ns) >= _MIN_NORM_MATCH and _normalized_hit(ns, brief, normalized, offsets):
                 leaked.add(gold)
                 break
     return sorted(leaked)
+
+
+def _normalize_alnum_with_offsets(text: str) -> tuple[str, list[int]]:
+    """``_normalize_alnum`` plus, for each kept character, its index in the original text."""
+    kept: list[str] = []
+    offsets: list[int] = []
+    for i, char in enumerate(text.lower()):
+        if char.isascii() and char.isalnum():
+            kept.append(char)
+            offsets.append(i)
+    return "".join(kept), offsets
+
+
+def _is_word_char(char: str) -> bool:
+    return char.isascii() and char.isalnum()
+
+
+def _normalized_hit(needle: str, text: str, normalized: str, offsets: list[int]) -> bool:
+    """Is ``needle`` present in the normalised text *at whole-word boundaries*?
+
+    The normalised comparison exists so a gold ``CNNDailyMail`` still catches a brief's
+    ``CNN/Daily Mail`` — punctuation and spacing must not let a name through. But dropping every
+    separator also fuses adjacent words, and a bare substring test then matches across the join: the
+    phrase "a new quote recommendation model" normalises to ``...anewquoterecommendation...``, which
+    contains ``quoter``, so a gold ``QuoteR`` was reported as leaked from a brief that never named
+    it. That false positive cannot be fixed by curating lexicons — the phrase is ordinary English —
+    and it blocks ``freeze`` outright, which is why an arbitrary corpus could never be frozen.
+
+    So a normalised match must also begin where a word begins and end where a word ends in the
+    original text. ``CNN/Daily Mail`` still matches (starts at ``C``, ends at ``l``); the
+    ``quote recommendation`` join does not, because it would end inside "recommendation".
+    """
+    start = normalized.find(needle)
+    while start != -1:
+        first = offsets[start]
+        last = offsets[start + len(needle) - 1]
+        starts_word = first == 0 or not _is_word_char(text[first - 1])
+        ends_word = last == len(text) - 1 or not _is_word_char(text[last + 1])
+        if starts_word and ends_word:
+            return True
+        start = normalized.find(needle, start + 1)
+    return False
 
 
 # A draft this short cannot be a real brief (Setup 1 is 3-5 sentences; Setups 2-3 are full sections).
@@ -240,7 +284,7 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
         if not getattr(args, "allow_generate", False):
             raise SystemExit(
                 "REFUSING to freeze without --allow-generate.\n"
-                "Freezing commits the drafts as the model inputs (supervisor-gated). "
+                "Freezing commits the drafts as the model inputs (manually gated). "
                 "Re-run with --allow-generate once you intend to; plain `verify` stays read-only."
             )
         if leaky or degenerate:
@@ -271,7 +315,7 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
     if not getattr(args, "allow_generate", False):
         raise SystemExit(
             "REFUSING to generate without --allow-generate.\n"
-            "Generation calls the LLM (real API cost) and is supervisor-gated. "
+            "Generation calls the LLM (real API cost) and is manually gated. "
             "Re-run with --allow-generate once you intend to spend calls."
         )
     setup = args.setup
@@ -279,7 +323,10 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
     frozen = sorted(config.inputs_dir(setup).glob("*.txt"))
     frozen = [p for p in frozen if not p.name.endswith(".draft.txt")]
     if not frozen:
-        logger.warning("no frozen briefs — run `exdeval verify --setup %d --freeze` first", setup)
+        logger.warning(
+            "no frozen briefs — run `exdeval verify --setup %d --freeze --allow-generate` first",
+            setup,
+        )
     for brief_file in frozen:
         stem = brief_file.stem
         try:
@@ -304,7 +351,9 @@ def cmd_eval(config: Config, args: argparse.Namespace) -> None:
     pred = _load_designs(config.generations_dir(setup))
     if not pred:
         logger.warning(
-            "no generations for setup %d — run `exdeval generate --setup %d` first", setup, setup
+            "no generations for setup %d — run `exdeval generate --setup %d --allow-generate` first",
+            setup,
+            setup,
         )
         return
 
@@ -374,7 +423,7 @@ def cmd_strip_report(config: Config, args: argparse.Namespace) -> None:
             }
         )
 
-    out = config.root / "results" / "reports" / f"setup{setup}_strip_report.csv"
+    out = reports_dir(config) / f"setup{setup}_strip_report.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     fields = [
         "stem",
@@ -452,7 +501,8 @@ def cmd_probe(config: Config, args: argparse.Namespace) -> None:
             None,
         )
         print(f"[dry run] {len(stems)} papers ready for the closed-book contamination probe.")
-        print("This calls the model once per paper (real API cost, uses GEMINI_API_KEY).")
+        key_name = config.api_key_name_for_model(config.models.generator)
+        print(f"This calls the model once per paper (real API cost, uses {key_name}).")
         print("Pass --allow-run to proceed, or --score-only to score existing outputs offline.")
         if example:
             print("\nExample probe prompt (first paper):\n" + "-" * 60 + f"\n{example}")
@@ -490,16 +540,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify.add_argument(
         "--allow-generate",
         action="store_true",
-        help="required together with --freeze — freezing commits the model inputs (supervisor-gated)",
+        help="required together with --freeze — freezing commits the model inputs (manually gated)",
     )
     p_verify.set_defaults(func=cmd_verify)
 
-    p_generate = sub.add_parser("generate", help="frozen briefs -> generations (Gemini)")
+    p_generate = sub.add_parser("generate", help="frozen briefs -> configured model generations")
     p_generate.add_argument("--setup", type=int, default=1)
     p_generate.add_argument(
         "--allow-generate",
         action="store_true",
-        help="required — generation spends real API calls and is supervisor-gated",
+        help="required — generation spends real API calls and is manually gated",
     )
     p_generate.set_defaults(func=cmd_generate)
 
@@ -522,7 +572,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument(
         "--allow-generate",
         action="store_true",
-        help="required to run gated stages (freeze, generate) — real API cost, supervisor-gated",
+        help="required to run gated stages (freeze, generate) — real API cost, manually gated",
     )
     p_run.set_defaults(func=cmd_run)
 

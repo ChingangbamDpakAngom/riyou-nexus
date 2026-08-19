@@ -1,24 +1,19 @@
-"""Model clients (Gemini and DeepSeek — chosen per model string in config.yaml): call, retry, cache.
+"""Provider-neutral model clients: call, retry, cache, and provenance metadata.
 
-Both clients expose the same ``complete(prompt, system=None) -> str`` surface so the rest of the
-pipeline is model-agnostic and easily mocked in tests. Generation is deterministic (temperature 0);
-a content-hash disk cache makes re-runs a no-op when input + prompt version + model are unchanged.
-
-Heavy SDKs (``openai``, ``google-genai``) are imported lazily so importing this module — and running
-the test suite with mocked clients — needs neither installed nor any network.
+The pipeline depends only on :class:`ModelClient`. The Google SDK is imported lazily, while
+DeepSeek uses the project's existing ``httpx`` dependency. Tests inject mock clients/transports,
+so the offline suite contacts neither provider.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import logging
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
+import httpx
 from tenacity import retry, stop_after_attempt, wait_fixed
-
-logger = logging.getLogger(__name__)
 
 
 @runtime_checkable
@@ -31,7 +26,7 @@ class ModelClient(Protocol):
 
 
 def content_hash(*parts: str) -> str:
-    """Stable ``sha256:...`` digest over the given string parts (the cache + provenance key)."""
+    """Stable ``sha256:...`` digest over the given string parts."""
     digest = hashlib.sha256()
     for part in parts:
         digest.update(part.encode("utf-8"))
@@ -40,14 +35,13 @@ def content_hash(*parts: str) -> str:
 
 
 class DiskCache:
-    """Tiny JSON-on-disk cache keyed by content hash. Keys are filesystem-safe (hash hex)."""
+    """Tiny JSON-on-disk cache keyed by content hash."""
 
     def __init__(self, cache_dir: Path):
         self.cache_dir = Path(cache_dir)
 
     def _path(self, key: str) -> Path:
-        safe = key.replace("sha256:", "")
-        return self.cache_dir / f"{safe}.json"
+        return self.cache_dir / f"{key.replace('sha256:', '')}.json"
 
     def get(self, key: str) -> dict | None:
         path = self._path(key)
@@ -62,32 +56,8 @@ class DiskCache:
         )
 
 
-class DeepSeekClient:
-    """OpenAI-compatible client for DeepSeek (the distiller). Retries once on transient failure."""
-
-    def __init__(self, *, api_key: str, model: str, base_url: str, temperature: float = 0.0):
-        self.model = model
-        self.temperature = temperature
-        self._api_key = api_key
-        self._base_url = base_url
-
-    @retry(stop=stop_after_attempt(2), wait=wait_fixed(2), reraise=True)
-    def complete(self, prompt: str, *, system: str | None = None) -> str:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=self._api_key, base_url=self._base_url)
-        messages = []
-        if system:
-            messages.append({"role": "system", "content": system})
-        messages.append({"role": "user", "content": prompt})
-        response = client.chat.completions.create(
-            model=self.model, messages=messages, temperature=self.temperature
-        )
-        return response.choices[0].message.content or ""
-
-
 class GeminiClient:
-    """Google Gemini client (the generator). Temperature 0; retries once on transient failure."""
+    """Google Gemini client. Temperature 0 in the reported experiment."""
 
     def __init__(self, *, api_key: str, model: str, temperature: float = 0.0):
         self.model = model
@@ -108,24 +78,91 @@ class GeminiClient:
         return response.text or ""
 
 
-def build_client(config, model: str) -> ModelClient:
-    """Construct the right client for a model name: Gemini for ``gemini-*``, else DeepSeek.
+class DeepSeekClient:
+    """DeepSeek chat-completions client with non-thinking JSON output.
 
-    This lets distiller and generator be the same provider (single-LLM run) or different ones, chosen
-    purely by the model strings in config.yaml.
+    Thinking is explicitly disabled because current DeepSeek reasoning mode ignores temperature.
+    Empty assistant content is treated as transient and retried once.
     """
-    if model.lower().startswith("gemini"):
+
+    base_url = "https://api.deepseek.com"
+
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        model: str,
+        temperature: float = 0.0,
+        max_tokens: int = 4096,
+        json_mode: bool = False,
+        transport: httpx.BaseTransport | None = None,
+    ):
+        self.model = model
+        self.temperature = temperature
+        self.max_tokens = max_tokens
+        self.json_mode = json_mode
+        self._api_key = api_key
+        self._transport = transport
+        self.last_response_metadata: dict = {}
+
+    @retry(stop=stop_after_attempt(2), wait=wait_fixed(2), reraise=True)
+    def complete(self, prompt: str, *, system: str | None = None) -> str:
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "thinking": {"type": "disabled"},
+        }
+        if self.json_mode:
+            payload["response_format"] = {"type": "json_object"}
+        with httpx.Client(
+            base_url=self.base_url,
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            timeout=120.0,
+            transport=self._transport,
+        ) as client:
+            response = client.post("/chat/completions", json=payload)
+            response.raise_for_status()
+            data = response.json()
+
+        try:
+            content = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise RuntimeError("DeepSeek response did not contain assistant content") from exc
+        if not content or not content.strip():
+            raise RuntimeError("DeepSeek returned empty assistant content")
+
+        self.last_response_metadata = {
+            "provider": "deepseek",
+            "response_model": data.get("model", self.model),
+            "system_fingerprint": data.get("system_fingerprint"),
+            "usage": data.get("usage", {}),
+        }
+        return content
+
+
+def build_client(config, model: str, *, json_mode: bool = False) -> ModelClient:
+    """Construct the provider client selected by an explicit model prefix."""
+    lowered = model.lower()
+    if lowered.startswith("gemini"):
         return GeminiClient(
-            api_key=config.gemini_api_key(),
+            api_key=config.api_key_for_model(model),
             model=model,
             temperature=config.generation.temperature,
         )
-    return DeepSeekClient(
-        api_key=config.deepseek_api_key(),
-        model=model,
-        base_url=config.deepseek.base_url,
-        temperature=config.generation.temperature,
-    )
+    if lowered.startswith("deepseek"):
+        return DeepSeekClient(
+            api_key=config.api_key_for_model(model),
+            model=model,
+            temperature=config.generation.temperature,
+            json_mode=json_mode,
+        )
+    raise ValueError(f"unsupported model {model!r}: expected a 'gemini-*' or 'deepseek-*' model")
 
 
 def build_distiller(config) -> ModelClient:
@@ -135,4 +172,4 @@ def build_distiller(config) -> ModelClient:
 
 def build_generator(config) -> ModelClient:
     """Construct the generator client from ``config.models.generator``."""
-    return build_client(config, config.models.generator)
+    return build_client(config, config.models.generator, json_mode=True)

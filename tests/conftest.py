@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from exdeval.config import Config, DeepSeek, Generation, Models, Paths, Prompts
+from exdeval.config import Config, Generation, Models, Paths, Prompts
 from exdeval.paths import clear_manifest_cache
 from exdeval.scrub.gazetteer import Gazetteer
 
@@ -64,8 +64,7 @@ def tmp_config(tmp_path: Path) -> Config:
     )
     config = Config(
         paths=paths,
-        models=Models(distiller="deepseek-chat", generator="gemini-2.5-flash"),
-        deepseek=DeepSeek(),
+        models=Models(distiller="gemini-2.5-flash", generator="gemini-2.5-flash"),
         generation=Generation(temperature=0, max_retries=1),
         prompts=Prompts(setup1="setup1.v1"),
         root=tmp_path,

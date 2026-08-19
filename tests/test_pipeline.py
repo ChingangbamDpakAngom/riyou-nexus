@@ -69,7 +69,7 @@ def test_full_setup1_pipeline_offline(tmp_config, monkeypatch):
     _write_lexicons(tmp_config)
     _write_sections(tmp_config)
 
-    # distil (mock DeepSeek) → draft brief + guard strip
+    # distil (mocked model client) → draft brief + guard strip
     monkeypatch.setattr(
         "exdeval.generate.client.build_distiller", lambda config: _Mock(DRAFT_WITH_LEAKAGE)
     )
@@ -81,7 +81,7 @@ def test_full_setup1_pipeline_offline(tmp_config, monkeypatch):
     assert "CNN/DailyMail" in removed and "ROUGE-L" in removed and "41.2" in removed
     assert "CNN/DailyMail" not in draft and "41.2" not in draft
 
-    # verify --freeze without --allow-generate → refused (freeze is supervisor-gated)
+    # verify --freeze without --allow-generate → refused (freeze is manually gated)
     with pytest.raises(SystemExit):
         cmd_verify(tmp_config, argparse.Namespace(setup=1, freeze=True, show_briefs=False))
     assert not brief_path(tmp_config, SAPGRAPH_STEM).is_file()
