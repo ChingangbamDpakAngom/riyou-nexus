@@ -1,0 +1,28 @@
+project: Riyou-Nexus-Phase2
+
+paths:
+  # Read-only Phase 1 corpus and sealed evaluation material.
+  corpus_list: ../../corpus_papers_list.md
+  manifest: ../../data/manifest.csv
+  papers: ../../data/papers
+  sections: ../../data/sections
+  annotations: ../../data/annotations
+  lexicons: ../../data/lexicons
+  inputs: ../../data/inputs
+
+  # Phase 2 writes are isolated below runs/phase2.
+  generations: data/generations
+  cache: .cache
+
+models:
+  distiller: gemini-2.5-flash
+  generator: gemini-2.5-flash
+
+generation:
+  temperature: 0
+  max_retries: 1
+
+prompts:
+  setup1: setup1.v1
+  setup2: setup2.v2
+  setup3: setup3.v1
