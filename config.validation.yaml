@@ -1,4 +1,4 @@
-# Validation-set config — isolated corpus for prompt/guard design work (Prof. Ehud's ask),
+# Validation-set config — isolated corpus for prompt/guard design work,
 # kept strictly separate from the scored 50-paper gold test set in config.yaml / data/.
 # Never used for eval, never referenced by results/reports/.
 

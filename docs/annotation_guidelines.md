@@ -1,7 +1,6 @@
 # Annotation guidelines
 
-This document answers a specific 2nd-marker question (Prof. Ehud, `2nd marker tips.jpeg`,
-2026-07-03): *how is the gold annotation done?* It is the methodology write-up; the mechanical
+This document answers a specific methodological question: *how is the gold annotation done?* It is the methodology write-up; the mechanical
 how-to (file locations, CLI commands, JSON shape) lives in
 [`annotation_guide.md`](annotation_guide.md) and is not repeated here.
 

@@ -1,4 +1,4 @@
-# Dissertation Corpus — Paper List & Source Links
+# Corpus — Paper List & Source Links
 
 > **Study:** Can AI Design Rigorous Experiments? — AI Experimental Design for NLP  
 > **Corpus:** 50 papers · ACL 2022 · AACL-IJCNLP 2022  

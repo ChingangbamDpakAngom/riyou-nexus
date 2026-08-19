@@ -30,7 +30,12 @@ verify:
 	exdeval verify --setup 1
 
 generate:
-	exdeval generate --setup 1
+	@if [ "$(ALLOW_GENERATE)" != "1" ]; then \
+		echo "REFUSING: paid generation requires explicit opt-in."; \
+		echo "Run: make generate ALLOW_GENERATE=1"; \
+		exit 2; \
+	fi
+	exdeval generate --setup 1 --allow-generate
 
 test:
 	pytest

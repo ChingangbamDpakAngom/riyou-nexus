@@ -5,7 +5,7 @@
 >
 > This document describes *how the system is built and why*. For the file-by-file tree see
 > [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md); for how to run it see
-> [`HOW_TO_RUN.md`](HOW_TO_RUN.md); for the leakage methodology in isolation see
+> [`REPRODUCE.md`](REPRODUCE.md); for the leakage methodology in isolation see
 > [`docs/leakage_methodology.md`](docs/leakage_methodology.md).
 
 ## 1. The experiment in one picture
@@ -39,7 +39,7 @@ work); everything else — prompt scaffold, model, temperature, schema, scorer �
 | Leak-gate + freeze | `cmd_verify` in `src/exdeval/cli.py` | Audits each brief against *that paper's gold*; refuses to freeze on any hit |
 | Generator | `src/exdeval/generate/run.py`, `generate/client.py`, `generate/prompts/` | Frozen brief + versioned prompt → validated design JSON, cached + provenance-stamped |
 | Evaluator | `src/exdeval/eval/matching.py`, `eval/metrics.py` | Name-set matching (exact → alias → guarded fuzzy), micro/macro P/R/F1 |
-| Contamination probe | `src/exdeval/contamination/probe.py` | Closed-book memorisation test (2nd-marker request), outside the guarded pipeline by design |
+| Contamination probe | `src/exdeval/contamination/probe.py` | Closed-book memorisation test (added robustness check), outside the guarded pipeline by design |
 | Orchestration | `src/exdeval/pipeline.py`, `run_all_setups.py` | Stage runner with the `--allow-generate` gate; cross-setup comparison |
 | Schemas | `src/exdeval/schemas.py` | Pydantic v2 contracts: `Item`, `ExperimentalDesign`, `PaperRecord`, `GenerationRecord` |
 | Config | `config.yaml`, `src/exdeval/config.py` | Single validated source of truth: models, paths, temperature, prompt versions |
@@ -77,7 +77,7 @@ guarded pipeline (it gives the model the paper identity on purpose) and writes t
 
 ## 4. The gating model (cost + supervision safety)
 
-Two stages are **supervisor-gated**: `freeze` (commits the model inputs) and `generate` (spends real
+Two stages are **manually gated**: `freeze` (commits the model inputs) and `generate` (spends real
 API calls). The gate is enforced at *every* entry point:
 
 | Entry point | Gate |
@@ -141,13 +141,13 @@ key and are never shared. API keys live in `.env` (names in `.env.example`), nev
 
 ## 9. Testing strategy
 
-`tests/` (69 tests) exercises the real wiring with **mocked model clients — no network, no keys**:
+`tests/` (128 tests) exercises the real wiring with **mocked model clients — no network, no keys**:
 the full offline Setup 1 pipeline (distil → guard → freeze-gate → generate → record), guard and
 leak-gate behaviour (including the hardened variant classes: glued tokens, spacing/hyphenation
 variants), matcher semantics (suffix preservation, alias resolution, qualifier tolerance), pipeline
 gating (refusal without `--allow-generate`, missing-key fail-fast), the contamination probe
 (dry-run default), schema validation, and path/manifest resolution. Heavy SDKs are imported lazily,
-so the suite runs without `openai`/`google-genai` installed. Lint: `ruff` + `black`.
+so the suite runs without `google-genai` installed. Lint: `ruff` + `black`.
 
 ## 10. Key design decisions (and why)
 
@@ -156,7 +156,7 @@ so the suite runs without `openai`/`google-genai` installed. Lint: `ruff` + `bla
 | Deterministic guard over model-based scrubbing | An LLM scrubber can be sweet-talked or forgetful; a regex gazetteer is auditable and reproducible. The model distils for *fluency*; the rules enforce *safety*. |
 | Leak-gate stricter than the guard | The guard must not over-redact (briefs must stay readable); the gate may over-flag because a human reviews every flag before freeze. Asymmetric costs → asymmetric strictness. |
 | Freeze step (inputs committed to disk, then read-only) | Generation must be repeatable and auditable: the exact bytes the model saw are preserved, diffable, and hand-verifiable. |
-| Single LLM (Gemini 2.5 Flash) for distil + generate | The plan fixes one LLM as the object of study. Distil and generate are separate stateless temperature-0 calls with a frozen, guarded, leak-gated brief between them, so the generator never shares context with its distillation. A DeepSeek client is retained as a config-only switch. |
+| Single LLM (Gemini 2.5 Flash) for distil + generate | The plan fixes one LLM as the object of study. Distil and generate are separate stateless temperature-0 calls with a frozen, guarded, leak-gated brief between them, so the generator never shares context with its distillation. Only a Gemini client ships; an unrecognised model name in `config.yaml` fails loudly rather than at the first billed call. |
 | Setups 2–3 are guard-only (no distiller call) | The verbatim-vs-summarised asymmetry *is* the experimental manipulation: Setup 1 tests an idea summary, Setups 2–3 test full sections. An LLM rewrite there would blur the condition. |
 | Name-only scoring, citations force-emptied | Names are objectively matchable; free-text details are not (they go to the human-eval rubric instead). Empty citations remove any incentive-shaped leak channel. |
 | Everything keyed by content hash | Re-runs are no-ops; a changed prompt/input/model is a *different* key, so results can never silently mix conditions. |
@@ -169,8 +169,8 @@ so the suite runs without `openai`/`google-genai` installed. Lint: `ruff` + `bla
 - **New corpus:** `python scripts/load_corpus.py --list <your.md|csv>` (any source via a
   "Direct PDF" URL column), annotate per `docs/annotation_guide.md`, rebuild the manifest.
 - **New model:** set `models.distiller` / `models.generator` in `config.yaml`; `build_client` picks
-  the client by model-name prefix (`gemini-*` → Gemini, otherwise the OpenAI-compatible DeepSeek
-  endpoint).
+  the client by model-name prefix. Only `gemini-*` is supported — another provider means adding a
+  client class satisfying the `ModelClient` protocol and a branch in `build_client`.
 - **Guard vocabulary:** extend `data/lexicons/*.txt` / `aliases.csv` — the guard, leak-gate, and
   matcher all read the same lists, so one edit updates redaction, auditing, and scoring together.
 

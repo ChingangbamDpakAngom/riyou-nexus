@@ -43,7 +43,7 @@ What the audit legitimately gives us: an empirical guarantee that, for this corp
 brief contains a gold dataset/baseline/metric name — measured by a process that is independent of the
 process that produced the briefs.
 
-## One-line framing for the viva
+## One-line framing
 > The guard constructs the input with no access to the gold; an independent gold cross-check then
 > audits the result and blocks freezing on any leak. The gold is used only to *prove* cleanliness,
 > never to *produce* it.
