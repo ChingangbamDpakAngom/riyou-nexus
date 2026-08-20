@@ -64,9 +64,11 @@ def test_run_probe_and_score_flags_memorisation(tmp_config, make_client):
     )
 
     client = make_client(CANNED_DESIGN, model="mock-gemini")
+    client.last_response_metadata = {"provider": "mock", "usage": {"total_tokens": 42}}
     record = probe.run_probe(stem, config=tmp_config, client=client)
     assert client.calls == 1
     assert "contamination probe" in record.provenance["mode"]
+    assert record.provenance["provider_metadata"]["usage"]["total_tokens"] == 42
     assert (tmp_config.paths.generations / "probe" / f"{stem}.json").is_file()
 
     report = probe.score_probe(tmp_config, flag_threshold=0.5)

@@ -115,7 +115,7 @@ Rules that matter for scoring:
 ```bash
 python scripts/build_manifest.py                     # now gold-authority
 exdeval distil   --setup 1                            # sections → guarded draft briefs
-exdeval verify   --setup 1 --freeze                   # leak-gate; freezes inputs only if 0 leaks
+exdeval verify   --setup 1 --freeze --allow-generate  # leak-gate; freezes inputs only if 0 leaks
 exdeval generate --setup 1 --allow-generate           # frozen briefs → designs (Gemini)
 exdeval eval     --setup 1                            # score vs your gold → results/reports/
 ```

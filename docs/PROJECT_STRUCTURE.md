@@ -2,7 +2,7 @@
 
 This is the **complete intended structure** for the whole project, not just Setup 1. Use it as a reference map: create each area when its phase arrives. Tags on the right show which phase owns each path.
 
-**Phase tags:** `[P0]` scaffold · `[P1]` corpus & gold · `[P2]` Setup 1 · `[P3]` Setups 2–3 · `[P4]` automatic eval · `[P5]` human eval / contamination / stats · `[P6]` notebooks (last) · `[opt]` optional / supervisor-gated
+**Phase tags:** `[P0]` scaffold · `[P1]` corpus & gold · `[P2]` Setup 1 · `[P3]` Setups 2–3 · `[P4]` automatic eval · `[P5]` human eval / contamination / stats · `[P6]` notebooks (last) · `[opt]` optional / manually gated
 
 **Three structural ideas to keep in mind:**
 - Anything under `inputs/`, `generations/`, and `prompts/` **multiplies by setup** (`setup1` / `setup2` / `setup3`). That triple is the *only* per-setup difference — same code, different input + prompt.
@@ -12,7 +12,7 @@ This is the **complete intended structure** for the whole project, not just Setu
 ## What was built, and what was not
 
 The tree below is the **plan**. Several areas in it were never built, and that was a choice
-rather than an omission — each was optional in the submitted project plan or absent from it
+rather than an omission — each was optional in the published project plan or absent from it
 entirely. They are kept in the map so the shape of the design stays visible, but **do not go
 looking for them in the code**:
 
@@ -21,13 +21,13 @@ looking for them in the code**:
 | `src/exdeval/human/` (`rubric.py`, `blinding.py`, `agreement.py`) | **not built.** The human evaluation was run as a blinded rating exercise with its analysis kept outside the package; the plan required the evaluation to be *done*, not to live in `src/`. |
 | `src/exdeval/stats/` (`tests.py`, `correlation.py`) | **not built**, same reason. Wilcoxon with Holm correction, bootstrap confidence intervals and the trust/F1 correlations were computed in analysis scripts; their outputs ship as `results/reports/significance_tests.json` and `confidence_intervals.json`. |
 | `src/exdeval/novelty/`, `data/novelty/` | **not built.** The plan lists annotating related papers' designs as something to do *"perhaps"* — an optional way to enlarge the ground-truth pool. Depth on the three setups was chosen instead. |
-| `holdout_papers_list.md`, `data/holdout/`, `contamination/holdout.py` | **not built.** A post-cutoff comparison set was never a plan item. Pre-training contamination is handled by an explicit statement in the write-up, resting on the withheld answer key and the recall-invariance of the between-condition comparison. `contamination/probe.py` exists and is released; it was deliberately not run. |
+| `holdout_papers_list.md`, `data/holdout/`, `contamination/holdout.py` | **not built.** A post-cutoff comparison set was never a plan item. The implemented closed-book probe was run over all 50 papers in an isolated repeat (`runs/phase2/`), flagging 9/50 at its documented threshold; it measures possible paper-identity recall but cannot prove training membership. |
 | `data/ratings/round1,round2` | **not built** as package directories; the ratings live with the human-evaluation analysis. |
 | `results/tables/`, `results/figures/` | **not built.** Reports are written to `results/reports/`; figures are generated into the write-up. |
 | `docs/rubric.md` | **not built** — see the note above on `CATEGORIES`. |
 
 Two places where the map *understates* what exists: `tests/` lists four files but there are
-thirteen (73 tests), and `src/exdeval/` also contains `paths.py` (the stem/manifest resolver
+sixteen files (128 tests), and `src/exdeval/` also contains `paths.py` (the stem/manifest resolver
 every path routes through), `pipeline.py` (stage sequencing and gating) and `artifacts.py`.
 The repository directory is `riyou-nexus`; the package installed from it is `exdeval`.
 
@@ -108,9 +108,9 @@ llm-experiment-design-eval/
 │       └── cli.py                  # download|extract|distil|verify|generate|eval [P1+]
 │
 ├── notebooks/                      # one end-to-end walkthrough per setup (reads committed artifacts)
-│   ├── 01_setup1_idea_only.ipynb        #   Setup 1: one paper, sealed → strip-diff → design → score
-│   ├── 02_setup2_detailed_methods.ipynb #   Setup 2: same, guard-only methodology
-│   ├── 03_setup3_related_work.ipynb     #   Setup 3: same, guard-only related work
+│   ├── demo/01_setup1_idea_only.ipynb        # Setup 1: sealed → strip-diff → design → score
+│   ├── demo/02_setup2_detailed_methods.ipynb # Setup 2: same, guard-only methodology
+│   ├── demo/03_setup3_related_work.ipynb     # Setup 3: same, guard-only related work
 │   └── assets/                          #   Graphviz workflow diagrams (setup{1,2,3}_workflow.{dot,svg})
 │
 ├── tests/
@@ -126,7 +126,6 @@ llm-experiment-design-eval/
 │
 └── docs/
     ├── PROJECT_STRUCTURE.md                 # this file
-    ├── IMPLEMENTATION_CHECKLIST.md          # phase-by-phase build status
     ├── leakage_methodology.md               # the leakage/rigor framing
     ├── notebooks_workflow_and_principles.md # workflow + principles behind the notebooks
     └── runbook_generation.md                # how to (re)generate the artifacts

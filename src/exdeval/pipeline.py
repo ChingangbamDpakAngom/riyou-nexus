@@ -5,8 +5,8 @@ Chains the same stage functions the ``exdeval`` CLI exposes as separate verbs �
 at once instead of typing six commands in the right order. There is no new pipeline logic here; each
 stage is exactly the CLI's ``cmd_*`` function.
 
-Network/keys: ``download`` fetches PDFs (internet); ``distil`` and ``generate`` call Gemini and need
-``GEMINI_API_KEY``. The ``freeze`` stage is ``verify --freeze`` — it honours the leak-gate and aborts
+Network/keys: ``download`` fetches PDFs (internet); ``distil`` and ``generate`` call the configured
+model provider and need its API key. The ``freeze`` stage is ``verify --freeze`` — it honours the leak-gate and aborts
 the whole run if any brief still contains a gold answer name.
 
     exdeval run                              # full Setup 1 run: download → … → eval
@@ -30,10 +30,20 @@ logger = logging.getLogger("exdeval.run")
 # The pipeline, in order. ``freeze`` is ``verify --freeze`` (the leak-gate that commits the inputs).
 STAGES: tuple[str, ...] = ("download", "extract", "distil", "freeze", "generate", "eval")
 
-# Stages that call a model and therefore need GEMINI_API_KEY (``download`` needs the net, not a key).
+# Stages that call a model and therefore need the configured provider key.
 _KEYED_STAGES = frozenset({"distil", "generate"})
-# Stages that mutate frozen inputs or spend real API calls — supervisor-gated, off by default.
+# Stages that mutate frozen inputs or spend real API calls — manually gated, off by default.
 GATED_STAGES = frozenset({"freeze", "generate"})
+
+
+def required_api_key_names(config: Config, stages: list[str]) -> set[str]:
+    """Provider keys required by this exact stage slice."""
+    names: set[str] = set()
+    if "distil" in stages:
+        names.add(config.api_key_name_for_model(config.models.distiller))
+    if "generate" in stages:
+        names.add(config.api_key_name_for_model(config.models.generator))
+    return names
 
 
 def stage_slice(start: str, stop: str) -> list[str]:
@@ -81,9 +91,9 @@ def run_pipeline(
 ) -> list[str]:
     """Run the stages ``start``..``stop`` (inclusive) for one setup, in order; return the stages run.
 
-    Refuses the gated stages (``freeze``, ``generate``) unless ``allow_generate`` is set — these
-    re-freeze inputs and spend real API calls, and Setups 2/3 are gated on supervisor sign-off.
-    Also fails fast with one clear message if a model stage is selected without ``GEMINI_API_KEY``.
+    Refuses the gated stages (``freeze``, ``generate``) unless ``allow_generate`` is set: freeze
+    mutates frozen inputs, generation spends real API calls, and Setups 2/3 require an explicit opt-in.
+    Also fails fast if a selected model stage is missing its provider API key.
     """
     stages = stage_slice(start, stop)
 
@@ -91,18 +101,22 @@ def run_pipeline(
     if gated and not allow_generate:
         raise SystemExit(
             f"REFUSING to run gated stage(s): {', '.join(gated)}.\n"
-            "These re-freeze inputs and call the LLM (real API cost), and Setups 2/3 are gated on "
-            "supervisor sign-off. Pass --allow-generate to proceed once you intend to, or run an "
+            "Freeze mutates frozen inputs and generation calls the LLM (real cost); Setups 2/3 "
+            "are gated on "
+            "an explicit opt-in. Pass --allow-generate to proceed once you intend to, or run an "
             "offline slice (e.g. `--start eval` to just re-score, or `exdeval verify --setup N`)."
         )
 
-    missing_key_stages = sorted(_KEYED_STAGES.intersection(stages))
-    if missing_key_stages and not os.environ.get("GEMINI_API_KEY"):
+    keyed_stages = sorted(_KEYED_STAGES.intersection(stages))
+    missing_keys = sorted(
+        name for name in required_api_key_names(config, stages) if not os.environ.get(name)
+    )
+    if missing_keys:
         raise SystemExit(
-            f"GEMINI_API_KEY is not set, but this run includes model stage(s): "
-            f"{', '.join(missing_key_stages)}.\n"
+            f"{', '.join(missing_keys)} is not set, but this run includes model stage(s): "
+            f"{', '.join(keyed_stages)}.\n"
             "Copy .env.example to .env and fill it in, or run an offline slice "
-            "(e.g. `--start eval`, or `--start freeze --stop eval`)."
+            "(e.g. `--start eval` to re-score existing generations)."
         )
 
     logger.info("pipeline: %s   (setup %d)", " -> ".join(stages), setup)
@@ -129,8 +143,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--allow-generate",
         action="store_true",
-        help="REQUIRED to run gated stages (freeze, generate) — they re-freeze inputs and spend real "
-        "API calls. Without it, a range including freeze/generate is refused.",
+        help="REQUIRED to run gated stages (freeze, generate) — freeze mutates frozen inputs and "
+        "generation spends real API calls. Without it, a range including either is refused.",
     )
     return parser
 

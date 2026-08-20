@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "riyou-nexus"
 version = "0.1.0"
-description = "Leakage-guarded experimental-design generation & evaluation (CS5917, Setup 1)."
+description = "Leakage-guarded experimental-design generation and evaluation across three context setups."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Deepak Angom Chingangbam" }]
@@ -18,7 +18,6 @@ dependencies = [
     "pytesseract>=0.3.13,<0.4",
     "pillow>=10.0,<12",
     "httpx>=0.27,<0.29",
-    "openai>=1.40,<2",
     "google-genai>=1.0,<2",
     "tenacity>=8.2,<10",
 ]
@@ -27,10 +26,11 @@ dependencies = [
 dev = [
     "pytest>=8.0,<9",
     "ruff>=0.5,<1",
-    "black>=24.0,<26",
+    "black[jupyter]>=24.0,<26",
 ]
-# Presentation/demo stack: the Setup 1 walkthrough notebook (notebooks/02_setup1_end_to_end.ipynb)
-# and the tooling to run it live or execute it headless. Not needed by the core pipeline.
+# Presentation/demo stack: the three per-setup walkthrough notebooks (notebooks/demo/01_setup1_idea_only,
+# 02_setup2_detailed_methods, 03_setup3_related_work) and the tooling to run them live or execute
+# them headless. Not needed by the core pipeline.
 notebook = [
     "jupyterlab>=4.0",
     "ipykernel>=6.0",
@@ -39,6 +39,18 @@ notebook = [
     "nbclient>=0.9",
     "pandas>=2.0",
     "matplotlib>=3.7",
+    "seaborn>=0.13,<0.14",
+]
+analysis = [
+    "numpy>=2.0,<3",
+    "scipy>=1.11,<2",
+]
+# Interactive results dashboard (dashboard/streamlit_app.py). Reads the public
+# results/reports; not needed by the core pipeline.
+dashboard = [
+    "streamlit>=1.36",
+    "pandas>=2.0",
+    "altair>=5.0,<6",
 ]
 
 [project.scripts]
@@ -68,3 +80,4 @@ ignore = ["E501"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+pythonpath = ["."]

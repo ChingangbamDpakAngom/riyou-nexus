@@ -21,10 +21,6 @@ models:
   distiller: gemini-2.5-flash   # distils the brief (reduce-only)
   generator: gemini-2.5-flash   # designs the experiment (temperature 0)
 
-# OpenAI-compatible endpoint used for the DeepSeek client.
-deepseek:
-  base_url: https://api.deepseek.com
-
 generation:
   temperature: 0
   max_retries: 1                # retry once on malformed JSON, then fail loudly

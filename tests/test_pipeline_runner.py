@@ -6,7 +6,10 @@ Stage dispatch is monkeypatched so these stay offline and fast — they check th
 
 from __future__ import annotations
 
+import json
+
 import pytest
+import run_all_setups as all_setups
 
 from exdeval import pipeline
 
@@ -75,7 +78,41 @@ def test_model_stage_without_key_aborts_before_running(monkeypatch, tmp_config):
         pipeline.run_pipeline(tmp_config, start="generate", stop="generate", allow_generate=True)
 
 
-def test_keyless_slice_runs_without_key(monkeypatch, tmp_config):
+def test_deepseek_generation_requires_deepseek_key(monkeypatch, tmp_config):
+    tmp_config.models.generator = "deepseek-v4-flash"
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-is-not-enough")
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setattr(
+        pipeline, "_run_stage", lambda *a, **k: pytest.fail("should not run a billed stage")
+    )
+
+    with pytest.raises(SystemExit, match="DEEPSEEK_API_KEY"):
+        pipeline.run_pipeline(
+            tmp_config,
+            start="generate",
+            stop="generate",
+            allow_generate=True,
+        )
+
+
+def test_deepseek_generation_runs_with_deepseek_key(monkeypatch, tmp_config):
+    tmp_config.models.generator = "deepseek-v4-flash"
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    seen = []
+    monkeypatch.setattr(pipeline, "_run_stage", lambda stage, config, setup: seen.append(stage))
+
+    pipeline.run_pipeline(
+        tmp_config,
+        start="generate",
+        stop="generate",
+        allow_generate=True,
+    )
+
+    assert seen == ["generate"]
+
+
+def test_keyless_slice_runs_without_key(monkeypatch, tmp_config, tmp_path, capsys):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     seen: list[str] = []
     monkeypatch.setattr(pipeline, "_run_stage", lambda stage, config, setup: seen.append(stage))
@@ -84,6 +121,54 @@ def test_keyless_slice_runs_without_key(monkeypatch, tmp_config):
     pipeline.run_pipeline(tmp_config, start="download", stop="extract")
 
     assert seen == ["download", "extract"]
+
+    # The integrated cross-generator comparison is also offline and delegates to the locked
+    # analysis script with the current interpreter.
+    script = tmp_path / "analyse.py"
+    script.write_text("# frozen offline analysis\n", encoding="utf-8")
+    report_path = tmp_path / "cross_generator_analysis.json"
+    cross_model = [
+        {
+            "setup": setup,
+            "category": category,
+            "mean_delta": 0.01 * setup,
+            "p_holm": 0.04 if setup == 3 and category == "baselines" else 0.5,
+            "significant_at_0.05_holm": setup == 3 and category == "baselines",
+        }
+        for setup in (1, 2, 3)
+        for category in all_setups.CATEGORIES
+    ]
+    report = {
+        "cross_model": cross_model,
+        "model_by_context_interactions": [{"significant_at_0.05_holm": False} for _ in range(9)],
+    }
+    subprocess_call = {}
+
+    def fake_subprocess_run(command, *, cwd, check):
+        subprocess_call.update(command=command, cwd=cwd, check=check)
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+
+    monkeypatch.setattr(all_setups, "CROSS_GENERATOR_ANALYSIS", script)
+    monkeypatch.setattr(all_setups, "CROSS_GENERATOR_REPORT", report_path)
+    monkeypatch.setattr(all_setups.importlib.util, "find_spec", lambda _name: object())
+    monkeypatch.setattr(all_setups.subprocess, "run", fake_subprocess_run)
+
+    assert all_setups.run_cross_generator_analysis() == report
+    assert subprocess_call == {
+        "command": [all_setups.sys.executable, str(script)],
+        "cwd": all_setups.ROOT,
+        "check": True,
+    }
+
+    all_setups._print_cross_generator_table(report)
+    output = capsys.readouterr().out
+    assert "S1" in output and "S2" in output and "S3" in output
+    assert "1/9 paired differences survive Holm" in output
+    assert "0/9 model-by-context interactions survive Holm" in output
+
+    monkeypatch.setattr(all_setups.importlib.util, "find_spec", lambda _name: None)
+    with pytest.raises(RuntimeError, match="uv sync --extra analysis"):
+        all_setups.run_cross_generator_analysis()
 
 
 def test_eval_only_slice_runs_without_key(monkeypatch, tmp_config):

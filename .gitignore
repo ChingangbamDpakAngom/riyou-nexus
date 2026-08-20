@@ -125,3 +125,40 @@ SUBMIT/
 # 2026-08-03 repo review, i.e. one `git add -A` from being published, the same failure
 # mode as docs/PERSONAL_LOG.md above.
 knowledge.html
+
+# Merged demo bundle (code + gold). Demo machine only — never published.
+demo-bundle.zip
+
+# --- Submission bundle + scratch: never published ------------------------------
+# FINAL_HANDOFF holds the dissertation and reproduction-data.zip (the private answer
+# key: 50 gold annotations, 149 real generations). Untracked is not enough — without
+# these rules one `git add -A` publishes the lot, the same failure mode as
+# knowledge.html above.
+FINAL_HANDOFF/
+REVIEW_2026-08-07.md
+graphify-out/
+
+# --- Phase-repeat runs: TOOLING IS TRACKED, RUN ARTEFACTS ARE NOT --------------
+# runs/README.md, compare_phase_runs.py, repair_probe_json.py and phase2/config.yaml
+# are committed so the phase-2 repeat is reproducible from the repo. Everything the
+# run *produced* — generations, inputs, reports, caches — stays local and ships only
+# in the marker-only reproduction-data.zip.
+runs/*/data/
+runs/*/results/
+runs/phase2/.cache/
+runs/phase2/debug/
+runs/deepseek_replication/.cache/
+
+# --- Live-notebook runs: the operator's own record, never published ------------
+# The per-setup notebooks write a run log per config, and a user's own corpus gets
+# its own config + data folder + reports subtree. All of it is personal: someone
+# else's papers, someone else's numbers, and a log naming this machine. The two
+# negations keep the tracked validation config and the scored reports visible.
+runs/*/run_log.md
+config.*.yaml
+!config.validation.yaml
+data-*/
+!data-validation/
+.cache-*/
+results/*/
+!results/reports/

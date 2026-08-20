@@ -33,10 +33,6 @@ class Models(BaseModel):
     generator: str
 
 
-class DeepSeek(BaseModel):
-    base_url: str = "https://api.deepseek.com"
-
-
 class Generation(BaseModel):
     temperature: float = 0.0
     max_retries: int = 1
@@ -54,12 +50,14 @@ class Config(BaseModel):
     project: str = "Riyou-Nexus"
     paths: Paths
     models: Models
-    deepseek: DeepSeek = Field(default_factory=DeepSeek)
     generation: Generation = Field(default_factory=Generation)
     prompts: Prompts
 
     # Absolute project root the relative paths were resolved against (not serialised from YAML).
     root: Path = Field(default=Path("."), exclude=True)
+    # The config file this was loaded from. Reports are scoped by it, so a run under a copied
+    # config cannot write over the scored record — see ``paths.reports_dir``.
+    source: Path = Field(default=DEFAULT_CONFIG_PATH, exclude=True)
 
     def inputs_dir(self, setup: int) -> Path:
         """Frozen, hand-verified input directory for a setup, e.g. ``data/inputs/setup1``."""
@@ -69,11 +67,23 @@ class Config(BaseModel):
         """Output directory for a setup, e.g. ``data/generations/setup1``."""
         return self.paths.generations / f"setup{setup}"
 
+    def gemini_api_key(self) -> str:
+        return _require_env("GEMINI_API_KEY")
+
     def deepseek_api_key(self) -> str:
         return _require_env("DEEPSEEK_API_KEY")
 
-    def gemini_api_key(self) -> str:
-        return _require_env("GEMINI_API_KEY")
+    def api_key_name_for_model(self, model: str) -> str:
+        """Environment variable required by ``model``; fail before any billed request."""
+        lowered = model.lower()
+        if lowered.startswith("gemini"):
+            return "GEMINI_API_KEY"
+        if lowered.startswith("deepseek"):
+            return "DEEPSEEK_API_KEY"
+        raise ValueError(f"unsupported model {model!r}: expected a Gemini or DeepSeek model")
+
+    def api_key_for_model(self, model: str) -> str:
+        return _require_env(self.api_key_name_for_model(model))
 
 
 def _require_env(name: str) -> str:
@@ -122,6 +132,7 @@ def load_config(path: str | Path = DEFAULT_CONFIG_PATH) -> Config:
 
     root = config_path.parent
     config.root = root
+    config.source = config_path
     # Resolve all declared paths against the project root for location-independent use.
     config.paths = Paths.model_validate(
         {key: (root / value) for key, value in config.paths.model_dump().items()}

@@ -1,0 +1,1699 @@
+{
+  "analysis_status": "specified before the DeepSeek primary results; deterministic rerun",
+  "gemini_run": "runs/phase2",
+  "deepseek_run": "runs/deepseek_replication",
+  "random_seed": 20260814,
+  "bootstrap_resamples": 10000,
+  "sign_flip_permutations": 100000,
+  "multiple_testing_families": {
+    "friedman": "Holm across 3 category omnibus tests",
+    "within_deepseek": "Holm across 9 context-pair/category tests",
+    "cross_model": "Holm across 9 setup/category tests",
+    "interactions": "Holm across 9 context-contrast/category tests"
+  },
+  "within_deepseek": {
+    "friedman_omnibus": [
+      {
+        "category": "datasets",
+        "n_complete_blocks": 49,
+        "friedman_chi2": 0.7708,
+        "p_raw": 0.68016717,
+        "p_holm": 0.75551,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "category": "baselines",
+        "n_complete_blocks": 49,
+        "friedman_chi2": 1.947,
+        "p_raw": 0.37775481,
+        "p_holm": 0.75551,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "category": "metrics",
+        "n_complete_blocks": 49,
+        "friedman_chi2": 6.6992,
+        "p_raw": 0.03509862,
+        "p_holm": 0.105296,
+        "significant_at_0.05_holm": false
+      }
+    ],
+    "paired_context_contrasts": [
+      {
+        "contrast": "S2-S1",
+        "category": "datasets",
+        "n_pairs": 49,
+        "n_nonzero": 23,
+        "mean_delta": -0.0132,
+        "mean_delta_bootstrap_95_ci": [
+          -0.0737,
+          0.0503
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 11,
+          "zero": 26,
+          "negative": 12
+        },
+        "leave_one_out_mean_delta_range": [
+          -0.0301,
+          -0.0016
+        ],
+        "wilcoxon_w": 114.0,
+        "p_raw": 0.46528628,
+        "p_holm": 1.0,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S2-S1",
+        "category": "baselines",
+        "n_pairs": 49,
+        "n_nonzero": 35,
+        "mean_delta": 0.0374,
+        "mean_delta_bootstrap_95_ci": [
+          -0.0075,
+          0.0847
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 20,
+          "zero": 14,
+          "negative": 15
+        },
+        "leave_one_out_mean_delta_range": [
+          0.0277,
+          0.0437
+        ],
+        "wilcoxon_w": 232.5,
+        "p_raw": 0.17657696,
+        "p_holm": 1.0,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S2-S1",
+        "category": "metrics",
+        "n_pairs": 49,
+        "n_nonzero": 29,
+        "mean_delta": 0.0846,
+        "mean_delta_bootstrap_95_ci": [
+          0.015,
+          0.1595
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 22,
+          "zero": 20,
+          "negative": 7
+        },
+        "leave_one_out_mean_delta_range": [
+          0.0655,
+          0.0968
+        ],
+        "wilcoxon_w": 117.5,
+        "p_raw": 0.0304719,
+        "p_holm": 0.243775,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S3-S1",
+        "category": "datasets",
+        "n_pairs": 50,
+        "n_nonzero": 25,
+        "mean_delta": -0.0109,
+        "mean_delta_bootstrap_95_ci": [
+          -0.0733,
+          0.0478
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 15,
+          "zero": 25,
+          "negative": 10
+        },
+        "leave_one_out_mean_delta_range": [
+          -0.0213,
+          0.0006
+        ],
+        "wilcoxon_w": 157.5,
+        "p_raw": 0.89290279,
+        "p_holm": 1.0,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S3-S1",
+        "category": "baselines",
+        "n_pairs": 50,
+        "n_nonzero": 37,
+        "mean_delta": 0.0089,
+        "mean_delta_bootstrap_95_ci": [
+          -0.0386,
+          0.0551
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 20,
+          "zero": 13,
+          "negative": 17
+        },
+        "leave_one_out_mean_delta_range": [
+          -0.0008,
+          0.0193
+        ],
+        "wilcoxon_w": 325.0,
+        "p_raw": 0.68924668,
+        "p_holm": 1.0,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S3-S1",
+        "category": "metrics",
+        "n_pairs": 50,
+        "n_nonzero": 29,
+        "mean_delta": 0.0061,
+        "mean_delta_bootstrap_95_ci": [
+          -0.0494,
+          0.0625
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 16,
+          "zero": 21,
+          "negative": 13
+        },
+        "leave_one_out_mean_delta_range": [
+          -0.004,
+          0.0164
+        ],
+        "wilcoxon_w": 207.5,
+        "p_raw": 0.82867377,
+        "p_holm": 1.0,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S3-S2",
+        "category": "datasets",
+        "n_pairs": 49,
+        "n_nonzero": 20,
+        "mean_delta": 0.0021,
+        "mean_delta_bootstrap_95_ci": [
+          -0.0589,
+          0.0633
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 11,
+          "zero": 29,
+          "negative": 9
+        },
+        "leave_one_out_mean_delta_range": [
+          -0.0087,
+          0.0126
+        ],
+        "wilcoxon_w": 105.0,
+        "p_raw": 1.0,
+        "p_holm": 1.0,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S3-S2",
+        "category": "baselines",
+        "n_pairs": 49,
+        "n_nonzero": 39,
+        "mean_delta": -0.032,
+        "mean_delta_bootstrap_95_ci": [
+          -0.0899,
+          0.0277
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 15,
+          "zero": 10,
+          "negative": 24
+        },
+        "leave_one_out_mean_delta_range": [
+          -0.0466,
+          -0.0217
+        ],
+        "wilcoxon_w": 304.5,
+        "p_raw": 0.23278698,
+        "p_holm": 1.0,
+        "significant_at_0.05_holm": false
+      },
+      {
+        "contrast": "S3-S2",
+        "category": "metrics",
+        "n_pairs": 49,
+        "n_nonzero": 27,
+        "mean_delta": -0.0783,
+        "mean_delta_bootstrap_95_ci": [
+          -0.1443,
+          -0.0212
+        ],
+        "median_delta": 0.0,
+        "wins_ties_losses": {
+          "positive": 10,
+          "zero": 22,
+          "negative": 17
+        },
+        "leave_one_out_mean_delta_range": [
+          -0.0846,
+          -0.0591
+        ],
+        "wilcoxon_w": 84.5,
+        "p_raw": 0.01196577,
+        "p_holm": 0.107692,
+        "significant_at_0.05_holm": false
+      }
+    ]
+  },
+  "cross_model": [
+    {
+      "setup": 1,
+      "category": "datasets",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 50,
+      "n_nonzero": 25,
+      "mean_delta": 0.0512,
+      "mean_delta_bootstrap_95_ci": [
+        -0.0109,
+        0.1132
+      ],
+      "median_delta": 0.0,
+      "wins_ties_losses": {
+        "positive": 15,
+        "zero": 25,
+        "negative": 10
+      },
+      "leave_one_out_mean_delta_range": [
+        0.0406,
+        0.0659
+      ],
+      "wilcoxon_w": 92.5,
+      "p_raw": 0.05953099,
+      "p_holm": 0.178593,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "setup": 1,
+      "category": "baselines",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 50,
+      "n_nonzero": 33,
+      "mean_delta": 0.054,
+      "mean_delta_bootstrap_95_ci": [
+        0.0096,
+        0.0998
+      ],
+      "median_delta": 0.0,
+      "wins_ties_losses": {
+        "positive": 23,
+        "zero": 17,
+        "negative": 10
+      },
+      "leave_one_out_mean_delta_range": [
+        0.0449,
+        0.0597
+      ],
+      "wilcoxon_w": 160.0,
+      "p_raw": 0.03126903,
+      "p_holm": 0.156345,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "setup": 1,
+      "category": "metrics",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 50,
+      "n_nonzero": 32,
+      "mean_delta": 0.0931,
+      "mean_delta_bootstrap_95_ci": [
+        0.0104,
+        0.1724
+      ],
+      "median_delta": 0.0,
+      "wins_ties_losses": {
+        "positive": 23,
+        "zero": 18,
+        "negative": 9
+      },
+      "leave_one_out_mean_delta_range": [
+        0.0775,
+        0.1096
+      ],
+      "wilcoxon_w": 150.0,
+      "p_raw": 0.03298343,
+      "p_holm": 0.156345,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "setup": 2,
+      "category": "datasets",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 49,
+      "n_nonzero": 22,
+      "mean_delta": 0.0324,
+      "mean_delta_bootstrap_95_ci": [
+        -0.0312,
+        0.0963
+      ],
+      "median_delta": 0.0,
+      "wins_ties_losses": {
+        "positive": 11,
+        "zero": 27,
+        "negative": 11
+      },
+      "leave_one_out_mean_delta_range": [
+        0.0227,
+        0.0435
+      ],
+      "wilcoxon_w": 97.0,
+      "p_raw": 0.33672709,
+      "p_holm": 0.673454,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "setup": 2,
+      "category": "baselines",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 49,
+      "n_nonzero": 33,
+      "mean_delta": 0.0985,
+      "mean_delta_bootstrap_95_ci": [
+        0.05,
+        0.1469
+      ],
+      "median_delta": 0.0256,
+      "wins_ties_losses": {
+        "positive": 27,
+        "zero": 16,
+        "negative": 6
+      },
+      "leave_one_out_mean_delta_range": [
+        0.0901,
+        0.1058
+      ],
+      "wilcoxon_w": 82.0,
+      "p_raw": 0.00038874,
+      "p_holm": 0.00311,
+      "significant_at_0.05_holm": true
+    },
+    {
+      "setup": 2,
+      "category": "metrics",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 49,
+      "n_nonzero": 26,
+      "mean_delta": 0.1122,
+      "mean_delta_bootstrap_95_ci": [
+        0.0457,
+        0.1855
+      ],
+      "median_delta": 0.0,
+      "wins_ties_losses": {
+        "positive": 20,
+        "zero": 23,
+        "negative": 6
+      },
+      "leave_one_out_mean_delta_range": [
+        0.0967,
+        0.1201
+      ],
+      "wilcoxon_w": 65.5,
+      "p_raw": 0.00520419,
+      "p_holm": 0.036429,
+      "significant_at_0.05_holm": true
+    },
+    {
+      "setup": 3,
+      "category": "datasets",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 50,
+      "n_nonzero": 23,
+      "mean_delta": 0.102,
+      "mean_delta_bootstrap_95_ci": [
+        0.034,
+        0.1751
+      ],
+      "median_delta": 0.0,
+      "wins_ties_losses": {
+        "positive": 16,
+        "zero": 27,
+        "negative": 7
+      },
+      "leave_one_out_mean_delta_range": [
+        0.0837,
+        0.11
+      ],
+      "wilcoxon_w": 51.0,
+      "p_raw": 0.00809108,
+      "p_holm": 0.048546,
+      "significant_at_0.05_holm": true
+    },
+    {
+      "setup": 3,
+      "category": "baselines",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 50,
+      "n_nonzero": 34,
+      "mean_delta": 0.1317,
+      "mean_delta_bootstrap_95_ci": [
+        0.0749,
+        0.1909
+      ],
+      "median_delta": 0.1374,
+      "wins_ties_losses": {
+        "positive": 28,
+        "zero": 16,
+        "negative": 6
+      },
+      "leave_one_out_mean_delta_range": [
+        0.1207,
+        0.1446
+      ],
+      "wilcoxon_w": 70.0,
+      "p_raw": 0.00010009,
+      "p_holm": 0.000901,
+      "significant_at_0.05_holm": true
+    },
+    {
+      "setup": 3,
+      "category": "metrics",
+      "direction": "DeepSeek minus Gemini",
+      "n_pairs": 50,
+      "n_nonzero": 29,
+      "mean_delta": 0.024,
+      "mean_delta_bootstrap_95_ci": [
+        -0.0435,
+        0.0974
+      ],
+      "median_delta": 0.0,
+      "wins_ties_losses": {
+        "positive": 14,
+        "zero": 21,
+        "negative": 15
+      },
+      "leave_one_out_mean_delta_range": [
+        0.007,
+        0.0381
+      ],
+      "wilcoxon_w": 206.5,
+      "p_raw": 0.81185306,
+      "p_holm": 0.811853,
+      "significant_at_0.05_holm": false
+    }
+  ],
+  "model_by_context_interactions": [
+    {
+      "context_contrast": "S2-S1",
+      "category": "datasets",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 49,
+      "mean_difference_in_differences": -0.0198,
+      "bootstrap_95_ci": [
+        -0.0948,
+        0.0593
+      ],
+      "median_difference_in_differences": 0.0,
+      "leave_one_out_mean_range": [
+        -0.0342,
+        -0.0098
+      ],
+      "p_raw": 0.6195238,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S2-S1",
+      "category": "baselines",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 49,
+      "mean_difference_in_differences": 0.0434,
+      "bootstrap_95_ci": [
+        -0.0153,
+        0.1033
+      ],
+      "median_difference_in_differences": 0.0256,
+      "leave_one_out_mean_range": [
+        0.0309,
+        0.0539
+      ],
+      "p_raw": 0.16873831,
+      "p_holm": 0.911881,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S2-S1",
+      "category": "metrics",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 49,
+      "mean_difference_in_differences": 0.0172,
+      "bootstrap_95_ci": [
+        -0.0756,
+        0.114
+      ],
+      "median_difference_in_differences": 0.0,
+      "leave_one_out_mean_range": [
+        -0.0088,
+        0.0354
+      ],
+      "p_raw": 0.73476265,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S3-S1",
+      "category": "datasets",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 50,
+      "mean_difference_in_differences": 0.0508,
+      "bootstrap_95_ci": [
+        -0.0323,
+        0.1353
+      ],
+      "median_difference_in_differences": 0.0,
+      "leave_one_out_mean_range": [
+        0.0314,
+        0.062
+      ],
+      "p_raw": 0.25434746,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S3-S1",
+      "category": "baselines",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 50,
+      "mean_difference_in_differences": 0.0776,
+      "bootstrap_95_ci": [
+        0.016,
+        0.1376
+      ],
+      "median_difference_in_differences": 0.1023,
+      "leave_one_out_mean_range": [
+        0.0659,
+        0.0894
+      ],
+      "p_raw": 0.01587984,
+      "p_holm": 0.127039,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S3-S1",
+      "category": "metrics",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 50,
+      "mean_difference_in_differences": -0.0691,
+      "bootstrap_95_ci": [
+        -0.1569,
+        0.0174
+      ],
+      "median_difference_in_differences": -0.0063,
+      "leave_one_out_mean_range": [
+        -0.0868,
+        -0.0501
+      ],
+      "p_raw": 0.1302687,
+      "p_holm": 0.911881,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S3-S2",
+      "category": "datasets",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 49,
+      "mean_difference_in_differences": 0.0717,
+      "bootstrap_95_ci": [
+        -0.0169,
+        0.1663
+      ],
+      "median_difference_in_differences": 0.0,
+      "leave_one_out_mean_range": [
+        0.0523,
+        0.0836
+      ],
+      "p_raw": 0.13849862,
+      "p_holm": 0.911881,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S3-S2",
+      "category": "baselines",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 49,
+      "mean_difference_in_differences": 0.0321,
+      "bootstrap_95_ci": [
+        -0.0434,
+        0.1066
+      ],
+      "median_difference_in_differences": 0.0,
+      "leave_one_out_mean_range": [
+        0.0189,
+        0.0473
+      ],
+      "p_raw": 0.40920591,
+      "p_holm": 1.0,
+      "significant_at_0.05_holm": false
+    },
+    {
+      "context_contrast": "S3-S2",
+      "category": "metrics",
+      "direction": "DeepSeek context effect minus Gemini context effect",
+      "n_pairs": 49,
+      "mean_difference_in_differences": -0.0877,
+      "bootstrap_95_ci": [
+        -0.1539,
+        -0.0234
+      ],
+      "median_difference_in_differences": 0.0,
+      "leave_one_out_mean_range": [
+        -0.0987,
+        -0.0741
+      ],
+      "p_raw": 0.01052989,
+      "p_holm": 0.094769,
+      "significant_at_0.05_holm": false
+    }
+  ],
+  "robustness": {
+    "matcher_threshold_sensitivity": [
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "datasets",
+        "threshold": 0.75,
+        "micro_f1": 0.2583,
+        "macro_f1": 0.2843
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "baselines",
+        "threshold": 0.75,
+        "micro_f1": 0.1681,
+        "macro_f1": 0.165
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "metrics",
+        "threshold": 0.75,
+        "micro_f1": 0.2727,
+        "macro_f1": 0.2859
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "datasets",
+        "threshold": 0.82,
+        "micro_f1": 0.2517,
+        "macro_f1": 0.2643
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "baselines",
+        "threshold": 0.82,
+        "micro_f1": 0.1544,
+        "macro_f1": 0.1514
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "metrics",
+        "threshold": 0.82,
+        "micro_f1": 0.2626,
+        "macro_f1": 0.2776
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "datasets",
+        "threshold": 0.9,
+        "micro_f1": 0.2384,
+        "macro_f1": 0.2506
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "baselines",
+        "threshold": 0.9,
+        "micro_f1": 0.1509,
+        "macro_f1": 0.1483
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "category": "metrics",
+        "threshold": 0.9,
+        "micro_f1": 0.2626,
+        "macro_f1": 0.2776
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "datasets",
+        "threshold": 0.75,
+        "micro_f1": 0.2857,
+        "macro_f1": 0.3022
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "baselines",
+        "threshold": 0.75,
+        "micro_f1": 0.1681,
+        "macro_f1": 0.1648
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "metrics",
+        "threshold": 0.75,
+        "micro_f1": 0.3597,
+        "macro_f1": 0.372
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "datasets",
+        "threshold": 0.82,
+        "micro_f1": 0.2591,
+        "macro_f1": 0.2764
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "baselines",
+        "threshold": 0.82,
+        "micro_f1": 0.1509,
+        "macro_f1": 0.1485
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "metrics",
+        "threshold": 0.82,
+        "micro_f1": 0.327,
+        "macro_f1": 0.3506
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "datasets",
+        "threshold": 0.9,
+        "micro_f1": 0.2326,
+        "macro_f1": 0.2501
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "baselines",
+        "threshold": 0.9,
+        "micro_f1": 0.1475,
+        "macro_f1": 0.1451
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "category": "metrics",
+        "threshold": 0.9,
+        "micro_f1": 0.327,
+        "macro_f1": 0.3506
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "datasets",
+        "threshold": 0.75,
+        "micro_f1": 0.2686,
+        "macro_f1": 0.2199
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "baselines",
+        "threshold": 0.75,
+        "micro_f1": 0.1025,
+        "macro_f1": 0.0992
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "metrics",
+        "threshold": 0.75,
+        "micro_f1": 0.3284,
+        "macro_f1": 0.3564
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "datasets",
+        "threshold": 0.82,
+        "micro_f1": 0.2473,
+        "macro_f1": 0.2027
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "baselines",
+        "threshold": 0.82,
+        "micro_f1": 0.0848,
+        "macro_f1": 0.0826
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "metrics",
+        "threshold": 0.82,
+        "micro_f1": 0.3226,
+        "macro_f1": 0.3528
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "datasets",
+        "threshold": 0.9,
+        "micro_f1": 0.2261,
+        "macro_f1": 0.1863
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "baselines",
+        "threshold": 0.9,
+        "micro_f1": 0.0848,
+        "macro_f1": 0.0826
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "category": "metrics",
+        "threshold": 0.9,
+        "micro_f1": 0.3167,
+        "macro_f1": 0.3394
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "datasets",
+        "threshold": 0.75,
+        "micro_f1": 0.3214,
+        "macro_f1": 0.3386
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "baselines",
+        "threshold": 0.75,
+        "micro_f1": 0.2191,
+        "macro_f1": 0.22
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "metrics",
+        "threshold": 0.75,
+        "micro_f1": 0.3726,
+        "macro_f1": 0.3834
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "datasets",
+        "threshold": 0.82,
+        "micro_f1": 0.3036,
+        "macro_f1": 0.3156
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "baselines",
+        "threshold": 0.82,
+        "micro_f1": 0.2052,
+        "macro_f1": 0.2054
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "metrics",
+        "threshold": 0.82,
+        "micro_f1": 0.3616,
+        "macro_f1": 0.3707
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "datasets",
+        "threshold": 0.9,
+        "micro_f1": 0.2976,
+        "macro_f1": 0.3099
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "baselines",
+        "threshold": 0.9,
+        "micro_f1": 0.1983,
+        "macro_f1": 0.1979
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "category": "metrics",
+        "threshold": 0.9,
+        "micro_f1": 0.3507,
+        "macro_f1": 0.356
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "datasets",
+        "threshold": 0.75,
+        "micro_f1": 0.33,
+        "macro_f1": 0.3501
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "baselines",
+        "threshold": 0.75,
+        "micro_f1": 0.255,
+        "macro_f1": 0.2568
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "metrics",
+        "threshold": 0.75,
+        "micro_f1": 0.4597,
+        "macro_f1": 0.4696
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "datasets",
+        "threshold": 0.82,
+        "micro_f1": 0.2896,
+        "macro_f1": 0.3088
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "baselines",
+        "threshold": 0.82,
+        "micro_f1": 0.2441,
+        "macro_f1": 0.247
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "metrics",
+        "threshold": 0.82,
+        "micro_f1": 0.4478,
+        "macro_f1": 0.4628
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "datasets",
+        "threshold": 0.9,
+        "micro_f1": 0.2694,
+        "macro_f1": 0.2913
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "baselines",
+        "threshold": 0.9,
+        "micro_f1": 0.2332,
+        "macro_f1": 0.2366
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "category": "metrics",
+        "threshold": 0.9,
+        "micro_f1": 0.4299,
+        "macro_f1": 0.4424
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "datasets",
+        "threshold": 0.75,
+        "micro_f1": 0.3467,
+        "macro_f1": 0.3401
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "baselines",
+        "threshold": 0.75,
+        "micro_f1": 0.2396,
+        "macro_f1": 0.233
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "metrics",
+        "threshold": 0.75,
+        "micro_f1": 0.3718,
+        "macro_f1": 0.3841
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "datasets",
+        "threshold": 0.82,
+        "micro_f1": 0.3158,
+        "macro_f1": 0.3047
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "baselines",
+        "threshold": 0.82,
+        "micro_f1": 0.2196,
+        "macro_f1": 0.2143
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "metrics",
+        "threshold": 0.82,
+        "micro_f1": 0.3606,
+        "macro_f1": 0.3768
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "datasets",
+        "threshold": 0.9,
+        "micro_f1": 0.2972,
+        "macro_f1": 0.2909
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "baselines",
+        "threshold": 0.9,
+        "micro_f1": 0.2097,
+        "macro_f1": 0.2038
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "category": "metrics",
+        "threshold": 0.9,
+        "micro_f1": 0.3493,
+        "macro_f1": 0.3608
+      }
+    ],
+    "contamination_exclusions": {
+      "gemini_flagged": 9,
+      "deepseek_flagged": 7,
+      "union_flagged": 11,
+      "results": [
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 1,
+          "category": "datasets",
+          "n": 41,
+          "macro_f1": 0.2235
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 1,
+          "category": "baselines",
+          "n": 41,
+          "macro_f1": 0.1333
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 1,
+          "category": "metrics",
+          "n": 41,
+          "macro_f1": 0.2305
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 2,
+          "category": "datasets",
+          "n": 40,
+          "macro_f1": 0.2458
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 2,
+          "category": "baselines",
+          "n": 40,
+          "macro_f1": 0.163
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 2,
+          "category": "metrics",
+          "n": 40,
+          "macro_f1": 0.3061
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 3,
+          "category": "datasets",
+          "n": 41,
+          "macro_f1": 0.1465
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 3,
+          "category": "baselines",
+          "n": 41,
+          "macro_f1": 0.0928
+        },
+        {
+          "model": "Gemini",
+          "policy": "own_model_flags",
+          "setup": 3,
+          "category": "metrics",
+          "n": 41,
+          "macro_f1": 0.2963
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 1,
+          "category": "datasets",
+          "n": 39,
+          "macro_f1": 0.2139
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 1,
+          "category": "baselines",
+          "n": 39,
+          "macro_f1": 0.1236
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 1,
+          "category": "metrics",
+          "n": 39,
+          "macro_f1": 0.2295
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 2,
+          "category": "datasets",
+          "n": 38,
+          "macro_f1": 0.2362
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 2,
+          "category": "baselines",
+          "n": 38,
+          "macro_f1": 0.1468
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 2,
+          "category": "metrics",
+          "n": 38,
+          "macro_f1": 0.3047
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 3,
+          "category": "datasets",
+          "n": 39,
+          "macro_f1": 0.1394
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 3,
+          "category": "baselines",
+          "n": 39,
+          "macro_f1": 0.0868
+        },
+        {
+          "model": "Gemini",
+          "policy": "union_flags",
+          "setup": 3,
+          "category": "metrics",
+          "n": 39,
+          "macro_f1": 0.2944
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 1,
+          "category": "datasets",
+          "n": 43,
+          "macro_f1": 0.2659
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 1,
+          "category": "baselines",
+          "n": 43,
+          "macro_f1": 0.1928
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 1,
+          "category": "metrics",
+          "n": 43,
+          "macro_f1": 0.3121
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 2,
+          "category": "datasets",
+          "n": 42,
+          "macro_f1": 0.2566
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 2,
+          "category": "baselines",
+          "n": 42,
+          "macro_f1": 0.2544
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 2,
+          "category": "metrics",
+          "n": 42,
+          "macro_f1": 0.4243
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 3,
+          "category": "datasets",
+          "n": 43,
+          "macro_f1": 0.2577
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 3,
+          "category": "baselines",
+          "n": 43,
+          "macro_f1": 0.2176
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "own_model_flags",
+          "setup": 3,
+          "category": "metrics",
+          "n": 43,
+          "macro_f1": 0.3265
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 1,
+          "category": "datasets",
+          "n": 39,
+          "macro_f1": 0.2458
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 1,
+          "category": "baselines",
+          "n": 39,
+          "macro_f1": 0.1986
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 1,
+          "category": "metrics",
+          "n": 39,
+          "macro_f1": 0.3006
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 2,
+          "category": "datasets",
+          "n": 38,
+          "macro_f1": 0.2529
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 2,
+          "category": "baselines",
+          "n": 38,
+          "macro_f1": 0.2559
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 2,
+          "category": "metrics",
+          "n": 38,
+          "macro_f1": 0.4302
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 3,
+          "category": "datasets",
+          "n": 39,
+          "macro_f1": 0.2552
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 3,
+          "category": "baselines",
+          "n": 39,
+          "macro_f1": 0.2012
+        },
+        {
+          "model": "DeepSeek",
+          "policy": "union_flags",
+          "setup": 3,
+          "category": "metrics",
+          "n": 39,
+          "macro_f1": 0.3176
+        }
+      ]
+    },
+    "venue_splits_exploratory": [
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "venue": "ACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.2643
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "venue": "ACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.1382
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "venue": "ACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.2289
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "venue": "AACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.2644
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "venue": "AACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.1646
+      },
+      {
+        "model": "Gemini",
+        "setup": 1,
+        "venue": "AACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.3262
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "venue": "ACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.26
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "venue": "ACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.1142
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "venue": "ACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.372
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "venue": "AACL",
+        "category": "datasets",
+        "n": 24,
+        "macro_f1": 0.2934
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "venue": "AACL",
+        "category": "baselines",
+        "n": 24,
+        "macro_f1": 0.1841
+      },
+      {
+        "model": "Gemini",
+        "setup": 2,
+        "venue": "AACL",
+        "category": "metrics",
+        "n": 24,
+        "macro_f1": 0.3284
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "venue": "ACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.2426
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "venue": "ACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.0772
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "venue": "ACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.3566
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "venue": "AACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.1628
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "venue": "AACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.088
+      },
+      {
+        "model": "Gemini",
+        "setup": 3,
+        "venue": "AACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.3489
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "venue": "ACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.3439
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "venue": "ACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.1892
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "venue": "ACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.441
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "venue": "AACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.2872
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "venue": "AACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.2216
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 1,
+        "venue": "AACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.3004
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "venue": "ACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.3039
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "venue": "ACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.2326
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "venue": "ACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.495
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "venue": "AACL",
+        "category": "datasets",
+        "n": 24,
+        "macro_f1": 0.314
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "venue": "AACL",
+        "category": "baselines",
+        "n": 24,
+        "macro_f1": 0.262
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 2,
+        "venue": "AACL",
+        "category": "metrics",
+        "n": 24,
+        "macro_f1": 0.4293
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "venue": "ACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.3436
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "venue": "ACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.1838
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "venue": "ACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.4285
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "venue": "AACL",
+        "category": "datasets",
+        "n": 25,
+        "macro_f1": 0.2658
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "venue": "AACL",
+        "category": "baselines",
+        "n": 25,
+        "macro_f1": 0.2448
+      },
+      {
+        "model": "DeepSeek",
+        "setup": 3,
+        "venue": "AACL",
+        "category": "metrics",
+        "n": 25,
+        "macro_f1": 0.3251
+      }
+    ]
+  }
+}

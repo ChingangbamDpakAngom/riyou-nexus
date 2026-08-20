@@ -1,14 +1,25 @@
 # Notebooks — workflow & underlying principles
 
-Companion document for the three end-to-end notebooks. It explains **how each setup's pipeline works**,
-the **principles that make the results trustworthy**, and closes with the **cross-setup comparison**. Each
-notebook is a runnable walkthrough of one setup; this document is the written reference behind them.
+Companion document for the notebooks. It explains **how each setup's pipeline works**, the
+**principles that make the results trustworthy**, and closes with the **cross-setup comparison**.
 
-| Notebook | Condition | Input the model sees |
-|----------|-----------|----------------------|
-| [`01_setup1_idea_only.ipynb`](../notebooks/01_setup1_idea_only.ipynb) | **Setup 1 — idea only** | an LLM-distilled 3–5 sentence idea (abstract + introduction) |
-| [`02_setup2_detailed_methods.ipynb`](../notebooks/02_setup2_detailed_methods.ipynb) | **Setup 2 — detailed methods** | the full *methodology* section, verbatim, specifics redacted |
-| [`03_setup3_related_work.ipynb`](../notebooks/03_setup3_related_work.ipynb) | **Setup 3 — related work** | the full *related-work* section, verbatim, specifics redacted |
+The notebooks come in two tracks, one per purpose:
+
+| Track | Notebooks | What it does |
+|---|---|---|
+| **Live** | [`01_setup1_run.ipynb`](../notebooks/01_setup1_run.ipynb), [`02_setup2_run.ipynb`](../notebooks/02_setup2_run.ipynb), [`03_setup3_run.ipynb`](../notebooks/03_setup3_run.ipynb) | **Performs** a run on *your* papers, one setup per notebook, calling the `exdeval` modules directly — no command line needed. Writes your config, builds your manifest, and logs every run to `runs/<slug>/run_log.md`. |
+| **All at once** | [`00_run_all_setups.ipynb`](../notebooks/00_run_all_setups.ipynb) | Drives all three setups in sequence through `run_all_setups.py`, then builds the comparison. |
+| **Demo** | [`demo/`](../notebooks/demo/) | The finished exhibit of **our** run, cell outputs preserved. Reads existing artifacts and runs no stages. |
+
+| Condition | Input the model sees |
+|-----------|----------------------|
+| **Setup 1 — idea only** | an LLM-distilled 3–5 sentence idea (abstract + introduction) |
+| **Setup 2 — detailed methods** | the full *methodology* section, verbatim, specifics redacted |
+| **Setup 3 — related work** | the full *related-work* section, verbatim, specifics redacted |
+
+A live run never touches the scored record: reports from any config other than `config.yaml` are
+written under `results/<config-name>/reports/`, and the gated stages refuse to run against the
+scored corpus at all.
 
 All three feed the **same generator** the **same way** and are scored the **same way**. The only thing that
 changes between them is the section shown to the model — so any difference in score is caused by the
@@ -126,18 +137,38 @@ answer is derivable from prose, and not where it is an author-specific choice.
 
 ## Reproducing the notebooks
 
-Each notebook reads **committed artifacts only** — no live API call — so `Restart & Run All` regenerates
-every table and figure deterministically. To reproduce the underlying artifacts from scratch (real model
-calls; gated), the pipeline is six `exdeval` verbs:
+To view the published demo notebooks, unpack `riyou-nexus-code.zip`, overlay
+`reproduction-data.zip` into the same project folder, and run these commands from that folder:
 
 ```bash
-exdeval extract                        # PDFs -> sections (experimental section sealed)
-exdeval distil   --setup N             # build the per-setup input (Setup 1 calls the LLM; 2 & 3 guard-only)
-exdeval verify   --setup N --freeze    # leak-gate audits every input; refuses to freeze on a leak
-exdeval generate --setup N             # frozen input -> design JSON (temperature 0, content-hash cached)
-exdeval eval     --setup N             # name-set P/R/F1 -> results/reports/setupN_metrics.json
-python run_all_setups.py --compare-only  # three-way comparison -> results/reports/setup1_vs_setup2_vs_setup3.json
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux:       source .venv/bin/activate
+pip install -e ".[dev,notebook,analysis]"
+jupyter lab notebooks/
 ```
+
+The demo notebooks only read the supplied artifacts, so `Restart & Run All` makes no API call.
+Notebook 00 and the live-run notebooks are different: use them only in a separate code-only
+workspace with an own-corpus config, as described in
+[`bring_your_own_corpus.md`](bring_your_own_corpus.md). Do not overlay the reproduction archive into
+that workspace.
+
+For a completely new corpus, the paid, gated pipeline behind the notebooks is:
+
+```bash
+exdeval --config config.mycorpus.yaml extract
+exdeval --config config.mycorpus.yaml distil --setup N
+exdeval --config config.mycorpus.yaml verify --setup N --freeze --allow-generate
+exdeval --config config.mycorpus.yaml generate --setup N --allow-generate
+exdeval --config config.mycorpus.yaml eval --setup N
+python run_all_setups.py --config config.mycorpus.yaml --compare-only
+```
+
+Setup 1 distillation and all generation calls require `GEMINI_API_KEY` and may incur cost. Freezing
+is not paid, but it commits the audited model inputs and therefore shares the explicit opt-in flag.
+For the published run, do not rebuild the freeze: the private data archive already supplies the exact
+audited inputs used for the paper.
 
 The workflow diagrams are generated from `notebooks/assets/setup{1,2,3}_workflow.dot` with Graphviz
 (`dot -Tsvg`), so they stay editable and reproducible alongside the code.

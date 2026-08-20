@@ -31,7 +31,7 @@ class ExperimentalDesign(BaseModel):
     would be an empty set — precision and recall are undefined against it, and a model would
     score well by predicting nothing. The field is kept so the benchmark can be extended to a
     venue where significance testing is standard practice. This is a settled scope decision,
-    not a backlog item; see §3 of the dissertation.
+    not a backlog item; see §3 of the paper.
     """
 
     datasets: list[Item] = Field(default_factory=list)
