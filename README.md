@@ -84,7 +84,8 @@ actually chose, so a defensible *alternative* design scores as a false positive.
 `results/reports/setup{N}_metrics.json`, three-way comparison in
 `results/reports/setup1_vs_setup2_vs_setup3.json`, and per-paper leak-gate audits in
 `results/reports/setup{N}_strip_report.csv` (S1: 0 flags · S2: the one documented #37 flag ·
-S3: 0 flags).
+S3: 0 flags). The Gemini-vs-DeepSeek comparison is in
+`results/reports/cross_generator_analysis.json`.
 
 ## Bring your own corpus
 
@@ -136,13 +137,17 @@ It is not starter data for a new corpus. See [REPRODUCE.md](REPRODUCE.md) for th
 ## Install
 
 ```bash
-pip install -e ".[dev,notebook,analysis]"
-# Copy .env.example to .env only if you intend to run model stages, then add GEMINI_API_KEY.
+pip install -e ".[dev,notebook,analysis]"   # core, tests, notebooks, stats
+pip install -e ".[dashboard]"               # only if you want the results dashboard
+# Copy .env.example to .env only if you intend to run model stages, then add the keys you need:
+#   GEMINI_API_KEY    the default generator (and the Setup 1 distillation)
+#   DEEPSEEK_API_KEY  the second generator, for the cross-generator comparison
 ```
 
-Python 3.11+. `make setup` first checks the interpreter version, because on Python 3.10 `pip`
+Python 3.11+. `make setup` checks the interpreter version first, because on Python 3.10 `pip`
 backtracks through the dev extras for several minutes before failing with an unhelpful message.
-No `make` (e.g. on Windows)? Nothing is missing: all documented commands use Python directly.
+It installs `[dev]` only, so use the `pip` line above when you also want the notebooks and stats.
+No `make` (e.g. on Windows)? Nothing is missing: every command in this README runs Python directly.
 
 PDF OCR fallback uses `pytesseract`, which needs the Tesseract binary installed locally.
 
@@ -169,7 +174,8 @@ exdeval run --setup 2 --start generate --stop eval --allow-generate # regenerate
 
 `--setups` picks which setups to run (default all three); `--start` / `--stop` select an inclusive slice
 of `download, extract, distil, freeze, generate, eval`. The model stages (`distil`, `generate`) need
-`GEMINI_API_KEY` in `.env`. `freeze` is the leak-gate: if any brief still contains a gold answer name,
+`GEMINI_API_KEY` in `.env`; `--cross-generator-only` scores generations that are already on disk, so it
+stays offline, but producing DeepSeek generations in the first place needs `DEEPSEEK_API_KEY` too. `freeze` is the leak-gate: if any brief still contains a gold answer name,
 the run aborts before generation. **The gated stages (`freeze`, `generate`) are refused unless you pass
 `--allow-generate`** — freeze mutates frozen inputs and generation spends real API calls, so offline slices (`--start eval`,
 `--compare-only`, `--cross-generator-only`, `exdeval verify`) stay safe by default. See
@@ -201,28 +207,49 @@ strong title cues, not proof that a paper occurred in training.
 
 ## Notebooks (demo walkthroughs)
 
-The three setup demo notebooks under [`notebooks/`](notebooks/) walk through the leak gate and the
-published results. Their cells run offline, but they need the private `reproduction-data.zip`
-overlaid because they read annotations, sections, generations and reports. Notebook 00 is different:
-it performs a pipeline run and is for a separate own-corpus config, with paid stages disabled by
-default. Companion doc:
+Two kinds, deliberately kept apart:
+
+- **Walkthroughs** — [`notebooks/demo/`](notebooks/demo/) — the three per-setup notebooks that explain
+  the leak gate and the published results. Their cells run offline, but they need the private
+  `reproduction-data.zip` overlaid because they read annotations, sections, generations and reports.
+- **Runners** — `notebooks/00_run_all_setups.ipynb` through `03_setup3_run.ipynb` — these perform an
+  actual pipeline run against your own corpus config, with the paid stages refused by default.
+
+Companion doc:
 [`docs/notebooks_workflow_and_principles.md`](docs/notebooks_workflow_and_principles.md).
+
+## Dashboard
+
+An optional Streamlit app that renders the findings from the tracked reports in `results/reports/` —
+no API key, no corpus, no gold data:
+
+```bash
+pip install -e ".[dashboard]"
+streamlit run dashboard/streamlit_app.py     # opens at http://localhost:8501
+```
+
+Tabs cover the context effect, the significance tests, the Gemini-vs-DeepSeek comparison, the
+leak-gate audit, and a per-paper explorer. Everything it shows is reproducible from the CLI.
+See [`dashboard/README.md`](dashboard/README.md).
 
 ## Repository layout
 
 ```text
 ARCHITECTURE.md        system design: components, leakage defence, gating, decisions
+CODE_ARCHIVE.md        one-page orientation: description, installation, dependency versions
 REPRODUCE.md           guide: setup, offline reproduction, notebooks, gated full run
 config.yaml            single source of truth for a run (models, paths, prompts)
 run_all_setups.py      all-setups orchestrator + three-way comparison
 corpus_papers_list.md  the 50-paper corpus list (single source of truth)
 src/exdeval/           the package: corpus/ extract/ scrub/ generate/ eval/ contamination/
-scripts/               load_corpus.py · build_manifest.py · place_pdfs.py
+scripts/               load_corpus.py · build_manifest.py · place_pdfs.py · build_lexicons.py
 data/                  per-user, git-ignored: papers/ sections/ annotations/ inputs/ generations/
 data/lexicons/         tracked guard vocabulary: datasets/metrics/baselines + aliases.csv
 results/reports/       tracked headline artifacts: metrics, comparison, strip reports
-notebooks/             per-setup demo walkthroughs + workflow diagrams
-tests/                 offline tests, model clients mocked
+notebooks/             own-corpus runners; demo/ holds the per-setup walkthroughs + diagrams
+dashboard/             optional Streamlit view over results/reports/ (no key, no corpus)
+runs/                  phase configs, the cross-generator replication protocol and its analysis
+tests/                 128 offline tests, model clients mocked
 docs/                  see the index below
 examples/              corpus-list + gold-annotation templates for bring-your-own-corpus
 ```
@@ -242,9 +269,11 @@ API keys come from `.env` only (names listed in `.env.example`); `.env` is git-i
 ## Tests
 
 ```bash
-make test            # pytest, model clients mocked — no network
-make lint            # ruff + black --check
+pytest                                  # model clients mocked — no network, no key
+ruff check . && black --check .
 ```
+
+With `make` available, `make test` and `make lint` run exactly the same commands.
 
 ## Status
 
