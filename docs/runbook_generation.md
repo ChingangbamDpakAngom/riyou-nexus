@@ -1,76 +1,75 @@
-# Runbook — generating Setup 1 designs (Gemini)
+# Runbook — paid generation and regeneration
 
-The whole unblock. Gemini has **never been called** — the client shape, model string, and JSON-schema
-handling are untested against the live API. Do the steps in order; do not batch before one real call
-is inspected. (Costs are cents.)
+This page is only for an operator who deliberately wants new Gemini outputs. It is **not** needed
+to reproduce the published scores, audits, or notebooks: those checks use the supplied generations
+offline as documented in [`../REPRODUCE.md`](../REPRODUCE.md).
 
-## 0. Add the key (one-time)
-Put `GEMINI_API_KEY=...` in `.env` (already git-ignored). Confirm it loads without printing it:
+## Protect the published record
+
+- Work in a disposable copy. Never regenerate inside the only extracted copy of the release.
+- To regenerate from the paper's exact frozen inputs, combine the code and reproduction
+  archives in that disposable copy.
+- For a completely new corpus, start from a separate **code-only** extraction and do not overlay
+  `reproduction-data.zip`. Follow [`bring_your_own_corpus.md`](bring_your_own_corpus.md).
+- Freezing mutates the model inputs. Generation spends API calls and overwrites generation files.
+  Both require the explicit `--allow-generate` opt-in.
+
+## Check credentials without revealing them
+
+Copy `.env.example` to `.env`, add `GEMINI_API_KEY`, and run:
+
 ```bash
-python -c "from exdeval.config import load_config; c=load_config('config.yaml'); k=c.gemini_api_key(); print('gemini key len', len(k)); print('generator', c.models.generator)"
-```
-If `generator` is wrong or the model 404s later, the only file to change is `config.yaml` → `models.generator`.
-
-## 1. ONE real generation, then inspect (the risk surfaces here)
-This is where a wrong SDK import or model string shows up.
-```bash
-PYTHONIOENCODING=utf-8 python - <<'PY'
-import json
-from exdeval.config import load_config
-from exdeval.paths import stem_for
-from exdeval.generate.run import run_setup
-c = load_config('config.yaml')
-stem = stem_for(1, config=c)               # BRIO (Setup 1)
-rec = run_setup(1, stem, config=c)          # real Gemini call (build_generator)
-print(json.dumps(rec.model_dump()['experimental_design'], indent=2)[:1500])
-print("provenance:", rec.provenance)
-PY
-```
-Inspect the printed design: valid JSON, sensible datasets/baselines/metrics, **all citations empty**,
-`significance_tests == []`, provenance has `setup=1`, `generator_model`, `input_hash`. If the call
-errors, fix the model string / SDK usage in `generate/client.py::GeminiClient` before going further.
-
-## 2. Cache no-op check (proves determinism)
-Re-run the same snippet — it must print `skip ... (cache hit, unchanged)` and not call the API again.
-
-## 3. Batch all 50 (Setup 1)
-```bash
-PYTHONIOENCODING=utf-8 exdeval generate --setup 1 2>&1 | grep -vE "httpx" | tail -5
-```
-Writes `data/generations/setup1/{stem}.json` (50). Re-running is a no-op (content-hash cache).
-
-## 4. Audit the 50 generations
-```bash
-PYTHONIOENCODING=utf-8 python - <<'PY'
-import json
-from exdeval.config import load_config
-c = load_config('config.yaml')
-gens = sorted((c.paths.generations/'setup1').glob('*.json'))
-bad=[]
-for f in gens:
-    d=json.loads(f.read_text(encoding='utf-8')); ed=d['experimental_design']
-    n=sum(len(ed[k]) for k in ('datasets','baselines','metrics'))
-    cit=any(i['citation'] for k in ('datasets','baselines','metrics') for i in ed[k])
-    if n==0 or cit: bad.append((f.stem, n, cit))
-print(f"generations: {len(gens)}/50 | empty-or-cited: {bad or 'none'}")
-PY
+python -c "from exdeval.config import load_config; c=load_config('config.yaml'); print('key configured:', bool(c.gemini_api_key())); print('generator:', c.models.generator)"
 ```
 
-## 5. Present the results
-`notebooks/01_setup1_idea_only.ipynb` (and the per-setup `02_`/`03_` notebooks) read the committed
-artifacts and present one paper end to end — sealed sections → guard strip-diff → prompt → prediction
-beside the sealed gold → P/R/F1. Run
-`Restart & Run All` after `data/generations/setup1/{stem}.json` and the metrics report exist. That
-turns the demo from plumbing into **a finding: a real model design beside the sealed gold.**
+Do not print the key itself or commit `.env`.
 
-## 6. Commit + push
+## Regenerate from the published frozen inputs
+
+The reproduction archive already contains the audited frozen inputs (50/49/50 papers). Start at
+`generate`; do not start at `freeze`, because that would try to rebuild the experimental inputs:
+
 ```bash
-git add data/generations/setup1 && git commit -m "Generate 50 Setup 1 designs (Gemini)" && git push
+# Pilot one condition first
+python run_all_setups.py --setups 1 --start generate --stop eval --allow-generate
+
+# Then all three conditions, if explicitly required
+python run_all_setups.py --setups 1,2,3 --start generate --stop eval --allow-generate
 ```
 
-## Demo guidance (per supervisor)
-- Lead with the **leak-gate working on real data** (see `leakage_methodology.md`) + the sealed
-  experimental section + 27 offline tests.
-- Show **Setup 1: 50 real designs next to gold.** Do **not** generate Setup 2 for the demo —
-  one setup with real predictions beats two with none.
-- Setup 2 inputs are frozen and clean; its generation waits until Setup 1 is end-to-end clean.
+These commands make real API calls, replace generation JSON in the disposable workspace, re-score,
+and refresh the comparison report. Content-hash cache hits may avoid calls only when the input and
+configured model match an existing cached request; never assume a run will be free.
+
+## Run a new corpus
+
+Prepare human gold, isolated data paths, guard lexicons, and an own-corpus config first. Once every
+pre-flight step in the own-corpus guide passes, test the safety refusal:
+
+```bash
+python run_all_setups.py --config config.mycorpus.yaml --setups 1
+```
+
+Then opt in to one setup before scaling up:
+
+```bash
+python run_all_setups.py --config config.mycorpus.yaml --setups 1 --allow-generate
+```
+
+Setup 1 distillation and generation are paid model stages; Setups 2 and 3 use guard-only
+distillation but still make paid generation calls. Inspect the frozen briefs, strip report, output
+schema, citations, and per-paper scores before running the remaining setups.
+
+## Offline checks after a paid run
+
+```bash
+python -m exdeval.cli strip-report --setup 1
+python -m exdeval.cli verify --setup 2
+python -m exdeval.cli verify --setup 3
+python run_all_setups.py --compare-only
+pytest
+```
+
+Pass `--config config.mycorpus.yaml` immediately after `exdeval` and to `run_all_setups.py` when
+checking a new-corpus run. These checks do not call a model, although the report-producing commands
+rewrite their report files in the current workspace.

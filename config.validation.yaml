@@ -1,0 +1,32 @@
+# Validation-set config — isolated corpus for prompt/guard design work,
+# kept strictly separate from the scored 50-paper gold test set in config.yaml / data/.
+# Never used for eval, never referenced by results/reports/.
+
+project: Riyou-Nexus-Validation
+
+paths:
+  corpus_list: validation_papers_list.csv
+  manifest: data-validation/manifest.csv
+  papers: data-validation/papers
+  sections: data-validation/sections
+  annotations: data-validation/annotations
+  lexicons: data/lexicons        # shared, non-scoring name lists — fine to reuse
+  inputs: data-validation/inputs
+  generations: data-validation/generations
+  cache: .cache-validation
+
+models:
+  distiller: gemini-2.5-flash
+  generator: gemini-2.5-flash
+
+deepseek:
+  base_url: https://api.deepseek.com
+
+generation:
+  temperature: 0
+  max_retries: 1
+
+prompts:
+  setup1: setup1.v1
+  setup2: setup2.v2
+  setup3: setup3.v1

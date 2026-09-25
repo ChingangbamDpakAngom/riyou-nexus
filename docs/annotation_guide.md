@@ -4,6 +4,10 @@ This repo ships **code, config, lexicons, and headline reports** — not paper P
 Each user supplies their own. This guide covers the whole bring-your-own-data flow: a paper list in,
 downloaded PDFs and (your) gold annotations, scored designs out.
 
+> **One corpus per clone.** The pipeline reads and writes `data/` in place. To work on a
+> second corpus, use a separate clone — don't point the loader at a clone whose `data/`
+> already holds a corpus you care about.
+
 Nothing here is shared via GitHub: your paper list, PDFs, gold, and every derived artifact under
 `data/` are git-ignored (see `.gitignore` → "Bring-your-own-data"). Only the folder placeholders
 (`.gitkeep`) are tracked.
@@ -71,6 +75,10 @@ Gold is **human-only, read-only, and never enters any model input.** One JSON fi
 `data/annotations/{stem}.json`, matching the schema in `src/exdeval/schemas.py`. A complete, annotated
 template is in [`examples/gold_annotation_example.json`](../examples/gold_annotation_example.json).
 
+For the methodology behind *how* annotation is done — decision rules for what counts as a
+dataset/baseline/metric, naming conventions, and the reliability limitation — see
+[`annotation_guidelines.md`](annotation_guidelines.md). This section stays the mechanical how-to.
+
 Shape:
 
 ```jsonc
@@ -107,7 +115,7 @@ Rules that matter for scoring:
 ```bash
 python scripts/build_manifest.py                     # now gold-authority
 exdeval distil   --setup 1                            # sections → guarded draft briefs
-exdeval verify   --setup 1 --freeze                   # leak-gate; freezes inputs only if 0 leaks
+exdeval verify   --setup 1 --freeze --allow-generate  # leak-gate; freezes inputs only if 0 leaks
 exdeval generate --setup 1 --allow-generate           # frozen briefs → designs (Gemini)
 exdeval eval     --setup 1                            # score vs your gold → results/reports/
 ```

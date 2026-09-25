@@ -1,4 +1,4 @@
-"""Contamination / memorisation probe (2nd-marker request).
+"""Contamination / memorisation probe (robustness check).
 
 Closed-book test: prompt the generator with ONLY a paper's publication details (title, authors,
 venue, year) — no abstract, method, or results — and ask it to reproduce that paper's experimental
@@ -22,7 +22,7 @@ from ..config import Config
 from ..eval.metrics import CATEGORIES, evaluate
 from ..generate.client import DiskCache, ModelClient, build_generator, content_hash
 from ..generate.run import _generate_design, _parse_design, load_papers, load_prompt
-from ..paths import row_for_stem
+from ..paths import metrics_report_path, reports_dir, row_for_stem
 from ..schemas import GenerationRecord, PaperRecord
 from ..scrub.gazetteer import Gazetteer
 
@@ -61,7 +61,7 @@ def probe_dir(config: Config):
 
 
 def probe_report_path(config: Config):
-    return config.root / "results" / "reports" / "contamination_probe.json"
+    return reports_dir(config) / "contamination_probe.json"
 
 
 def run_probe(
@@ -95,8 +95,10 @@ def run_probe(
 
     cache = DiskCache(config.paths.cache)
     cached = cache.get(cache_key)
+    provider_metadata: dict = {}
     if cached is not None:
         design = _parse_design(cached["response"])
+        provider_metadata = cached.get("provider_metadata", {})
         logger.info("reuse  %s (cached model response)", stem)
     else:
         if client is None:
@@ -104,19 +106,24 @@ def run_probe(
         design, raw = _generate_design(
             client, build_probe_prompt(paper), max_retries=config.generation.max_retries
         )
-        cache.set(cache_key, {"response": raw})
+        provider_metadata = getattr(client, "last_response_metadata", {})
+        cache.set(cache_key, {"response": raw, "provider_metadata": provider_metadata})
         logger.info("ok     %s (closed-book generated)", stem)
+
+    provenance = {
+        "mode": "contamination probe (closed-book: title+venue+year only)",
+        "generator_model": generator_model,
+        "prompt_version": PROBE_PROMPT_VERSION,
+        "input_hash": cache_key,
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+    if provider_metadata:
+        provenance["provider_metadata"] = provider_metadata
 
     record = GenerationRecord(
         **paper.model_dump(),
         experimental_design=design,
-        provenance={
-            "mode": "contamination probe (closed-book: title+venue+year only)",
-            "generator_model": generator_model,
-            "prompt_version": PROBE_PROMPT_VERSION,
-            "input_hash": cache_key,
-            "generated_at": datetime.now(UTC).isoformat(),
-        },
+        provenance=provenance,
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(record.model_dump_json(indent=2), encoding="utf-8")
@@ -150,7 +157,7 @@ def score_probe(config: Config, *, flag_threshold: float = 0.5) -> dict:
         )
     report = evaluate(gold, pred, aliases=gz.aliases)
 
-    setup1_path = config.root / "results" / "reports" / "setup1_metrics.json"
+    setup1_path = metrics_report_path(config, setup=1)
     open_book = {}
     if setup1_path.is_file():
         open_book = json.loads(setup1_path.read_text(encoding="utf-8")).get("per_paper", {})

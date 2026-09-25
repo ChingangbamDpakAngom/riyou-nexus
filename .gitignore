@@ -41,6 +41,18 @@ data/generations/setup2/*
 data/generations/setup3/*
 !data/generations/setup3/.gitkeep
 
+# --- Validation set (Prof. Ehud's ask, C5): separate corpus for prompt-engineering
+# design work, kept out of the scored 50-paper test set. Same per-user-data rules
+# as data/ above — only placeholders survive.
+data-validation/manifest.csv
+data-validation/annotations/*
+!data-validation/annotations/.gitkeep
+data-validation/sections/*
+!data-validation/sections/.gitkeep
+data-validation/inputs/
+data-validation/generations/
+.cache-validation/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -84,8 +96,69 @@ docs/IMPLEMENTATION.md
 docs/IMPLEMENTATION_REVIEW.md
 docs/REPORT_OUTLINE.md
 docs/Setup2_Setup3_Architecture_Review.html
+docs/IMPLEMENTATION_CHECKLIST.md
 docs/email_to_dr_zhao.md
 docs/reply_to_wei_2nd_marker.md
 docs/saturday_talking_points.md
 docs/report/
 University resources/
+# cross-session task-state handoff (private ops doc, lives only on disk)
+HANDOFF.md
+
+# Supervision log: names the supervisor and the second marker and records their
+# meetings, so it falls under the no-supervisor-files-on-GitHub rule. Found during
+# the §9.11 privacy sweep as untracked-but-NOT-ignored, i.e. one `git add -A` from
+# being published. It is a Manual-recommended record, not an assessed deliverable.
+docs/PERSONAL_LOG.md
+
+# Understand-Anything knowledge graph (local analysis artifact, may summarize private docs)
+.ua/
+.understand-anything/
+
+# Submission bundle — build outputs assembled for MyAberdeen, not source.
+# The archive and listing are regenerated from the tree; the thesis PDF is exported
+# from Word. Nothing here should live in the portfolio repo's history.
+SUBMIT/
+
+# Personal profile page ("Live Agentic Profile") — carries the author's own details and
+# has nothing to do with the benchmark. Found untracked-but-NOT-ignored during the
+# 2026-08-03 repo review, i.e. one `git add -A` from being published, the same failure
+# mode as docs/PERSONAL_LOG.md above.
+knowledge.html
+
+# Merged demo bundle (code + gold). Demo machine only — never published.
+demo-bundle.zip
+
+# --- Submission bundle + scratch: never published ------------------------------
+# FINAL_HANDOFF holds the dissertation and reproduction-data.zip (the private answer
+# key: 50 gold annotations, 149 real generations). Untracked is not enough — without
+# these rules one `git add -A` publishes the lot, the same failure mode as
+# knowledge.html above.
+FINAL_HANDOFF/
+REVIEW_2026-08-07.md
+graphify-out/
+
+# --- Phase-repeat runs: TOOLING IS TRACKED, RUN ARTEFACTS ARE NOT --------------
+# runs/README.md, compare_phase_runs.py, repair_probe_json.py and phase2/config.yaml
+# are committed so the phase-2 repeat is reproducible from the repo. Everything the
+# run *produced* — generations, inputs, reports, caches — stays local and ships only
+# in the marker-only reproduction-data.zip.
+runs/*/data/
+runs/*/results/
+runs/phase2/.cache/
+runs/phase2/debug/
+runs/deepseek_replication/.cache/
+
+# --- Live-notebook runs: the operator's own record, never published ------------
+# The per-setup notebooks write a run log per config, and a user's own corpus gets
+# its own config + data folder + reports subtree. All of it is personal: someone
+# else's papers, someone else's numbers, and a log naming this machine. The two
+# negations keep the tracked validation config and the scored reports visible.
+runs/*/run_log.md
+config.*.yaml
+!config.validation.yaml
+data-*/
+!data-validation/
+.cache-*/
+results/*/
+!results/reports/

@@ -1,0 +1,31 @@
+# Riyou-Nexus — single source of truth for a run.
+# No magic constants in code: every tunable lives here and is validated by config.py.
+
+project: Riyou-Nexus
+
+paths:
+  corpus_list: corpus_papers_list.md
+  manifest: data/manifest.csv   # join table: paper_id, anthology_id, stem, title, url
+  papers: data/papers           # raw PDFs, {stem}.pdf  (git-ignored)
+  sections: data/sections       # extracted sections, {stem}.json
+  annotations: data/annotations # GOLD, READ-ONLY, {stem}.json (single source; anthology_id is a field)
+  lexicons: data/lexicons       # name lists for the leakage guard
+  inputs: data/inputs           # FROZEN, hand-verified model inputs (per setup subdir), {stem}.txt
+  generations: data/generations # model outputs + provenance (per setup subdir), {stem}.json
+  cache: .cache                 # content-hash generation cache
+
+models:
+  # Single-LLM run: Gemini both distils the brief and designs the experiment. The two are separate,
+  # stateless temperature-0 calls with a guarded + leak-gated + frozen brief between them, so the
+  # generator never shares context with the distillation (see docs/leakage_methodology.md).
+  distiller: gemini-2.5-flash   # distils the brief (reduce-only)
+  generator: gemini-2.5-flash   # designs the experiment (temperature 0)
+
+generation:
+  temperature: 0
+  max_retries: 1                # retry once on malformed JSON, then fail loudly
+
+prompts:
+  setup1: setup1.v1             # versioned prompt template name (file: setup1.v1.txt)
+  setup2: setup2.v2             # Setup 2 (detailed methodology, guard-only) generate prompt
+  setup3: setup3.v1             # Setup 3 (related-work section, guard-only) generate prompt

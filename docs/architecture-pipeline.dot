@@ -1,0 +1,49 @@
+// Source for the ARCHITECTURE.md §1 pipeline figure.
+// Render:  dot -Tpng -Gdpi=150 docs/architecture-pipeline.dot -o docs/architecture-pipeline.png
+//          dot -Tsvg docs/architecture-pipeline.dot -o docs/architecture-pipeline.svg
+digraph pipeline {
+  rankdir=TB;
+  bgcolor="white";
+  splines=true;
+  nodesep=0.35;
+  ranksep=0.45;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11,
+        fillcolor="#F3F4F6", color="#4B5563", fontcolor="#111827", penwidth=1.2,
+        margin="0.16,0.09"];
+  edge [color="#6B7280", fontname="Helvetica", fontsize=9, penwidth=1.1];
+
+  PDF  [label="paper PDF", fillcolor="#FFFFFF"];
+  EXT  [label="extract sections"];
+  SEC  [label="4 model-facing sections\nabstract · introduction · methodology · related work",
+        fillcolor="#EFF6FF", color="#2563EB"];
+  GOLD [label="experimental section\nSEALED · gold only · never persisted",
+        shape=cylinder, fillcolor="#FEF2F2", color="#DC2626", fontcolor="#7F1D1D", penwidth=2];
+
+  S1 [label="Setup 1 · idea-only\nabstract + intro, then distil a 3–5 sentence brief",
+      fillcolor="#EFF6FF", color="#2563EB"];
+  S2 [label="Setup 2 · detailed methods\nmethodology · verbatim · no model call",
+      fillcolor="#EFF6FF", color="#2563EB"];
+  S3 [label="Setup 3 · related work\nrelated work · verbatim · no model call",
+      fillcolor="#EFF6FF", color="#2563EB"];
+
+  GUARD [label="deterministic GUARD\nstrips dataset · baseline · metric names + numbers"];
+  GATE  [label="leak-gate VERIFY vs gold\nFREEZE on pass", shape=diamond,
+         fillcolor="#ECFDF5", color="#059669", margin="0.04,0.02"];
+  GEN   [label="GENERATE\nfrozen brief, then Gemini 2.5 Flash (temp 0), then design JSON"];
+  EVAL  [label="EVAL\nname-set Precision · Recall · F1 vs sealed gold"];
+  CMP   [label="three-way comparison", fillcolor="#FFFFFF"];
+
+  PDF -> EXT;
+  EXT -> SEC;
+  EXT -> GOLD;
+  SEC -> S1; SEC -> S2; SEC -> S3;
+  S1 -> GUARD; S2 -> GUARD; S3 -> GUARD;
+  GUARD -> GATE;
+  GATE -> GUARD [label="leak found", style=dashed, constraint=false,
+                 color="#DC2626", fontcolor="#B91C1C"];
+  GATE -> GEN  [label="0 leaks"];
+  GEN  -> EVAL;
+  EVAL -> CMP;
+  GOLD -> GATE [label="audit only",     style=dotted, color="#DC2626", fontcolor="#B91C1C"];
+  GOLD -> EVAL [label="scored against", style=dotted, color="#DC2626", fontcolor="#B91C1C"];
+}
