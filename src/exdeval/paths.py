@@ -88,6 +88,7 @@ def clear_manifest_cache() -> None:
     _MANIFEST_CACHE.clear()
 
 
+# Two views over the same manifest: look a row up by its integer serial, or by its filename stem.
 def _by_paper_id(config: Config) -> dict[int, ManifestRow]:
     return {r.paper_id: r for r in load_manifest(config)}
 
@@ -105,6 +106,9 @@ def stem_for(paper_id: int, *, config: Config) -> str:
 
 
 def row_for_stem(stem: str, *, config: Config) -> ManifestRow:
+    """Manifest row for a filename stem. KeyError here means an artifact whose stem the manifest
+    doesn't know — generate/probe treat that as "skip", never guess the paper it belongs to.
+    """
     rows = _by_stem(config)
     if stem not in rows:
         raise KeyError(f"stem {stem!r} not in manifest {config.paths.manifest}")

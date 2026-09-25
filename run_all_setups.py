@@ -47,6 +47,7 @@ CROSS_GENERATOR_REPORT = (
 
 
 def _parse_setups(raw: str) -> list[int]:
+    """Parse the ``--setups`` string into a validated list; empty input means all three."""
     try:
         setups = [int(s) for s in raw.replace(" ", "").split(",") if s]
     except ValueError as exc:  # noqa: TRY003
@@ -109,6 +110,7 @@ def build_comparison(config, setups: list[int]) -> dict:
 
 
 def _print_table(comparison: dict) -> None:
+    """Pretty-print the cross-setup micro-F1 table (and deltas vs Setup 1) to stdout."""
     per_setup = comparison["per_setup"]
     if not per_setup:
         print("\n(no scored setups yet — run generation + eval first)")
@@ -161,6 +163,7 @@ def run_cross_generator_analysis() -> dict:
 
 
 def _print_cross_generator_table(report: dict) -> None:
+    """Print the Gemini-vs-DeepSeek paired-difference table and Holm-survival tallies."""
     rows = report.get("cross_model", [])
     print("\n" + "=" * 76)
     print("GEMINI VS DEEPSEEK — paired per-paper F1 differences")
@@ -188,6 +191,9 @@ def _print_cross_generator_table(report: dict) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse args, run the requested setups (unless a compare/cross-only mode), then write and
+    print the comparison. Returns a process exit code: 0 ok, 1 some setup didn't complete, 2 the
+    gated-stage refusal."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(
         prog="run_all_setups",
@@ -224,6 +230,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    # --cross-generator-only is a standalone offline mode: it never touches config/setups or the
+    # pipeline, just rebuilds the locked stats report and returns. Handle it before we load config.
     if args.cross_generator_only:
         try:
             report = run_cross_generator_analysis()
@@ -281,6 +289,9 @@ def main(argv: list[str] | None = None) -> int:
                 if not args.continue_on_error:
                     break
 
+    # The comparison always runs last, whether we just ran the setups or came in via --compare-only.
+    # It reads whatever metrics reports exist on disk, so it degrades gracefully if a setup is
+    # unscored (that setup is simply left out of the table).
     comparison = build_comparison(config, setups)
     out = reports_dir(config) / COMPARISON_NAME
     out.parent.mkdir(parents=True, exist_ok=True)

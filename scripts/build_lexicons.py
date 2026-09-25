@@ -79,6 +79,7 @@ def gold_names(annotations_dir: Path) -> tuple[dict[str, set[str]], int]:
 
 
 def read_seed(path: Path) -> set[str]:
+    """Read one seed lexicon file into a set of names, skipping blanks and ``#`` comment lines."""
     if not path.is_file():
         return set()
     return {

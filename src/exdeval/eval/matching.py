@@ -78,26 +78,43 @@ class CategoryMatch:
 
 
 def _norm(text: str) -> str:
+    # Drop parentheticals, lowercase, then keep only [a-z0-9] so spacing/punctuation
+    # differences ("CNN/DailyMail" vs "cnn daily mail") can't matter for equality.
     return re.sub(r"[^a-z0-9]+", "", _PARENS.sub(" ", text).lower())
 
 
 def _features(name: str, aliases: dict[str, str]) -> _Features:
+    # Everything is computed once per name and reused across all gold×pred comparisons.
     stripped = _PARENS.sub(" ", name).lower().strip()
     raw_norm = re.sub(r"[^a-z0-9]+", "", stripped)
+    # Alias lookup tries the parenthetical-stripped form first, then the raw lowercased
+    # name; falls back to the name itself so canon still works when there's no alias entry.
     canonical = aliases.get(stripped, aliases.get(name.strip().lower(), name))
     canon = _norm(canonical)
     tokens = [t for t in _SPLIT.split(stripped) if t]
+    # Discriminators = bare numbers or single letters (ROUGE "1"/"2", the "-L" in ROUGE-L).
+    # These are what must stay identical in the fuzzy pass so distinct variants never merge.
     discs = frozenset(t for t in tokens if t.isdigit() or len(t) == 1)
+    # Base = the core name with discriminators and non-distinguishing qualifiers removed,
+    # so "BART-large (MLE-trained)" and "BART" reduce to the same "bart" for fuzzy comparison.
     base_tokens = [t for t in tokens if not (t.isdigit() or len(t) == 1) and t not in _QUALIFIERS]
     return _Features(raw_norm, canon, "".join(base_tokens), discs)
 
 
 def _pair(g: _Features, p: _Features, threshold: float) -> tuple[int, float, str] | None:
-    """Return (priority, score, method) for a gold/pred pair, or None if they don't match."""
+    """Return (priority, score, method) for a gold/pred pair, or None if they don't match.
+
+    Priority encodes the cascade (3 exact > 2 alias > 1 fuzzy) so the greedy assignment
+    below always prefers a stronger match method before falling back to a weaker one.
+    """
+    # Tier 1: identical after alnum normalisation — the safest match, score pinned to 1.0.
     if g.raw_norm and g.raw_norm == p.raw_norm:
         return (3, 1.0, "exact")
+    # Tier 2: equal once both sides resolve through the alias table.
     if g.canon and g.canon == p.canon:
         return (2, 1.0, "alias")
+    # Tier 3: guarded fuzzy. Only fires when the discriminator sets are *identical*, which is
+    # what stops ROUGE-1/ROUGE-2/ROUGE-L collapsing; similarity is judged on the base names only.
     if g.discriminators == p.discriminators and g.base and p.base:
         ratio = SequenceMatcher(None, g.base, p.base).ratio()
         if ratio >= threshold:
@@ -109,11 +126,14 @@ def match_names(
     gold: list[str], pred: list[str], *, aliases: dict[str, str], threshold: float = 0.82
 ) -> CategoryMatch:
     """Match predicted names against gold names (one-to-one, exact→alias→guarded fuzzy)."""
+    # Dedupe while preserving first-seen order (dict.fromkeys) so results are deterministic
+    # and a repeated name can't consume two match slots. Blank names are dropped.
     gold = list(dict.fromkeys(n.strip() for n in gold if n.strip()))
     pred = list(dict.fromkeys(n.strip() for n in pred if n.strip()))
     gf = {g: _features(g, aliases) for g in gold}
     pf = {p: _features(p, aliases) for p in pred}
 
+    # Score every gold×pred pair that matches at all, then resolve to one-to-one greedily.
     candidates = []
     for g in gold:
         for p in pred:
@@ -121,9 +141,12 @@ def match_names(
             if result:
                 priority, score, method = result
                 candidates.append((priority, score, g, p, method))
-    # Best matches first: exact > alias > fuzzy, then highest similarity.
+    # Best matches first: exact > alias > fuzzy, then highest similarity. Iteration order of
+    # gold/pred (stable from the dedupe above) is the implicit tie-break for equal-score pairs.
     candidates.sort(key=lambda c: (c[0], c[1]), reverse=True)
 
+    # Greedy one-to-one assignment: walk best-first and take a pair only if neither side is
+    # already spoken for. Good enough here since exact/alias pairs (score 1.0) always win first.
     used_g: set[str] = set()
     used_p: set[str] = set()
     matched: list[Match] = []

@@ -66,6 +66,7 @@ def landing_url(anthology_id: str) -> str:
 
 
 def _norm_header(cell: str) -> str:
+    """Normalise a header cell for alias lookup: lowercase, strip, drop spaces/underscores."""
     return re.sub(r"[\s_]+", "", cell.strip().lower())
 
 
@@ -115,6 +116,7 @@ def _is_header_row(cells: list[str]) -> bool:
 
 
 def _parse_authors(cell: str) -> list[str]:
+    """Split an authors cell on ``;``, ``,`` or `` and `` into a clean list of names."""
     if not cell:
         return []
     parts = re.split(r";|,| and ", cell)

@@ -30,7 +30,7 @@ def content_hash(*parts: str) -> str:
     digest = hashlib.sha256()
     for part in parts:
         digest.update(part.encode("utf-8"))
-        digest.update(b"\x00")
+        digest.update(b"\x00")  # NUL delimiter so ("ab","c") and ("a","bc") can't collide
     return f"sha256:{digest.hexdigest()}"
 
 
@@ -41,6 +41,7 @@ class DiskCache:
         self.cache_dir = Path(cache_dir)
 
     def _path(self, key: str) -> Path:
+        # Drop the "sha256:" prefix so the hex digest is a plain, filesystem-safe filename.
         return self.cache_dir / f"{key.replace('sha256:', '')}.json"
 
     def get(self, key: str) -> dict | None:
@@ -64,8 +65,11 @@ class GeminiClient:
         self.temperature = temperature
         self._api_key = api_key
 
+    # One retry (2 attempts total) on any raised exception; reraise=True surfaces the real error
+    # rather than tenacity's RetryError. Transient transport hiccups shouldn't sink a whole run.
     @retry(stop=stop_after_attempt(2), wait=wait_fixed(2), reraise=True)
     def complete(self, prompt: str, *, system: str | None = None) -> str:
+        # Lazy import: the Google SDK is only needed when a Gemini model is actually selected.
         from google import genai
         from google.genai import types
 
@@ -118,6 +122,8 @@ class DeepSeekClient:
             "max_tokens": self.max_tokens,
             "thinking": {"type": "disabled"},
         }
+        # json_mode nudges the API toward a well-formed JSON object; the generator sets it, the
+        # distiller doesn't. We still JSON-repair downstream since the constraint isn't a guarantee.
         if self.json_mode:
             payload["response_format"] = {"type": "json_object"}
         with httpx.Client(

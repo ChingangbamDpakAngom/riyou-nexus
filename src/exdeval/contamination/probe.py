@@ -57,10 +57,12 @@ def build_probe_prompt(paper: PaperRecord) -> str:
 
 
 def probe_dir(config: Config):
+    """Where closed-book probe generations land — a sibling of the real generations, kept apart."""
     return config.paths.generations / "probe"
 
 
 def probe_report_path(config: Config):
+    """Destination for the scored probe report (memorisation flags + open/closed-book comparison)."""
     return reports_dir(config) / "contamination_probe.json"
 
 
@@ -131,6 +133,7 @@ def run_probe(
 
 
 def _load_designs(directory) -> dict[str, dict]:
+    """Load every ``<stem>.json`` in a dir into ``{stem: experimental_design}`` for scoring."""
     out: dict[str, dict] = {}
     for f in sorted(directory.glob("*.json")):
         out[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("experimental_design", {})
@@ -138,6 +141,7 @@ def _load_designs(directory) -> dict[str, dict]:
 
 
 def _mean_f1(cats: dict) -> float:
+    """Macro-average F1 across the fixed CATEGORIES so probe and Setup 1 use the same headline number."""
     return round(sum(cats[c]["f1"] for c in CATEGORIES) / len(CATEGORIES), 4)
 
 

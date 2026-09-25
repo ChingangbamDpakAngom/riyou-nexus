@@ -76,13 +76,17 @@ def strip_leakage(text: str, gz: Gazetteer) -> tuple[str, list[str]]:
         return REDACTION
 
     cleaned = text
+    # Names first (case-insensitive, separator-tolerant, longest-first): the guard is deliberately
+    # liberal — over-redaction is cheap, a surviving leaked name is not. Then result-shaped numbers.
+    # Order matters for the audit: a name is attributed as its category before the number pass runs.
     name_re = _name_pattern(gz.all_names)
     if name_re is not None:
         cleaned = name_re.sub(_redact, cleaned)
     for pattern in _NUMBER_PATTERNS:
         cleaned = pattern.sub(_redact, cleaned)
 
-    # Collapse whitespace and any redaction runs left behind.
+    # Collapse whitespace and any redaction runs left behind. Adjacent redactions (a name next to
+    # its score, say) fold into a single marker so the cleaned brief doesn't leak *how much* was cut.
     cleaned = re.sub(rf"(?:\s*{re.escape(REDACTION)}\s*)+", f" {REDACTION} ", cleaned)
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
     return cleaned, removed
@@ -110,6 +114,9 @@ def category_of(term: str, gz: Gazetteer) -> str:
     canonical first); anything the lists do not claim is a result-shaped ``number`` (the only other
     thing ``strip_leakage`` removes).
     """
+    # Resolve aliases to the canonical before testing membership, so a variant surface form (e.g.
+    # "RoBERTa (large)") is still classified by the list its canonical lives on rather than falling
+    # through to "number". We test both the raw form and the canonical.
     key = term.strip().lower()
     forms = {key}
     canonical = gz.aliases.get(key)

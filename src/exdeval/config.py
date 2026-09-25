@@ -39,6 +39,8 @@ class Generation(BaseModel):
 
 
 class Prompts(BaseModel):
+    # Versioned prompt ids (e.g. "setup2.v2"), pinned so a run records exactly which prompt text
+    # produced it — bumping a prompt means a new id, never an in-place edit, for reproducibility.
     setup1: str
     setup2: str = "setup2.v2"
     setup3: str = "setup3.v1"
@@ -130,6 +132,8 @@ def load_config(path: str | Path = DEFAULT_CONFIG_PATH) -> Config:
     raw = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
     config = Config.model_validate(raw)
 
+    # Anchor the run to the config file's own directory: root/source drive both path resolution
+    # below and the reports scoping in paths.py, so behaviour is independent of the caller's CWD.
     root = config_path.parent
     config.root = root
     config.source = config_path

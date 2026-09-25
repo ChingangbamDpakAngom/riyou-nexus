@@ -55,6 +55,10 @@ class Gazetteer:
 
 
 def _read_list(path: Path) -> set[str]:
+    """Read one name per line; skip blanks and ``#`` comment lines. Missing file → empty set (logged).
+
+    A set, not a list: order never matters downstream (the guard re-sorts by length), and dedup is free.
+    """
     if not path.is_file():
         logger.warning("lexicon missing: %s", path)
         return set()
@@ -67,6 +71,12 @@ def _read_list(path: Path) -> set[str]:
 
 
 def _read_aliases(path: Path) -> dict[str, str]:
+    """Read a ``canonical,variant`` CSV into a ``variant(lower) → canonical`` map. Missing file → {}.
+
+    The variant is lowercased because lookups are always case-insensitive; the canonical keeps its
+    original casing so classification/reporting can echo the preferred spelling. A leading ``#`` row
+    or a literal ``canonical`` header cell is skipped so a human-friendly header line is harmless.
+    """
     if not path.is_file():
         logger.warning("aliases missing: %s", path)
         return {}

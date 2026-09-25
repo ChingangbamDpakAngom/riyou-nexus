@@ -14,6 +14,9 @@ from ..config import Config
 
 def build_setup_input(config: Config, stem: str, *, setup: int) -> str:
     """Read the frozen, verified brief for ``stem`` under the given setup."""
+    # We read the frozen file only — never re-distil or re-guard at generation time. The brief the
+    # generator sees must be exactly the one that was verified and leak-checked, so reproducibility
+    # and the answer-blind guarantee both hinge on this being a plain read of a frozen artifact.
     brief = paths.brief_path(config, stem, setup=setup)
     if not brief.is_file():
         raise FileNotFoundError(

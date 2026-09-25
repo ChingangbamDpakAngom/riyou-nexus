@@ -130,6 +130,8 @@ def _columns_text(page: pdfplumber.page.Page) -> str:
     """Read a two-column page in correct order: left column, then right column."""
     width = page.width
     halves = []
+    # Assume the gutter sits at the page midpoint (true for ACL's two-column template); crop the
+    # full-height left half, then the right half, and read each independently so columns never mix.
     for x0, x1 in ((0, width / 2.0), (width / 2.0, width)):
         crop = page.crop((x0, 0, x1, page.height))
         halves.append(crop.extract_text(x_tolerance=_X_TOLERANCE) or "")

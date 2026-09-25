@@ -128,6 +128,7 @@ def run_pipeline(
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Argument parser for the standalone ``exdeval-run`` entry point (mirrors ``exdeval run``)."""
     parser = argparse.ArgumentParser(
         prog="exdeval-run",
         description="Run the whole leakage-guarded pipeline end to end (download -> ... -> eval).",
@@ -150,6 +151,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entry point: load config, then run the requested stage slice for one setup."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     args = build_parser().parse_args(argv)
     config = load_config(args.config)

@@ -48,11 +48,13 @@ logger = logging.getLogger("exdeval")
 
 # --------------------------------------------------------------------------- commands
 def cmd_download(config: Config, _args: argparse.Namespace) -> None:
+    """Stage 1: fetch every paper's PDF from the corpus list into data/papers/ (needs internet)."""
     papers = parse_paper_list(config.paths.corpus_list)
     download_all(papers, config.paths.papers, config=config)
 
 
 def cmd_extract(config: Config, _args: argparse.Namespace) -> None:
+    """Stage 2: PDFs -> per-paper section JSON, keeping only the model-facing sections on disk."""
     pdfs = sorted(config.paths.papers.glob("*.pdf"))
     if not pdfs:
         logger.warning("no PDFs in %s — run `exdeval download` first", config.paths.papers)
@@ -70,6 +72,15 @@ def cmd_extract(config: Config, _args: argparse.Namespace) -> None:
 
 
 def cmd_distil(config: Config, args: argparse.Namespace) -> None:
+    """Stage 3: sections -> draft brief per paper, then run the leakage guard over each draft.
+
+    The distil spec is per-setup: Setup 1 summarises abstract+intro to a short idea brief via the
+    distiller model; Setup 2 passes the full methodology through with no model call (``summarise``
+    off, so no client/API key). Either way the guard strips gold-answer surface forms before we
+    write the draft, and a degenerate (empty/near-empty) draft is refused rather than written —
+    otherwise it would sail through the leak-gate vacuously at freeze time. Failures are logged
+    per-paper and never abort the batch, so one bad extraction doesn't cost the whole run.
+    """
     setup = args.setup
     if setup not in SETUP_DISTIL:
         raise SystemExit(f"no distil spec for setup {setup} (have {sorted(SETUP_DISTIL)})")
@@ -242,6 +253,15 @@ def _is_degenerate_brief(text: str) -> bool:
 
 
 def cmd_verify(config: Config, args: argparse.Namespace) -> None:
+    """Stage 4 (the leak-gate): audit each draft brief for surviving gold names; freeze if clean.
+
+    Plain ``verify`` is read-only — it prints a per-paper [ok]/[LEAK]/[EMPTY] audit and stops.
+    ``--freeze`` commits the drafts as the frozen model inputs ({stem}.draft.txt -> {stem}.txt),
+    but is doubly gated: it requires ``--allow-generate`` (freezing is a manual commit) AND refuses
+    outright if any brief still leaks a gold name or is degenerate. That refusal is the invariant
+    the whole benchmark rests on — no answer text may reach the model — so we abort the entire
+    freeze rather than commit a partially-clean set.
+    """
     setup = args.setup
     inputs_dir = config.inputs_dir(setup)
     drafts = sorted(inputs_dir.glob("*.draft.txt"))
@@ -312,6 +332,12 @@ def cmd_verify(config: Config, args: argparse.Namespace) -> None:
 
 
 def cmd_generate(config: Config, args: argparse.Namespace) -> None:
+    """Stage 5: run the generator model over the frozen briefs, one design prediction per paper.
+
+    Gated on ``--allow-generate`` because this is the stage that spends real API calls. Only frozen
+    inputs are read (drafts excluded), and a stem missing from the manifest is skipped rather than
+    guessed — naming is manifest-authoritative, never re-derived here.
+    """
     if not getattr(args, "allow_generate", False):
         raise SystemExit(
             "REFUSING to generate without --allow-generate.\n"
@@ -321,6 +347,7 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
     setup = args.setup
     papers = load_papers(config)
     frozen = sorted(config.inputs_dir(setup).glob("*.txt"))
+    # drafts and frozen briefs share the same dir and both match *.txt — keep only the frozen ones.
     frozen = [p for p in frozen if not p.name.endswith(".draft.txt")]
     if not frozen:
         logger.warning(
@@ -338,6 +365,9 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
 
 
 def _load_designs(directory) -> dict[str, dict]:
+    """Read every ``{stem}.json`` in a dir into ``{stem: experimental_design}`` — used for both
+    gold (annotations/) and predictions (generations/setupN/), so eval matches them by shared stem.
+    """
     out: dict[str, dict] = {}
     for f in sorted(directory.glob("*.json")):
         out[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("experimental_design", {})
@@ -345,6 +375,12 @@ def _load_designs(directory) -> dict[str, dict]:
 
 
 def cmd_eval(config: Config, args: argparse.Namespace) -> None:
+    """Stage 6: score a setup's generations against gold — name-set precision/recall/F1 per category.
+
+    Offline and idempotent (no model call), so it is safe to re-run. Aliases from the gazetteer let
+    known variants of a name count as the same answer during matching. The report is written under
+    this config's own reports dir, keeping a copied config from overwriting the scored record.
+    """
     setup = args.setup
     gz = Gazetteer.load(config.paths.lexicons)
     gold = _load_designs(config.paths.annotations)
@@ -461,6 +497,7 @@ def cmd_run(config: Config, args: argparse.Namespace) -> None:
 
 
 def _print_probe_summary(report: dict, config: Config) -> None:
+    """Pretty-print the contamination-probe result: closed-book F1 per category + memorised count."""
     from .contamination.probe import probe_report_path
 
     print(f"\nContamination probe — {report['n_papers']} papers, closed-book (title+venue only)")
@@ -516,6 +553,9 @@ def cmd_probe(config: Config, args: argparse.Namespace) -> None:
 
 # --------------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
+    """Wire up the verb subparsers. Each verb's ``func`` is the matching ``cmd_*`` above, dispatched
+    in ``main``; the gated verbs (verify --freeze, generate, run, probe) carry the --allow-* opt-ins.
+    """
     parser = argparse.ArgumentParser(
         prog="exdeval", description="Leakage-guarded design generation."
     )

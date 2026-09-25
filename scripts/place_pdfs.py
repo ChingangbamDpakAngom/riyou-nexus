@@ -24,6 +24,7 @@ LEADING_SERIAL_RE = re.compile(r"^\s*(\d+)")
 
 
 def _norm(text: str) -> str:
+    """Lowercase and collapse non-alphanumerics to single spaces, for fuzzy title comparison."""
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 
 
@@ -144,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"\nDONE — {verb.lower()}d {done}, skipped {skipped}.")
 
+    # Non-zero exit when anything couldn't be placed cleanly, so a CI/pipeline step notices.
     return 1 if (unmatched or ambiguous) else 0
 
 

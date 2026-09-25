@@ -84,6 +84,7 @@ def record_run(config: Config, *, entry: dict) -> Path:
         f"- models     : distiller `{config.models.distiller}`, "
         f"generator `{config.models.generator}`",
         f"- elapsed    : {entry['seconds']:.1f}s",
+        # "before" passes before twice on purpose: plain counts, no (+n) deltas; "after" shows the moves.
         f"- before     : {_counts_line(entry['before'], entry['before'])}",
         f"- after      : {_counts_line(entry['before'], entry['after'])}",
         f"- machine    : {entry['who']} on {entry['machine']}",

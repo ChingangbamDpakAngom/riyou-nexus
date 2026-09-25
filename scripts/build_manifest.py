@@ -110,6 +110,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _stems_from_gold(gold_files: list[Path]) -> dict[int, str]:
+    """Map each gold file's integer serial (digits before the first ``_``) to its stem.
+
+    Aborts on a gold file with no serial prefix or on two golds sharing a serial — the join key
+    must be unique, or the manifest would silently name artifacts after the wrong paper.
+    """
     stem_by_serial: dict[int, str] = {}
     for gold_file in gold_files:
         stem = gold_file.stem

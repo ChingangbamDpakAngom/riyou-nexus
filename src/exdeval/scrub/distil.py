@@ -124,10 +124,15 @@ def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client | 
     if setup not in SETUP_DISTIL:
         raise ValueError(f"no distil spec for setup {setup}")
     spec = SETUP_DISTIL[setup]
+    # Guard-only setups (2, 3) skip the model entirely: verbatim section text is the safest input we
+    # can hand to a deterministic guard, since nothing was rewritten and nothing was recalled.
     if not spec.summarise:
         return _join_sections(sections, spec.sections)
     if client is None:
         raise ValueError(f"setup {setup} distillation needs a model client (summarise=True)")
+    # One labelled block per requested section, in spec order, so the prompt is stable across runs
+    # for a given paper. Whatever the model returns is still untrusted — the downstream guard is the
+    # actual leakage barrier, not this prompt's instructions.
     blocks = [
         f"{key.upper()}:\n{_dehyphenate((sections.get(key) or '').strip())}"
         for key in spec.sections
