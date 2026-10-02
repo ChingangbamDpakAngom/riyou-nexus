@@ -9,6 +9,7 @@
     exdeval strip-report --setup N   # per-paper guard strip report (CSV) for human review
     exdeval generate --setup N --allow-generate  # frozen inputs -> generations (Gemini)
     exdeval eval     --setup N       # score generations vs gold (name-set P/R/F1)
+    exdeval variance --setup 1 2 3 --k 5 --allow-generate  # micro-F1 spread over T > 0 samples
     exdeval run      --setup N       # all of the above, in order
 
 Each verb loads + validates ``config.yaml`` once and logs one line per paper per stage.
@@ -21,6 +22,7 @@ import csv
 import json
 import logging
 import re
+import statistics
 from collections import Counter
 
 from .config import Config, load_config
@@ -320,6 +322,12 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
         )
     setup = args.setup
     papers = load_papers(config)
+    for stem in _frozen_stems(config, setup):
+        run_setup(setup, stem, config=config, papers=papers)
+
+
+def _frozen_stems(config: Config, setup: int) -> list[str]:
+    """Stems with a frozen brief for ``setup`` that the manifest knows about."""
     frozen = sorted(config.inputs_dir(setup).glob("*.txt"))
     frozen = [p for p in frozen if not p.name.endswith(".draft.txt")]
     if not frozen:
@@ -327,14 +335,101 @@ def cmd_generate(config: Config, args: argparse.Namespace) -> None:
             "no frozen briefs — run `exdeval verify --setup %d --freeze --allow-generate` first",
             setup,
         )
+    stems = []
     for brief_file in frozen:
-        stem = brief_file.stem
         try:
-            row_for_stem(stem, config=config)
+            row_for_stem(brief_file.stem, config=config)
         except KeyError:
-            logger.error("skip %s: stem not in manifest", stem)
+            logger.error("skip %s: stem not in manifest", brief_file.stem)
             continue
-        run_setup(setup, stem, config=config, papers=papers)
+        stems.append(brief_file.stem)
+    return stems
+
+
+def _spread(values: list[float]) -> dict:
+    return {
+        "mean": round(statistics.mean(values), 4),
+        "std": round(statistics.stdev(values), 4) if len(values) > 1 else 0.0,
+        "min": min(values),
+        "max": max(values),
+    }
+
+
+def cmd_variance(config: Config, args: argparse.Namespace) -> None:
+    """Sampling variance: k generations per paper at temperature > 0, scored like ``eval``.
+
+    The reported numbers come from one temperature-0 pass; this measures how much micro-F1 moves
+    when the generator samples instead. Each sample writes to its own generations folder next to
+    the scored one, and the temperature + sample index join the cache key, so the scored record is
+    never read or overwritten. Re-running is free for samples already on disk.
+    """
+    if not args.allow_generate:
+        raise SystemExit(
+            "REFUSING to run without --allow-generate.\n"
+            f"This makes up to k x papers x setups model calls (k={args.k}; real API cost)."
+        )
+    if args.temperature <= 0 or args.k < 2:
+        raise SystemExit("variance needs --temperature > 0 and --k >= 2")
+    gz = Gazetteer.load(config.paths.lexicons)
+    gold = _load_designs(config.paths.annotations)
+    papers = load_papers(config)
+    base_dir = config.paths.generations
+    for setup in args.setup:
+        stems = _frozen_stems(config, setup)
+        samples = []
+        for i in range(args.k):
+            cfg = config.model_copy(deep=True)
+            cfg.generation.temperature = args.temperature
+            cfg.generation.sample = i
+            cfg.paths.generations = (
+                base_dir.with_name(f"{base_dir.name}-variance") / f"t{args.temperature}-s{i}"
+            )
+            failed = []
+            for stem in stems:
+                try:
+                    run_setup(setup, stem, config=cfg, papers=papers)
+                except RuntimeError as exc:  # malformed JSON after retries: score the rest
+                    logger.error("setup %d sample %d %s: %s", setup, i, stem, exc)
+                    failed.append(stem)
+            report = evaluate(gold, _load_designs(cfg.generations_dir(setup)), aliases=gz.aliases)
+            samples.append(
+                {
+                    "sample": i,
+                    "n_papers": report["n_papers"],
+                    "failed": failed,
+                    "micro_f1": {c: d["micro"]["f1"] for c, d in report["per_category"].items()},
+                    "macro_f1": {c: d["macro_f1"] for c, d in report["per_category"].items()},
+                }
+            )
+
+        reference = None
+        ref_path = metrics_report_path(config, setup=setup)
+        if ref_path.is_file():
+            ref = json.loads(ref_path.read_text(encoding="utf-8"))["per_category"]
+            reference = {c: d["micro"]["f1"] for c, d in ref.items()}
+        cats = samples[0]["micro_f1"].keys()
+        out_report = {
+            "setup": setup,
+            "generator_model": config.models.generator,
+            "temperature": args.temperature,
+            "k": args.k,
+            "temperature0_micro_f1": reference,
+            "micro_f1": {c: _spread([s["micro_f1"][c] for s in samples]) for c in cats},
+            "macro_f1": {c: _spread([s["macro_f1"][c] for s in samples]) for c in cats},
+            "samples": samples,
+        }
+        out = reports_dir(config) / f"setup{setup}_variance_t{args.temperature}_k{args.k}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(out_report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        print(f"\nSetup {setup} — micro-F1 over k={args.k} samples at T={args.temperature}")
+        print(f"  {'category':10s} {'T=0':>6} {'mean':>6} {'std':>6} {'min':>6} {'max':>6}")
+        for c, d in out_report["micro_f1"].items():
+            t0 = f"{reference[c]:.3f}" if reference else "   -  "
+            print(
+                f"  {c:10s} {t0:>6} {d['mean']:.3f} {d['std']:.3f} {d['min']:.3f} {d['max']:.3f}"
+            )
+        print(f"wrote {out}")
 
 
 def _load_designs(directory) -> dict[str, dict]:
@@ -556,6 +651,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval = sub.add_parser("eval", help="score generations vs gold (name-set P/R/F1)")
     p_eval.add_argument("--setup", type=int, default=1)
     p_eval.set_defaults(func=cmd_eval)
+
+    p_var = sub.add_parser(
+        "variance", help="k sampled generations per paper at T > 0 -> micro-F1 spread"
+    )
+    p_var.add_argument("--setup", type=int, nargs="+", default=[1])
+    p_var.add_argument("--k", type=int, default=5, help="samples per paper")
+    p_var.add_argument("--temperature", type=float, default=0.7)
+    p_var.add_argument(
+        "--allow-generate",
+        action="store_true",
+        help="required — every sample is a real API call",
+    )
+    p_var.set_defaults(func=cmd_variance)
 
     p_strip = sub.add_parser(
         "strip-report", help="per-paper guard strip report (CSV) for human review"

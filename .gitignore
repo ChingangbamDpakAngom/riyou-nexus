@@ -40,6 +40,8 @@ data/generations/setup2/*
 !data/generations/setup2/.gitkeep
 data/generations/setup3/*
 !data/generations/setup3/.gitkeep
+data/generations/probe/
+data/generations-variance/
 
 # --- Validation set (Prof. Ehud's ask, C5): separate corpus for prompt-engineering
 # design work, kept out of the scored 50-paper test set. Same per-user-data rules

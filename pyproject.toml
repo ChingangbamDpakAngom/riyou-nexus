@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "riyou-nexus"
-version = "0.1.0"
+version = "0.2.0"
 description = "Leakage-guarded experimental-design generation and evaluation across three context setups."
 readme = "README.md"
 requires-python = ">=3.11"

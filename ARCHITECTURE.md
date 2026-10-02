@@ -182,7 +182,10 @@ so the suite runs without `google-genai` installed. Lint: `ruff` + `black`.
 - Automatic eval measures *name overlap with the authors' choices*, not design quality; a defensible
   alternative design scores as wrong. This is by construction — trust/quality is the human-eval
   phase.
-- The contamination probe is built but (as of this writing) not yet run; memorisation-adjusted
-  results are pending.
+- The contamination probe has been run in the isolated `runs/phase2/` repeat (9/50 papers flagged at
+  mean F1 ≥ .5, `runs/phase2/results/reports/contamination_probe.json`); a flag is evidence of
+  recall or strong title cues, not proof of training exposure.
+- The headline scores are one temperature-0 pass. `exdeval variance` measures how far micro-F1
+  moves across k sampled generations at T > 0 (`results/reports/setupN_variance_t{T}_k{K}.json`).
 - Section extraction is tuned to two-column ACL-style PDFs; other layouts rely on heading heuristics
   and the OCR fallback.

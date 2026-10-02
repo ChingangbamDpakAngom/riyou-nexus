@@ -189,7 +189,13 @@ exdeval eval     --setup 1       # score generations vs gold → results/reports
 exdeval strip-report --setup 1   # per-paper guard-strip + leak-gate audit CSV (offline, free)
 exdeval probe                    # contamination probe — DRY RUN by default; --allow-run to spend calls
 exdeval run      --setup 1       # the full pipeline, in order
+exdeval variance --setup 1 2 3 --k 5 --temperature 0.7 --allow-generate  # micro-F1 spread over sampled runs
 ```
+
+`variance` re-generates every frozen brief k times at T > 0 (k × papers calls per setup) into
+`data/generations-variance/`, never touching the scored temperature-0 record, and writes
+mean/std/min/max micro- and macro-F1 next to the T=0 figure in
+`results/reports/setupN_variance_t{T}_k{K}.json`.
 
 The **contamination probe** (an added robustness check) tests memorisation: closed-book generation from
 title/venue only, scored with the same matcher, flagging papers whose design the model may have seen

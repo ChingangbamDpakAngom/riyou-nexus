@@ -136,8 +136,13 @@ def run_setup(
     # renaming it can never silently replay stale cached output. ``legacy_key`` (the pre-hardening
     # scheme) is still accepted on read so existing records/caches aren't re-billed.
     prompt_template = load_prompt(prompt_version)
-    cache_key = content_hash(input_text, prompt_version, prompt_template, generator_model)
-    legacy_key = content_hash(input_text, prompt_version, generator_model)
+    # Sampling settings join the key only when they leave the temperature-0 default, so the scored
+    # record's keys are unchanged while a sampled run can never replay a temperature-0 response.
+    gen = config.generation
+    sampled = gen.temperature != 0 or gen.sample != 0
+    sampling = (f"t={gen.temperature}", f"s={gen.sample}") if sampled else ()
+    cache_key = content_hash(input_text, prompt_version, prompt_template, generator_model, *sampling)
+    legacy_key = cache_key if sampled else content_hash(input_text, prompt_version, generator_model)
     out_path = generation_path(config, stem, setup=setup)
 
     # True no-op: an existing record produced from the same input/prompt/model.
@@ -175,6 +180,8 @@ def run_setup(
         "distiller_model": "none (guard-only)" if guard_only else config.models.distiller,
         "input_mode": "full methodology, guarded" if guard_only else "distilled brief",
         "prompt_version": prompt_version,
+        "temperature": gen.temperature,
+        "sample": gen.sample,
         "input_hash": cache_key,
         "generated_at": datetime.now(UTC).isoformat(),
     }

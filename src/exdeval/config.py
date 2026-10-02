@@ -36,6 +36,7 @@ class Models(BaseModel):
 class Generation(BaseModel):
     temperature: float = 0.0
     max_retries: int = 1
+    sample: int = 0  # sample index for repeated temperature > 0 runs (see ``exdeval variance``)
 
 
 class Prompts(BaseModel):
