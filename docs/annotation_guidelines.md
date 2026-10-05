@@ -71,6 +71,11 @@ side — see `docs/annotation_guide.md` and the C3 item in `HANDOFF.md`), a real
 small shared subsample would upgrade this from mitigation to a proper reliability figure — worth
 raising with them opportunistically, not a blocker for anything currently in flight.
 
+**Measuring it:** the second annotator writes `{stem}.json` files in the same schema to a separate
+folder, without seeing the primary gold; `exdeval agreement --other <folder>` then reports
+pairwise F1 per category under the scoring matcher. Pairwise F1 rather than Cohen's κ, because
+κ needs a closed set of negative items and a list of names has none.
+
 ## Worked example
 
 See [`examples/gold_annotation_example.json`](../examples/gold_annotation_example.json) for a

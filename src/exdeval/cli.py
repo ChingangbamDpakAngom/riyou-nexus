@@ -10,6 +10,9 @@
     exdeval generate --setup N --allow-generate  # frozen inputs -> generations (Gemini)
     exdeval eval     --setup N       # score generations vs gold (name-set P/R/F1)
     exdeval variance --setup 1 2 3 --k 5 --allow-generate  # micro-F1 spread over T > 0 samples
+    exdeval decontaminate            # re-run the comparison without probe-flagged papers (offline)
+    exdeval --config config.validation.yaml select-prompt --setup 1 --candidates A B --allow-generate
+    exdeval agreement --other DIR    # inter-annotator agreement vs a second annotator's gold
     exdeval run      --setup N       # all of the above, in order
 
 Each verb loads + validates ``config.yaml`` once and logs one line per paper per stage.
@@ -24,12 +27,13 @@ import logging
 import re
 import statistics
 from collections import Counter
+from pathlib import Path
 
 from .config import Config, load_config
 from .corpus.download import download_all, parse_paper_list
 from .eval.metrics import evaluate
 from .extract.sections import extract_sections
-from .generate.run import load_papers, run_setup
+from .generate.run import load_papers, load_prompt, run_setup
 from .paths import (
     annotation_path,
     brief_path,
@@ -37,6 +41,7 @@ from .paths import (
     metrics_report_path,
     removed_path,
     reports_dir,
+    reports_slug,
     row_for_stem,
     sections_path,
 )
@@ -346,6 +351,134 @@ def _frozen_stems(config: Config, setup: int) -> list[str]:
     return stems
 
 
+def _generate_and_score(cfg, setup, stems, gold, aliases, papers) -> tuple[dict, list[str]]:
+    """Generate every stem under ``cfg`` (cache-aware) and score the result against ``gold``."""
+    failed = []
+    for stem in stems:
+        try:
+            run_setup(setup, stem, config=cfg, papers=papers)
+        except RuntimeError as exc:  # malformed JSON after retries: score the rest
+            logger.error("setup %d %s: %s", setup, stem, exc)
+            failed.append(stem)
+    return evaluate(gold, _load_designs(cfg.generations_dir(setup)), aliases=aliases), failed
+
+
+def cmd_select_prompt(config: Config, args: argparse.Namespace) -> None:
+    """Pick a generate prompt on the VALIDATION corpus, never on the scored test set.
+
+    Each candidate template generates designs for every frozen validation brief into its own folder
+    and is scored like ``eval``; candidates are ranked by mean micro-F1 over the three categories.
+    The winner is then written into the test config by hand, and the test set is run once.
+    """
+    if reports_slug(config) is None:
+        raise SystemExit(
+            f"REFUSING to select prompts with {config.source.name}: that is the scored test set.\n"
+            "Run against the validation corpus, e.g. `exdeval --config config.validation.yaml "
+            "select-prompt ...`."
+        )
+    if not args.allow_generate:
+        raise SystemExit(
+            "REFUSING to run without --allow-generate "
+            f"({len(args.candidates)} candidates x every validation brief = real API calls)."
+        )
+    for candidate in args.candidates:
+        load_prompt(candidate)  # fail on a typo before any call is spent
+    gz = Gazetteer.load(config.paths.lexicons)
+    gold = _load_designs(config.paths.annotations)
+    papers = load_papers(config)
+    stems = _frozen_stems(config, args.setup)
+    base_dir = config.paths.generations
+
+    ranking = []
+    for candidate in args.candidates:
+        cfg = config.model_copy(deep=True)
+        setattr(cfg.prompts, f"setup{args.setup}", candidate)
+        cfg.paths.generations = base_dir.with_name(f"{base_dir.name}-prompts") / candidate
+        report, failed = _generate_and_score(cfg, args.setup, stems, gold, gz.aliases, papers)
+        micro = {c: d["micro"]["f1"] for c, d in report["per_category"].items()}
+        ranking.append(
+            {
+                "prompt": candidate,
+                "n_papers": report["n_papers"],
+                "failed": failed,
+                "micro_f1": micro,
+                "mean_micro_f1": round(statistics.mean(micro.values()), 4) if micro else 0.0,
+            }
+        )
+    ranking.sort(key=lambda r: r["mean_micro_f1"], reverse=True)
+
+    out = reports_dir(config) / f"prompt_selection_setup{args.setup}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(
+            {"setup": args.setup, "corpus": str(config.source), "ranking": ranking}, indent=2
+        ),
+        encoding="utf-8",
+    )
+    print(f"\nSetup {args.setup} prompt selection on {len(stems)} validation papers")
+    for r in ranking:
+        cats = "  ".join(f"{c} {f:.3f}" for c, f in r["micro_f1"].items())
+        print(f"  {r['prompt']:14s} mean {r['mean_micro_f1']:.3f}   {cats}")
+    print(f"\nselected: {ranking[0]['prompt']} — set prompts.setup{args.setup} in config.yaml")
+    print(f"wrote {out}")
+
+
+def cmd_agreement(config: Config, args: argparse.Namespace) -> None:
+    """Inter-annotator agreement between this corpus's gold and a second annotator's files.
+
+    Agreement on set-valued annotation is pairwise F1 under the same matcher used for scoring (it is
+    symmetric, so neither annotator is privileged). Cohen's kappa needs a closed set of negative
+    items, which name lists do not have.
+    """
+    gz = Gazetteer.load(config.paths.lexicons)
+    primary = _load_designs(config.paths.annotations)
+    second = _load_designs(Path(args.other))
+    report = evaluate(primary, second, aliases=gz.aliases)
+    if not report["n_papers"]:
+        raise SystemExit(f"no annotation files in {args.other} share a stem with the gold")
+    out = reports_dir(config) / "annotator_agreement.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\nInter-annotator agreement (pairwise F1) over {report['n_papers']} papers")
+    for cat, d in report["per_category"].items():
+        print(f"  {cat:10s} micro-F1 {d['micro']['f1']:.3f}   macro-F1 {d['macro_f1']:.3f}")
+    print(f"wrote {out}")
+
+
+def cmd_decontaminate(config: Config, args: argparse.Namespace) -> None:
+    """Recompute the three-way comparison without the papers the closed-book probe can reconstruct."""
+    from .contamination.decontaminate import decontaminated_report, decontaminated_report_path
+    from .contamination.probe import probe_report_path
+
+    probe_path = Path(args.probe_report) if args.probe_report else probe_report_path(config)
+    if not probe_path.is_file():
+        raise SystemExit(
+            f"no probe report at {probe_path} — run `exdeval probe` or pass --probe-report"
+        )
+    report = decontaminated_report(config, probe_path, args.thresholds)
+    out = decontaminated_report_path(config)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    for a in report["analyses"]:
+        label = (
+            "full test set"
+            if a["threshold"] is None
+            else f"exclude closed-book F1 >= {a['threshold']}"
+        )
+        print(f"\n{label}: {len(a['excluded'])} excluded, N = {a['n_papers']}")
+        for setup, m in a["micro"].items():
+            print(f"  S{setup}  " + "  ".join(f"{c} {m[c]['f1']:.3f}" for c in m))
+        sig = [t for t in a["tests"] if t["significant_at_0.05_holm"]]
+        for t in sig:
+            print(
+                f"  significant: {t['pair']} {t['category']} mean dF1 {t['mean_f1_delta']:+.3f} (Holm p {t['p_holm']})"
+            )
+        if not sig:
+            print("  significant: none after Holm correction")
+    print(f"\nwrote {out}")
+
+
 def _spread(values: list[float]) -> dict:
     return {
         "mean": round(statistics.mean(values), 4),
@@ -384,14 +517,7 @@ def cmd_variance(config: Config, args: argparse.Namespace) -> None:
             cfg.paths.generations = (
                 base_dir.with_name(f"{base_dir.name}-variance") / f"t{args.temperature}-s{i}"
             )
-            failed = []
-            for stem in stems:
-                try:
-                    run_setup(setup, stem, config=cfg, papers=papers)
-                except RuntimeError as exc:  # malformed JSON after retries: score the rest
-                    logger.error("setup %d sample %d %s: %s", setup, i, stem, exc)
-                    failed.append(stem)
-            report = evaluate(gold, _load_designs(cfg.generations_dir(setup)), aliases=gz.aliases)
+            report, failed = _generate_and_score(cfg, setup, stems, gold, gz.aliases, papers)
             samples.append(
                 {
                     "sample": i,
@@ -426,9 +552,7 @@ def cmd_variance(config: Config, args: argparse.Namespace) -> None:
         print(f"  {'category':10s} {'T=0':>6} {'mean':>6} {'std':>6} {'min':>6} {'max':>6}")
         for c, d in out_report["micro_f1"].items():
             t0 = f"{reference[c]:.3f}" if reference else "   -  "
-            print(
-                f"  {c:10s} {t0:>6} {d['mean']:.3f} {d['std']:.3f} {d['min']:.3f} {d['max']:.3f}"
-            )
+            print(f"  {c:10s} {t0:>6} {d['mean']:.3f} {d['std']:.3f} {d['min']:.3f} {d['max']:.3f}")
         print(f"wrote {out}")
 
 
@@ -664,6 +788,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="required — every sample is a real API call",
     )
     p_var.set_defaults(func=cmd_variance)
+
+    p_sel = sub.add_parser(
+        "select-prompt", help="rank candidate prompts on the validation corpus (never the test set)"
+    )
+    p_sel.add_argument("--setup", type=int, default=1)
+    p_sel.add_argument("--candidates", nargs="+", required=True, help="prompt versions to compare")
+    p_sel.add_argument("--allow-generate", action="store_true", help="required — real API calls")
+    p_sel.set_defaults(func=cmd_select_prompt)
+
+    p_agree = sub.add_parser("agreement", help="inter-annotator agreement vs a second annotator")
+    p_agree.add_argument("--other", required=True, help="folder of the second annotator's gold")
+    p_agree.set_defaults(func=cmd_agreement)
+
+    p_decon = sub.add_parser(
+        "decontaminate", help="re-run the comparison without probe-flagged papers (offline)"
+    )
+    p_decon.add_argument("--probe-report", help="default: this config's contamination_probe.json")
+    p_decon.add_argument("--thresholds", type=float, nargs="+", default=[0.5, 0.4, 0.3])
+    p_decon.set_defaults(func=cmd_decontaminate)
 
     p_strip = sub.add_parser(
         "strip-report", help="per-paper guard strip report (CSV) for human review"

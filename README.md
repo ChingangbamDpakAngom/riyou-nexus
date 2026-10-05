@@ -190,7 +190,13 @@ exdeval strip-report --setup 1   # per-paper guard-strip + leak-gate audit CSV (
 exdeval probe                    # contamination probe — DRY RUN by default; --allow-run to spend calls
 exdeval run      --setup 1       # the full pipeline, in order
 exdeval variance --setup 1 2 3 --k 5 --temperature 0.7 --allow-generate  # micro-F1 spread over sampled runs
+exdeval decontaminate --probe-report runs/phase2/results/reports/contamination_probe.json  # drop probe-flagged papers, re-test (offline)
+exdeval --config config.validation.yaml select-prompt --setup 1 --candidates setup1.v1 setup1.v2 --allow-generate
+exdeval agreement --other path/to/second_annotator/  # inter-annotator agreement (pairwise F1)
 ```
+
+`select-prompt` refuses to run against `config.yaml`: prompts are chosen on the validation corpus,
+then frozen and run once on the test set.
 
 `variance` re-generates every frozen brief k times at T > 0 (k × papers calls per setup) into
 `data/generations-variance/`, never touching the scored temperature-0 record, and writes

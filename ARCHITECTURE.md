@@ -184,7 +184,16 @@ so the suite runs without `google-genai` installed. Lint: `ruff` + `black`.
   phase.
 - The contamination probe has been run in the isolated `runs/phase2/` repeat (9/50 papers flagged at
   mean F1 ≥ .5, `runs/phase2/results/reports/contamination_probe.json`); a flag is evidence of
-  recall or strong title cues, not proof of training exposure.
+  recall or strong title cues, not proof of training exposure. Either way such a paper does not
+  test design ability, so `exdeval decontaminate` re-runs the comparison without the flagged papers
+  (`results/reports/decontaminated_comparison.json`). At the pre-registered .5 threshold (N = 41)
+  only the S2→S3 baseline drop survives Holm (p = .045), S1→S3 does not (p = .147), and the metric
+  trend is no longer monotonic; at .4 (N = 34) no effect survives.
+- Gold is single-annotator. `exdeval agreement --other DIR` reports pairwise-F1 agreement against a
+  second annotator's files once they exist.
+- About two thirds of `data/lexicons/` are gold names from the 50 scored papers (the leak-gate's
+  findings were added to the lists), so the guard is blind to each paper's own answer but not to the
+  test set as a whole.
 - The headline scores are one temperature-0 pass. `exdeval variance` measures how far micro-F1
   moves across k sampled generations at T > 0 (`results/reports/setupN_variance_t{T}_k{K}.json`).
 - Section extraction is tuned to two-column ACL-style PDFs; other layouts rely on heading heuristics

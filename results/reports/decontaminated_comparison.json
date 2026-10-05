@@ -1,0 +1,783 @@
+{
+  "generated_at": "2026-10-05T23:49:21.367928+00:00",
+  "probe_report": "runs\\phase2\\results\\reports\\contamination_probe.json",
+  "rule": "exclude a paper when its closed-book (title + venue only) mean F1 >= threshold",
+  "preregistered_threshold": 0.5,
+  "analyses": [
+    {
+      "threshold": null,
+      "excluded": [],
+      "n_papers": {
+        "1": 50,
+        "2": 49,
+        "3": 50
+      },
+      "micro": {
+        "1": {
+          "datasets": {
+            "precision": 0.2867,
+            "recall": 0.2739,
+            "f1": 0.2801,
+            "tp": 43,
+            "fp": 107,
+            "fn": 114
+          },
+          "baselines": {
+            "precision": 0.2156,
+            "recall": 0.1295,
+            "f1": 0.1618,
+            "tp": 47,
+            "fp": 171,
+            "fn": 316
+          },
+          "metrics": {
+            "precision": 0.2222,
+            "recall": 0.3439,
+            "f1": 0.27,
+            "tp": 54,
+            "fp": 189,
+            "fn": 103
+          }
+        },
+        "2": {
+          "datasets": {
+            "precision": 0.2532,
+            "recall": 0.2532,
+            "f1": 0.2532,
+            "tp": 39,
+            "fp": 115,
+            "fn": 115
+          },
+          "baselines": {
+            "precision": 0.2054,
+            "recall": 0.1289,
+            "f1": 0.1583,
+            "tp": 46,
+            "fp": 178,
+            "fn": 311
+          },
+          "metrics": {
+            "precision": 0.2796,
+            "recall": 0.3831,
+            "f1": 0.3233,
+            "tp": 59,
+            "fp": 152,
+            "fn": 95
+          }
+        },
+        "3": {
+          "datasets": {
+            "precision": 0.281,
+            "recall": 0.2166,
+            "f1": 0.2446,
+            "tp": 34,
+            "fp": 87,
+            "fn": 123
+          },
+          "baselines": {
+            "precision": 0.1144,
+            "recall": 0.0634,
+            "f1": 0.0816,
+            "tp": 23,
+            "fp": 178,
+            "fn": 340
+          },
+          "metrics": {
+            "precision": 0.3152,
+            "recall": 0.3694,
+            "f1": 0.3402,
+            "tp": 58,
+            "fp": 126,
+            "fn": 99
+          }
+        }
+      },
+      "tests": [
+        {
+          "pair": "S1 vs S2",
+          "category": "datasets",
+          "n_pairs": 49,
+          "n_nonzero": 28,
+          "mean_f1_delta": -0.0072,
+          "p_raw": 0.8644,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "baselines",
+          "n_pairs": 49,
+          "n_nonzero": 34,
+          "mean_f1_delta": -0.0099,
+          "p_raw": 0.7388,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "metrics",
+          "n_pairs": 49,
+          "n_nonzero": 36,
+          "mean_f1_delta": 0.0561,
+          "p_raw": 0.1573,
+          "p_holm": 0.9439,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "datasets",
+          "n_pairs": 50,
+          "n_nonzero": 27,
+          "mean_f1_delta": -0.0645,
+          "p_raw": 0.1744,
+          "p_holm": 0.9439,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "baselines",
+          "n_pairs": 50,
+          "n_nonzero": 30,
+          "mean_f1_delta": -0.0857,
+          "p_raw": 0.0009,
+          "p_holm": 0.0071,
+          "significant_at_0.05_holm": true
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "metrics",
+          "n_pairs": 50,
+          "n_nonzero": 34,
+          "mean_f1_delta": 0.0849,
+          "p_raw": 0.0108,
+          "p_holm": 0.0759,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "datasets",
+          "n_pairs": 49,
+          "n_nonzero": 24,
+          "mean_f1_delta": -0.0586,
+          "p_raw": 0.3455,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "baselines",
+          "n_pairs": 49,
+          "n_nonzero": 32,
+          "mean_f1_delta": -0.0775,
+          "p_raw": 0.0006,
+          "p_holm": 0.0056,
+          "significant_at_0.05_holm": true
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "metrics",
+          "n_pairs": 49,
+          "n_nonzero": 31,
+          "mean_f1_delta": 0.0306,
+          "p_raw": 0.3126,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "excluded": [
+        "01_BRIO_Bringing_Order_to_Abstractive_Summarization",
+        "03_Dynamic_Schema_Graph_Fusion_Network_for",
+        "04_Attention_Temperature_Matters_in_Abstractive_Summarization",
+        "09_e-CARE_a_New_Dataset_for_Exploring",
+        "16_Nested_Named_Entity_Recognition_with_Span-level",
+        "20_HiTab_A_Hierarchical_Table_Dataset_for",
+        "26_Missing_Modality_meets_Meta_Sampling_M3S",
+        "36_SummVD_An_efficient_approach_for_unsupervised",
+        "48_Sparse_Progressive_Distillation_Resolving_Overfitting_under"
+      ],
+      "n_papers": {
+        "1": 41,
+        "2": 40,
+        "3": 41
+      },
+      "micro": {
+        "1": {
+          "datasets": {
+            "precision": 0.2344,
+            "recall": 0.2381,
+            "f1": 0.2362,
+            "tp": 30,
+            "fp": 98,
+            "fn": 96
+          },
+          "baselines": {
+            "precision": 0.1955,
+            "recall": 0.1199,
+            "f1": 0.1486,
+            "tp": 35,
+            "fp": 144,
+            "fn": 257
+          },
+          "metrics": {
+            "precision": 0.1841,
+            "recall": 0.3033,
+            "f1": 0.2291,
+            "tp": 37,
+            "fp": 164,
+            "fn": 85
+          }
+        },
+        "2": {
+          "datasets": {
+            "precision": 0.2154,
+            "recall": 0.2276,
+            "f1": 0.2213,
+            "tp": 28,
+            "fp": 102,
+            "fn": 95
+          },
+          "baselines": {
+            "precision": 0.2143,
+            "recall": 0.1364,
+            "f1": 0.1667,
+            "tp": 39,
+            "fp": 143,
+            "fn": 247
+          },
+          "metrics": {
+            "precision": 0.2486,
+            "recall": 0.3697,
+            "f1": 0.2973,
+            "tp": 44,
+            "fp": 133,
+            "fn": 75
+          }
+        },
+        "3": {
+          "datasets": {
+            "precision": 0.2143,
+            "recall": 0.1667,
+            "f1": 0.1875,
+            "tp": 21,
+            "fp": 77,
+            "fn": 105
+          },
+          "baselines": {
+            "precision": 0.135,
+            "recall": 0.0753,
+            "f1": 0.0967,
+            "tp": 22,
+            "fp": 141,
+            "fn": 270
+          },
+          "metrics": {
+            "precision": 0.245,
+            "recall": 0.3033,
+            "f1": 0.2711,
+            "tp": 37,
+            "fp": 114,
+            "fn": 85
+          }
+        }
+      },
+      "tests": [
+        {
+          "pair": "S1 vs S2",
+          "category": "datasets",
+          "n_pairs": 40,
+          "n_nonzero": 22,
+          "mean_f1_delta": 0.0051,
+          "p_raw": 0.8455,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "baselines",
+          "n_pairs": 40,
+          "n_nonzero": 26,
+          "mean_f1_delta": 0.0115,
+          "p_raw": 0.5676,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "metrics",
+          "n_pairs": 40,
+          "n_nonzero": 27,
+          "mean_f1_delta": 0.0537,
+          "p_raw": 0.146,
+          "p_holm": 0.8758,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "datasets",
+          "n_pairs": 41,
+          "n_nonzero": 21,
+          "mean_f1_delta": -0.0692,
+          "p_raw": 0.1806,
+          "p_holm": 0.9032,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "baselines",
+          "n_pairs": 41,
+          "n_nonzero": 23,
+          "mean_f1_delta": -0.0579,
+          "p_raw": 0.0183,
+          "p_holm": 0.1467,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "metrics",
+          "n_pairs": 41,
+          "n_nonzero": 27,
+          "mean_f1_delta": 0.0587,
+          "p_raw": 0.0902,
+          "p_holm": 0.6313,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "datasets",
+          "n_pairs": 40,
+          "n_nonzero": 19,
+          "mean_f1_delta": -0.076,
+          "p_raw": 0.2858,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "baselines",
+          "n_pairs": 40,
+          "n_nonzero": 26,
+          "mean_f1_delta": -0.0708,
+          "p_raw": 0.005,
+          "p_holm": 0.0448,
+          "significant_at_0.05_holm": true
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "metrics",
+          "n_pairs": 40,
+          "n_nonzero": 26,
+          "mean_f1_delta": 0.0064,
+          "p_raw": 0.6936,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "excluded": [
+        "01_BRIO_Bringing_Order_to_Abstractive_Summarization",
+        "03_Dynamic_Schema_Graph_Fusion_Network_for",
+        "04_Attention_Temperature_Matters_in_Abstractive_Summarization",
+        "06_An_Unsupervised_Multiple-Task_and_Multiple-Teacher_Model",
+        "08_GLM_General_Language_Model_Pretraining_with",
+        "09_e-CARE_a_New_Dataset_for_Exploring",
+        "10_Fantastic_Questions_and_Where_to_Find",
+        "16_Nested_Named_Entity_Recognition_with_Span-level",
+        "20_HiTab_A_Hierarchical_Table_Dataset_for",
+        "26_Missing_Modality_meets_Meta_Sampling_M3S",
+        "30_Hate_Speech_and_Offensive_Language_Detection",
+        "36_SummVD_An_efficient_approach_for_unsupervised",
+        "42_HaRiM_Evaluating_Summary_Quality_with_Hallucination",
+        "45_FPC_Fine-tuning_with_Prompt_Curriculum_for",
+        "48_Sparse_Progressive_Distillation_Resolving_Overfitting_under",
+        "50_CSS_Combining_Self-training_and_Self-supervised_Learning"
+      ],
+      "n_papers": {
+        "1": 34,
+        "2": 33,
+        "3": 34
+      },
+      "micro": {
+        "1": {
+          "datasets": {
+            "precision": 0.2233,
+            "recall": 0.2072,
+            "f1": 0.215,
+            "tp": 23,
+            "fp": 80,
+            "fn": 88
+          },
+          "baselines": {
+            "precision": 0.1837,
+            "recall": 0.1125,
+            "f1": 0.1395,
+            "tp": 27,
+            "fp": 120,
+            "fn": 213
+          },
+          "metrics": {
+            "precision": 0.1893,
+            "recall": 0.3019,
+            "f1": 0.2327,
+            "tp": 32,
+            "fp": 137,
+            "fn": 74
+          }
+        },
+        "2": {
+          "datasets": {
+            "precision": 0.217,
+            "recall": 0.213,
+            "f1": 0.215,
+            "tp": 23,
+            "fp": 83,
+            "fn": 85
+          },
+          "baselines": {
+            "precision": 0.1905,
+            "recall": 0.1197,
+            "f1": 0.147,
+            "tp": 28,
+            "fp": 119,
+            "fn": 206
+          },
+          "metrics": {
+            "precision": 0.2621,
+            "recall": 0.3689,
+            "f1": 0.3065,
+            "tp": 38,
+            "fp": 107,
+            "fn": 65
+          }
+        },
+        "3": {
+          "datasets": {
+            "precision": 0.1852,
+            "recall": 0.1351,
+            "f1": 0.1562,
+            "tp": 15,
+            "fp": 66,
+            "fn": 96
+          },
+          "baselines": {
+            "precision": 0.1119,
+            "recall": 0.0625,
+            "f1": 0.0802,
+            "tp": 15,
+            "fp": 119,
+            "fn": 225
+          },
+          "metrics": {
+            "precision": 0.246,
+            "recall": 0.2925,
+            "f1": 0.2672,
+            "tp": 31,
+            "fp": 95,
+            "fn": 75
+          }
+        }
+      },
+      "tests": [
+        {
+          "pair": "S1 vs S2",
+          "category": "datasets",
+          "n_pairs": 33,
+          "n_nonzero": 19,
+          "mean_f1_delta": 0.0224,
+          "p_raw": 0.6725,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "baselines",
+          "n_pairs": 33,
+          "n_nonzero": 20,
+          "mean_f1_delta": 0.0042,
+          "p_raw": 0.8813,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "metrics",
+          "n_pairs": 33,
+          "n_nonzero": 23,
+          "mean_f1_delta": 0.0572,
+          "p_raw": 0.2294,
+          "p_holm": 0.9178,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "datasets",
+          "n_pairs": 34,
+          "n_nonzero": 18,
+          "mean_f1_delta": -0.0872,
+          "p_raw": 0.1168,
+          "p_holm": 0.8173,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "baselines",
+          "n_pairs": 34,
+          "n_nonzero": 18,
+          "mean_f1_delta": -0.0642,
+          "p_raw": 0.0176,
+          "p_holm": 0.1404,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "metrics",
+          "n_pairs": 34,
+          "n_nonzero": 22,
+          "mean_f1_delta": 0.0468,
+          "p_raw": 0.1776,
+          "p_holm": 0.8879,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "datasets",
+          "n_pairs": 33,
+          "n_nonzero": 17,
+          "mean_f1_delta": -0.1123,
+          "p_raw": 0.1294,
+          "p_holm": 0.8173,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "baselines",
+          "n_pairs": 33,
+          "n_nonzero": 21,
+          "mean_f1_delta": -0.0704,
+          "p_raw": 0.0142,
+          "p_holm": 0.1277,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "metrics",
+          "n_pairs": 33,
+          "n_nonzero": 21,
+          "mean_f1_delta": -0.009,
+          "p_raw": 0.9031,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "excluded": [
+        "01_BRIO_Bringing_Order_to_Abstractive_Summarization",
+        "03_Dynamic_Schema_Graph_Fusion_Network_for",
+        "04_Attention_Temperature_Matters_in_Abstractive_Summarization",
+        "06_An_Unsupervised_Multiple-Task_and_Multiple-Teacher_Model",
+        "08_GLM_General_Language_Model_Pretraining_with",
+        "09_e-CARE_a_New_Dataset_for_Exploring",
+        "10_Fantastic_Questions_and_Where_to_Find",
+        "16_Nested_Named_Entity_Recognition_with_Span-level",
+        "17_Parallel_Instance_Query_Network_for_Named",
+        "20_HiTab_A_Hierarchical_Table_Dataset_for",
+        "26_Missing_Modality_meets_Meta_Sampling_M3S",
+        "27_S_PAGE_A_Speaker_and_Position-Aware_Graph",
+        "30_Hate_Speech_and_Offensive_Language_Detection",
+        "32_AugCSE_Contrastive_Sentence_Embedding_with_Diverse",
+        "33_Hypergraph_Transformer_Weakly-Supervised_Multi-hop_Reasoning_for",
+        "35_RecInDial_A_Unified_Framework_for_Conversational",
+        "36_SummVD_An_efficient_approach_for_unsupervised",
+        "38_SAPGraph_Structure-aware_Extractive_Summarization_for_Scientific",
+        "42_HaRiM_Evaluating_Summary_Quality_with_Hallucination",
+        "44_Legal_Case_Document_Summarization_Extractive_and",
+        "45_FPC_Fine-tuning_with_Prompt_Curriculum_for",
+        "48_Sparse_Progressive_Distillation_Resolving_Overfitting_under",
+        "50_CSS_Combining_Self-training_and_Self-supervised_Learning"
+      ],
+      "n_papers": {
+        "1": 27,
+        "2": 26,
+        "3": 27
+      },
+      "micro": {
+        "1": {
+          "datasets": {
+            "precision": 0.1829,
+            "recall": 0.1786,
+            "f1": 0.1807,
+            "tp": 15,
+            "fp": 67,
+            "fn": 69
+          },
+          "baselines": {
+            "precision": 0.1491,
+            "recall": 0.0955,
+            "f1": 0.1164,
+            "tp": 17,
+            "fp": 97,
+            "fn": 161
+          },
+          "metrics": {
+            "precision": 0.1481,
+            "recall": 0.2439,
+            "f1": 0.1843,
+            "tp": 20,
+            "fp": 115,
+            "fn": 62
+          }
+        },
+        "2": {
+          "datasets": {
+            "precision": 0.1628,
+            "recall": 0.1728,
+            "f1": 0.1677,
+            "tp": 14,
+            "fp": 72,
+            "fn": 67
+          },
+          "baselines": {
+            "precision": 0.188,
+            "recall": 0.1279,
+            "f1": 0.1522,
+            "tp": 22,
+            "fp": 95,
+            "fn": 150
+          },
+          "metrics": {
+            "precision": 0.2069,
+            "recall": 0.3038,
+            "f1": 0.2462,
+            "tp": 24,
+            "fp": 92,
+            "fn": 55
+          }
+        },
+        "3": {
+          "datasets": {
+            "precision": 0.1538,
+            "recall": 0.119,
+            "f1": 0.1342,
+            "tp": 10,
+            "fp": 55,
+            "fn": 74
+          },
+          "baselines": {
+            "precision": 0.1296,
+            "recall": 0.0787,
+            "f1": 0.0979,
+            "tp": 14,
+            "fp": 94,
+            "fn": 164
+          },
+          "metrics": {
+            "precision": 0.165,
+            "recall": 0.2073,
+            "f1": 0.1838,
+            "tp": 17,
+            "fp": 86,
+            "fn": 65
+          }
+        }
+      },
+      "tests": [
+        {
+          "pair": "S1 vs S2",
+          "category": "datasets",
+          "n_pairs": 26,
+          "n_nonzero": 15,
+          "mean_f1_delta": 0.0138,
+          "p_raw": 0.887,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "baselines",
+          "n_pairs": 26,
+          "n_nonzero": 16,
+          "mean_f1_delta": 0.0271,
+          "p_raw": 0.2662,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S2",
+          "category": "metrics",
+          "n_pairs": 26,
+          "n_nonzero": 18,
+          "mean_f1_delta": 0.0462,
+          "p_raw": 0.5133,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "datasets",
+          "n_pairs": 27,
+          "n_nonzero": 13,
+          "mean_f1_delta": -0.0592,
+          "p_raw": 0.251,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "baselines",
+          "n_pairs": 27,
+          "n_nonzero": 13,
+          "mean_f1_delta": -0.031,
+          "p_raw": 0.2659,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S1 vs S3",
+          "category": "metrics",
+          "n_pairs": 27,
+          "n_nonzero": 16,
+          "mean_f1_delta": 0.0041,
+          "p_raw": 0.7562,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "datasets",
+          "n_pairs": 26,
+          "n_nonzero": 12,
+          "mean_f1_delta": -0.0753,
+          "p_raw": 0.2412,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "baselines",
+          "n_pairs": 26,
+          "n_nonzero": 17,
+          "mean_f1_delta": -0.0593,
+          "p_raw": 0.0548,
+          "p_holm": 0.4935,
+          "significant_at_0.05_holm": false
+        },
+        {
+          "pair": "S2 vs S3",
+          "category": "metrics",
+          "n_pairs": 26,
+          "n_nonzero": 15,
+          "mean_f1_delta": -0.0419,
+          "p_raw": 0.9094,
+          "p_holm": 1.0,
+          "significant_at_0.05_holm": false
+        }
+      ]
+    }
+  ]
+}
