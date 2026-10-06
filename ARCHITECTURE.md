@@ -1,5 +1,8 @@
 # Architecture — `llm-experiment-design-eval` (Riyou-Nexus)
 
+> This document describes **v1 as built and submitted**. The v2 research and architecture design,
+> which addresses the measured defects of v1, is in [`docs/v2/DESIGN.md`](docs/v2/DESIGN.md).
+
 > **Research question:** Can an LLM design experiments (datasets, baselines, metrics) that are
 > rigorous enough to be trusted by humans?
 >
