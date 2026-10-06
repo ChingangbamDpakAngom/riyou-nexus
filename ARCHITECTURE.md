@@ -143,7 +143,7 @@ key and are never shared. API keys live in `.env` (names in `.env.example`), nev
 
 ## 9. Testing strategy
 
-`tests/` (128 tests) exercises the real wiring with **mocked model clients — no network, no keys**:
+`tests/` (136 tests) exercises the real wiring with **mocked model clients — no network, no keys**:
 the full offline Setup 1 pipeline (distil → guard → freeze-gate → generate → record), guard and
 leak-gate behaviour (including the hardened variant classes: glued tokens, spacing/hyphenation
 variants), matcher semantics (suffix preservation, alias resolution, qualifier tolerance), pipeline

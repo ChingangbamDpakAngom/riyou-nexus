@@ -2661,6 +2661,8 @@ dependencies = [
     { name = "pytesseract" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 
 [package.optional-dependencies]
@@ -2714,6 +2716,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.0,<2" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5,<1" },
+    { name = "scipy", specifier = ">=1.11,<2" },
     { name = "scipy", marker = "extra == 'analysis'", specifier = ">=1.11,<2" },
     { name = "seaborn", marker = "extra == 'notebook'", specifier = ">=0.13,<0.14" },
     { name = "streamlit", marker = "extra == 'dashboard'", specifier = ">=1.36" },

@@ -27,7 +27,7 @@ looking for them in the code**:
 | `docs/rubric.md` | **not built** — see the note above on `CATEGORIES`. |
 
 Two places where the map *understates* what exists: `tests/` lists four files but there are
-sixteen files (128 tests), and `src/exdeval/` also contains `paths.py` (the stem/manifest resolver
+eighteen files (136 tests), and `src/exdeval/` also contains `paths.py` (the stem/manifest resolver
 every path routes through), `pipeline.py` (stage sequencing and gating) and `artifacts.py`.
 The repository directory is `riyou-nexus`; the package installed from it is `exdeval`.
 
