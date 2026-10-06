@@ -4,7 +4,7 @@ End-to-end procedure for pointing `exdeval` at a paper list that is not the ship
 `README.md` covers loading a list and extracting sections; this document covers the whole
 path, including the three steps that are easy to skip and that fail *quietly* when skipped.
 
-**`run_all_setups.py` is the last step, not the process.** Run it first on a fresh corpus
+**`exdeval run` is the last step, not the process.** Run it first on a fresh corpus
 and it fails immediately: the download stage resolves filenames through a manifest that does
 not exist yet. Work through the steps below in order.
 
@@ -225,7 +225,7 @@ no values, and none should ever be committed.
 Run once *without* permission first and confirm the refusal:
 
 ```bash
-python run_all_setups.py --config config.mycorpus.yaml
+exdeval --config config.mycorpus.yaml run --setup 1 2 3
 ```
 
 It should decline the gated stages and exit non-zero. That refusal is a feature; watching it
@@ -234,17 +234,15 @@ work costs nothing, and discovering it does not work is expensive.
 Then:
 
 ```bash
-python run_all_setups.py --config config.mycorpus.yaml --allow-generate
+exdeval --config config.mycorpus.yaml run --setup 1 2 3 --allow-generate
+exdeval --config config.mycorpus.yaml compare
 ```
 
 | Variant | Effect |
 |---|---|
-| `--setups 1` | one setup at a time |
+| `--setup 1` | one setup at a time |
 | `--start eval` | re-score existing generations, no API cost |
-| `--compare-only` | rebuild only the cross-setup comparison |
-| `--continue-on-error` | keep going when one setup is not ready |
-
-For a single setup, `exdeval --config config.mycorpus.yaml run --setup N` does the same work.
+| `compare` on its own | rebuild only the cross-setup comparison |
 
 ## Outputs
 

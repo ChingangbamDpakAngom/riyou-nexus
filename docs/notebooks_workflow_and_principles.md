@@ -8,7 +8,7 @@ The notebooks come in two tracks, one per purpose:
 | Track | Notebooks | What it does |
 |---|---|---|
 | **Live** | [`01_setup1_run.ipynb`](../notebooks/01_setup1_run.ipynb), [`02_setup2_run.ipynb`](../notebooks/02_setup2_run.ipynb), [`03_setup3_run.ipynb`](../notebooks/03_setup3_run.ipynb) | **Performs** a run on *your* papers, one setup per notebook, calling the `exdeval` modules directly — no command line needed. Writes your config, builds your manifest, and logs every run to `runs/<slug>/run_log.md`. |
-| **All at once** | [`00_run_all_setups.ipynb`](../notebooks/00_run_all_setups.ipynb) | Drives all three setups in sequence through `run_all_setups.py`, then builds the comparison. |
+| **All at once** | [`00_run_all_setups.ipynb`](../notebooks/00_run_all_setups.ipynb) | Drives all three setups in sequence through `exdeval run`, then builds the comparison with `exdeval compare`. |
 | **Demo** | [`demo/`](../notebooks/demo/) | The finished exhibit of **our** run, cell outputs preserved. Reads existing artifacts and runs no stages. |
 
 | Condition | Input the model sees |
@@ -162,7 +162,7 @@ exdeval --config config.mycorpus.yaml distil --setup N
 exdeval --config config.mycorpus.yaml verify --setup N --freeze --allow-generate
 exdeval --config config.mycorpus.yaml generate --setup N --allow-generate
 exdeval --config config.mycorpus.yaml eval --setup N
-python run_all_setups.py --config config.mycorpus.yaml --compare-only
+exdeval --config config.mycorpus.yaml compare
 ```
 
 Setup 1 distillation and all generation calls require `GEMINI_API_KEY` and may incur cost. Freezing

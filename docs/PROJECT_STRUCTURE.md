@@ -81,8 +81,7 @@ llm-experiment-design-eval/
 │       ├── scrub/
 │       │   ├── distil.py           # setup 1 idea brief (DeepSeek)                [P2]
 │       │   ├── guard.py            # deterministic strip (all setups)             [P2]
-│       │   ├── gazetteer.py        # loads data/lexicons/*                        [P2]
-│       │   └── build_input.py      # setup-aware input builder                    [P2/3]
+│       │   └── gazetteer.py        # loads data/lexicons/*                        [P2]
 │       ├── generate/
 │       │   ├── client.py           # deepseek + gemini clients, retry, cache      [P2]
 │       │   ├── run.py              # run_setup(setup, ...) — one shared path      [P2/3]
@@ -134,5 +133,5 @@ llm-experiment-design-eval/
 ## Notes
 
 - **Holdout as a partition.** `data/holdout/` physically separates post-cutoff papers so they can never accidentally mix into the main 2022 stats. If you'd rather keep one corpus, the alternative is a single tree with a manifest flag marking holdout papers by `anthology_id` — either works; physical separation is harder to get wrong.
-- **`build_input.py` is the seam.** It returns the right frozen input per setup; `run.py`'s `run_setup(setup, ...)` stays setup-agnostic. This is what lets the notebooks later show all three setups through one function call.
+- **`paths.build_setup_input` is the seam.** It returns the right frozen input per setup; `run.py`'s `run_setup(setup, ...)` stays setup-agnostic. This is what lets the notebooks later show all three setups through one function call.
 - **Nothing here forces the optional work.** `novelty/` and the holdout subtree exist in the map so you know where they'd go, but the core result stands without them.

@@ -17,7 +17,7 @@ Two archives ship with the project, and the offline checks need **both**:
 Unpack the code archive, then unpack the data archive **over it, into the same parent directory**,
 so both merge into one `riyou-nexus/` folder. (Both zips share a `riyou-nexus/` top level, so
 extract them into the folder that *contains* `riyou-nexus/`, not inside it.) Without the data
-archive, only `pytest` and `--compare-only` work; everything else has nothing to score.
+archive, only `pytest` and `exdeval compare` work; everything else has nothing to score.
 
 ## 1 · Set up the environment (once)
 
@@ -74,19 +74,20 @@ Leak-checks the **draft briefs** still on disk for setups 2 and 3. (Setup 1's dr
 when its inputs were frozen; use its `strip-report` above instead.)
 
 ```bash
-uv run python run_all_setups.py --compare-only
+uv run exdeval compare
 ```
 Rebuilds the three-way **S1 vs S2 vs S3** comparison table from the existing per-setup scores. No
 run, no key.
 
 ```bash
-uv run python run_all_setups.py --cross-generator-only
+uv sync --extra analysis
+uv run python runs/deepseek_replication/analyse.py
 ```
 Rebuilds the preregistered **Gemini vs DeepSeek** comparison (RQ4) from the frozen outputs of both
-models. Prints the nine paired differences and the nine model-by-context interaction tests —
-`4/9 paired differences survive Holm`, `0/9 interactions survive Holm`.
+models and prints the within-DeepSeek context contrasts and the model-by-context interaction tests
+with Holm-adjusted p-values; the nine paired differences are in `cross_generator_analysis.json`.
 
-> `--compare-only` refreshes the report's `generated_at` timestamp, so run these in a **disposable
+> `exdeval compare` refreshes the report's `generated_at` timestamp, so run these in a **disposable
 > extraction** if the shipped report bytes must stay pristine; otherwise just re-extract
 > `results/reports/` from the code archive afterwards.
 
@@ -121,7 +122,8 @@ Everything above reuses the generations behind the reported scores, so it costs 
 `GEMINI_API_KEY` in `.env` and start at `generate`:
 
 ```bash
-uv run python run_all_setups.py --setups 1,2,3 --start generate --stop eval --allow-generate
+uv run exdeval run --setup 1 2 3 --start generate --stop eval --allow-generate
+uv run exdeval compare
 ```
 
 `--allow-generate` is mandatory: without it the pipeline refuses to run `generate` (and `freeze`),
@@ -139,7 +141,6 @@ need to re-run it. Its comparison and probe findings are in
 
 | Symptom | Cause / fix |
 |---|---|
-| `ModuleNotFoundError: run_all_setups` on `pytest` | Fixed in `pyproject.toml` (`pythonpath = ["."]`). If you still see it, run `uv run python -m pytest`. |
 | `REFUSING to generate without --allow-generate` | Working as designed — the leak-gate guard. Add `--allow-generate` only for a deliberate paid run. |
 | `no prepared inputs` / `no draft briefs` | `reproduction-data.zip` was not unpacked over this folder. Extract it into the **parent** directory so it merges into `riyou-nexus/`. |
 | `No module named exdeval.__main__` | Use `exdeval eval`, not `python -m exdeval eval`. (`python -m exdeval.cli eval` also works.) |

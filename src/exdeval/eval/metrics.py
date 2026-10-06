@@ -8,7 +8,9 @@ unmatched prediction is a false positive (the model proposed something not in go
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
 from .matching import CategoryMatch, match_names
 
@@ -41,6 +43,14 @@ def prf(match: CategoryMatch) -> PRF:
 
 def _names(design: dict, category: str) -> list[str]:
     return [item.get("name", "") for item in design.get(category, [])]
+
+
+def load_designs(directory: Path) -> dict[str, dict]:
+    """``{stem: experimental_design}`` for every gold or generation JSON in ``directory``."""
+    return {
+        f.stem: json.loads(f.read_text(encoding="utf-8")).get("experimental_design", {})
+        for f in sorted(Path(directory).glob("*.json"))
+    }
 
 
 def evaluate(

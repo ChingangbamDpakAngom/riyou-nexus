@@ -1,12 +1,12 @@
 """Build input → call generator → validate → attach metadata + provenance → store.
 
-``run_setup1`` is intentionally thin so Setups 2-3 can later collapse into a shared
-``run_setup(setup, ...)`` that differs only in which input builder and prompt template it uses.
+``run_setup(setup, ...)`` is setup-agnostic: setups differ only in the frozen input, the prompt
+template and the output folder.
 
-Determinism + reproducibility: generation runs at temperature 0 and is keyed by
-``content_hash(input_text + prompt_version + generator_model)``. A re-run with unchanged input,
-prompt and model is a no-op (cache hit); the model output is also disk-cached so the network is hit
-at most once per (input, prompt, model).
+Determinism + reproducibility: generation is keyed by ``content_hash(input_text, prompt_version,
+prompt_text, generator_model)``, plus temperature and sample index for sampled runs. A re-run with
+unchanged input, prompt and model is a no-op (cache hit); the model output is also disk-cached so
+the network is hit at most once per key.
 """
 
 from __future__ import annotations
@@ -21,9 +21,8 @@ from pydantic import ValidationError
 
 from ..config import Config
 from ..corpus.download import parse_paper_list
-from ..paths import generation_path, row_for_stem
+from ..paths import build_setup_input, generation_path, row_for_stem
 from ..schemas import ExperimentalDesign, GenerationRecord, PaperRecord
-from ..scrub.build_input import build_setup_input
 from ..scrub.distil import SETUP_DISTIL
 from .client import DiskCache, ModelClient, build_generator, content_hash
 
@@ -199,14 +198,3 @@ def run_setup(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(record.model_dump_json(indent=2), encoding="utf-8")
     return record
-
-
-def run_setup1(
-    stem: str,
-    *,
-    config: Config,
-    client: ModelClient | None = None,
-    papers: dict[str, PaperRecord] | None = None,
-) -> GenerationRecord:
-    """Thin Setup 1 wrapper over :func:`run_setup` (kept for callers/tests)."""
-    return run_setup(1, stem, config=config, client=client, papers=papers)

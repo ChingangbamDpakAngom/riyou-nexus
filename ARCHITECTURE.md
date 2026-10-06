@@ -43,7 +43,7 @@ work); everything else — prompt scaffold, model, temperature, schema, scorer �
 | Generator | `src/exdeval/generate/run.py`, `generate/client.py`, `generate/prompts/` | Frozen brief + versioned prompt → validated design JSON, cached + provenance-stamped |
 | Evaluator | `src/exdeval/eval/matching.py`, `eval/metrics.py` | Name-set matching (exact → alias → guarded fuzzy), micro/macro P/R/F1 |
 | Contamination probe | `src/exdeval/contamination/probe.py` | Closed-book memorisation test (added robustness check), outside the guarded pipeline by design |
-| Orchestration | `src/exdeval/pipeline.py`, `run_all_setups.py` | Stage runner with the `--allow-generate` gate; cross-setup comparison |
+| Orchestration | `src/exdeval/pipeline.py`, `exdeval run` / `exdeval compare` | Stage runner with the `--allow-generate` gate; cross-setup comparison |
 | Schemas | `src/exdeval/schemas.py` | Pydantic v2 contracts: `Item`, `ExperimentalDesign`, `PaperRecord`, `GenerationRecord` |
 | Config | `config.yaml`, `src/exdeval/config.py` | Single validated source of truth: models, paths, temperature, prompt versions |
 
@@ -85,13 +85,12 @@ API calls). The gate is enforced at *every* entry point:
 
 | Entry point | Gate |
 |---|---|
-| `run_all_setups.py` | refuses `freeze`/`generate` in the stage slice without `--allow-generate` |
-| `exdeval run` (`pipeline.run_pipeline`) | same refusal, plus fail-fast if `GEMINI_API_KEY` is missing for a model stage |
+| `exdeval run` (`pipeline.run_pipeline`) | refuses `freeze`/`generate` in the stage slice without `--allow-generate`, plus fail-fast if the provider key is missing for a model stage |
 | `exdeval generate` | refuses without `--allow-generate` |
 | `exdeval verify --freeze` | refuses without `--allow-generate` (plain `verify` stays read-only) |
 | `exdeval probe` | **dry-run by default**; `--allow-run` to spend calls, `--score-only` to re-score offline |
 
-Offline slices (`--start eval`, `--compare-only`, `verify`, `strip-report`, the whole test suite)
+Offline slices (`--start eval`, `exdeval compare`, `verify`, `strip-report`, the whole test suite)
 are safe by default: no key needed, nothing mutated, nothing billed.
 
 ## 5. Determinism, caching, provenance

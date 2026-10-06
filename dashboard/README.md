@@ -21,7 +21,7 @@ Opens at http://localhost:8501. It reads `results/reports/`, which ships with
 the code archive, so it works offline with no extra setup.
 
 See `DEMO.md` for the live-demo runbook. The dashboard is a companion to the
-CLI (`exdeval strip-report`, `exdeval eval`, `run_all_setups.py`), which
+CLI (`exdeval strip-report`, `exdeval eval`, `exdeval compare`), which
 reproduce every number it shows.
 
 ## Deploy (optional)

@@ -31,10 +31,11 @@ The reproduction archive already contains the audited frozen inputs (50/49/50 pa
 
 ```bash
 # Pilot one condition first
-python run_all_setups.py --setups 1 --start generate --stop eval --allow-generate
+exdeval run --setup 1 --start generate --stop eval --allow-generate
 
 # Then all three conditions, if explicitly required
-python run_all_setups.py --setups 1,2,3 --start generate --stop eval --allow-generate
+exdeval run --setup 1 2 3 --start generate --stop eval --allow-generate
+exdeval compare
 ```
 
 These commands make real API calls, replace generation JSON in the disposable workspace, re-score,
@@ -47,13 +48,13 @@ Prepare human gold, isolated data paths, guard lexicons, and an own-corpus confi
 pre-flight step in the own-corpus guide passes, test the safety refusal:
 
 ```bash
-python run_all_setups.py --config config.mycorpus.yaml --setups 1
+exdeval --config config.mycorpus.yaml run --setup 1
 ```
 
 Then opt in to one setup before scaling up:
 
 ```bash
-python run_all_setups.py --config config.mycorpus.yaml --setups 1 --allow-generate
+exdeval --config config.mycorpus.yaml run --setup 1 --allow-generate
 ```
 
 Setup 1 distillation and generation are paid model stages; Setups 2 and 3 use guard-only
@@ -66,10 +67,10 @@ schema, citations, and per-paper scores before running the remaining setups.
 python -m exdeval.cli strip-report --setup 1
 python -m exdeval.cli verify --setup 2
 python -m exdeval.cli verify --setup 3
-python run_all_setups.py --compare-only
+python -m exdeval.cli compare
 pytest
 ```
 
-Pass `--config config.mycorpus.yaml` immediately after `exdeval` and to `run_all_setups.py` when
+Pass `--config config.mycorpus.yaml` immediately after `exdeval` (before the command) when
 checking a new-corpus run. These checks do not call a model, although the report-producing commands
 rewrite their report files in the current workspace.

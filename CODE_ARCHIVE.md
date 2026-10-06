@@ -44,8 +44,7 @@ black --check .
 Copy `.env.example` to `.env` only if you intend to run paid model stages, then add
 `GEMINI_API_KEY`. The offline reproduction and notebook walkthroughs need no key.
 
-The editable install exposes two console commands, `exdeval` (the stage CLI) and
-`exdeval-run` (the orchestrator). No compilation step is required.
+The editable install exposes one console command, `exdeval`. No compilation step is required.
 
 ## 4. Reproducing the reported numbers
 
@@ -55,15 +54,13 @@ adds the gold annotations, extracted sections, frozen inputs, and cached generat
 by the paper. Then run:
 
 ```bash
-python run_all_setups.py --setups 1 --start eval   # re-score Setup 1
-python run_all_setups.py --setups 2 --start eval   # re-score Setup 2 (N=49)
-python run_all_setups.py --setups 3 --start eval   # re-score Setup 3
-python run_all_setups.py --compare-only            # rebuild the three-way comparison
+exdeval run --setup 1 2 3 --start eval   # re-score Setups 1-3 (Setup 2: N=49)
+exdeval compare                          # rebuild the three-way comparison
 python -m exdeval.cli strip-report --setup 1       # per-paper leak-gate audit (any setup)
 ```
 
 These commands do not call a model or alter supplied inputs/generations, but they regenerate
-reports; `--compare-only` also refreshes its `generated_at` timestamp. Use a disposable extraction
+reports; `exdeval compare` also refreshes its `generated_at` timestamp. Use a disposable extraction
 when the published report bytes must remain pristine.
 
 The source archive alone remains safe for public distribution because it excludes that
@@ -88,7 +85,6 @@ the version installed in the clean-room validation environment on 5 August 2026:
 | pillow | `>=10.0,<12` | 11.3.0 | runtime |
 | httpx | `>=0.27,<0.29` | 0.28.1 | runtime |
 | google-genai | `>=1.0,<2` | 1.75.0 | runtime |
-| tenacity | `>=8.2,<10` | 9.1.4 | runtime |
 | pytest | `>=8.0,<9` | 8.4.2 | dev |
 | ruff | `>=0.5,<1` | 0.16.1 | dev |
 | black | `>=24.0,<26` | 25.12.0 | dev |
@@ -112,7 +108,6 @@ ARCHITECTURE.md        system design and rationale
 REPRODUCE.md           guide: setup, offline reproduction, notebooks, gated full run
 README.md              overview + pipeline diagram
 config.yaml            single source of truth for a run
-run_all_setups.py      all-setups orchestrator + three-way comparison
 src/exdeval/           the package (corpus, extract, scrub, generate, eval, contamination)
 scripts/               load_corpus.py, build_manifest.py, place_pdfs.py
 data/lexicons/         tracked guard vocabulary

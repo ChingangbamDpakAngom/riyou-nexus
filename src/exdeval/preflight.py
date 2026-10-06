@@ -18,6 +18,7 @@ from pathlib import Path
 from .config import Config
 from .corpus.download import parse_paper_list
 from .paths import load_manifest, reports_slug
+from .pipeline import required_api_key_names
 
 
 @dataclass(frozen=True)
@@ -67,10 +68,7 @@ def _manifest_check(config: Config) -> Check:
 
 def _key_checks(config: Config, needs_api_key: bool) -> list[Check]:
     """Presence-only checks for every provider named by the config."""
-    names = {
-        config.api_key_name_for_model(config.models.distiller),
-        config.api_key_name_for_model(config.models.generator),
-    }
+    names = required_api_key_names(config, ["distil", "generate"])
     results = []
     for name in sorted(names):
         present = bool(os.environ.get(name))

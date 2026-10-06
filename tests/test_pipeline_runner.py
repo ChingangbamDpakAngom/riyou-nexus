@@ -6,12 +6,14 @@ Stage dispatch is monkeypatched so these stay offline and fast — they check th
 
 from __future__ import annotations
 
+import argparse
 import json
 
 import pytest
-import run_all_setups as all_setups
 
 from exdeval import pipeline
+from exdeval.cli import cmd_compare, cmd_run
+from exdeval.paths import metrics_report_path, reports_dir
 
 
 # --------------------------------------------------------------------------- stage slicing
@@ -112,7 +114,7 @@ def test_deepseek_generation_runs_with_deepseek_key(monkeypatch, tmp_config):
     assert seen == ["generate"]
 
 
-def test_keyless_slice_runs_without_key(monkeypatch, tmp_config, tmp_path, capsys):
+def test_keyless_slice_runs_without_key(monkeypatch, tmp_config):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     seen: list[str] = []
     monkeypatch.setattr(pipeline, "_run_stage", lambda stage, config, setup: seen.append(stage))
@@ -121,54 +123,6 @@ def test_keyless_slice_runs_without_key(monkeypatch, tmp_config, tmp_path, capsy
     pipeline.run_pipeline(tmp_config, start="download", stop="extract")
 
     assert seen == ["download", "extract"]
-
-    # The integrated cross-generator comparison is also offline and delegates to the locked
-    # analysis script with the current interpreter.
-    script = tmp_path / "analyse.py"
-    script.write_text("# frozen offline analysis\n", encoding="utf-8")
-    report_path = tmp_path / "cross_generator_analysis.json"
-    cross_model = [
-        {
-            "setup": setup,
-            "category": category,
-            "mean_delta": 0.01 * setup,
-            "p_holm": 0.04 if setup == 3 and category == "baselines" else 0.5,
-            "significant_at_0.05_holm": setup == 3 and category == "baselines",
-        }
-        for setup in (1, 2, 3)
-        for category in all_setups.CATEGORIES
-    ]
-    report = {
-        "cross_model": cross_model,
-        "model_by_context_interactions": [{"significant_at_0.05_holm": False} for _ in range(9)],
-    }
-    subprocess_call = {}
-
-    def fake_subprocess_run(command, *, cwd, check):
-        subprocess_call.update(command=command, cwd=cwd, check=check)
-        report_path.write_text(json.dumps(report), encoding="utf-8")
-
-    monkeypatch.setattr(all_setups, "CROSS_GENERATOR_ANALYSIS", script)
-    monkeypatch.setattr(all_setups, "CROSS_GENERATOR_REPORT", report_path)
-    monkeypatch.setattr(all_setups.importlib.util, "find_spec", lambda _name: object())
-    monkeypatch.setattr(all_setups.subprocess, "run", fake_subprocess_run)
-
-    assert all_setups.run_cross_generator_analysis() == report
-    assert subprocess_call == {
-        "command": [all_setups.sys.executable, str(script)],
-        "cwd": all_setups.ROOT,
-        "check": True,
-    }
-
-    all_setups._print_cross_generator_table(report)
-    output = capsys.readouterr().out
-    assert "S1" in output and "S2" in output and "S3" in output
-    assert "1/9 paired differences survive Holm" in output
-    assert "0/9 model-by-context interactions survive Holm" in output
-
-    monkeypatch.setattr(all_setups.importlib.util, "find_spec", lambda _name: None)
-    with pytest.raises(RuntimeError, match="uv sync --extra analysis"):
-        all_setups.run_cross_generator_analysis()
 
 
 def test_eval_only_slice_runs_without_key(monkeypatch, tmp_config):
@@ -187,4 +141,53 @@ def test_cli_exposes_run_subcommand():
 
     args = build_parser().parse_args(["run", "--setup", "1", "--start", "freeze", "--stop", "eval"])
     assert args.func.__name__ == "cmd_run"
-    assert (args.start, args.stop, args.setup) == ("freeze", "eval", 1)
+    assert (args.start, args.stop, args.setup) == ("freeze", "eval", [1])
+
+
+def test_run_takes_several_setups_in_order(monkeypatch, tmp_config):
+    seen: list[tuple[str, int]] = []
+    monkeypatch.setattr(
+        pipeline, "_run_stage", lambda stage, config, setup: seen.append((stage, setup))
+    )
+    args = argparse.Namespace(setup=[1, 3], start="eval", stop="eval", allow_generate=False)
+
+    cmd_run(tmp_config, args)
+
+    assert seen == [("eval", 1), ("eval", 3)]
+
+
+def _write_metrics(config, setup, f1):
+    row = {"precision": f1, "recall": f1, "f1": f1, "tp": 1, "fp": 1, "fn": 1}
+    block = {"micro": row, "macro_f1": f1}
+    path = metrics_report_path(config, setup=setup)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "n_papers": 2,
+                "per_category": {c: block for c in ("datasets", "baselines", "metrics")},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_compare_reports_only_scored_setups_with_deltas(tmp_config):
+    _write_metrics(tmp_config, 1, 0.25)
+    _write_metrics(tmp_config, 3, 0.4)
+
+    cmd_compare(tmp_config, argparse.Namespace())
+
+    out = json.loads(
+        (reports_dir(tmp_config) / "setup1_vs_setup2_vs_setup3.json").read_text("utf-8")
+    )
+    assert out["setups_compared"] == ["1", "3"]
+    assert out["deltas_vs_setup1"] == {
+        "3": {"datasets_f1": 0.15, "baselines_f1": 0.15, "metrics_f1": 0.15}
+    }
+
+
+def test_compare_refuses_to_write_an_empty_comparison(tmp_config):
+    with pytest.raises(SystemExit, match="no scored setups"):
+        cmd_compare(tmp_config, argparse.Namespace())
+    assert not (reports_dir(tmp_config) / "setup1_vs_setup2_vs_setup3.json").exists()

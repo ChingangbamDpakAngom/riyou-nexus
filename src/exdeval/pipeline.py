@@ -13,8 +13,8 @@ the whole run if any brief still contains a gold answer name.
     exdeval run --setup 2
     exdeval run --start generate --allow-generate   # reuse frozen briefs: generate + eval only
 
-The gated stages (freeze, generate) require ``--allow-generate``. For multi-setup runs and the
-three-way comparison, use ``run_all_setups.py`` (a thin orchestrator over this module).
+The gated stages (freeze, generate) require ``--allow-generate``. Several setups run in turn with
+``exdeval run --setup 1 2 3``; ``exdeval compare`` then builds the three-way comparison.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import argparse
 import logging
 import os
 
-from .config import Config, load_config
+from .config import Config
 
 logger = logging.getLogger("exdeval.run")
 
@@ -125,43 +125,3 @@ def run_pipeline(
         _run_stage(stage, config, setup)
     logger.info("pipeline complete: %s", " -> ".join(stages))
     return stages
-
-
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="exdeval-run",
-        description="Run the whole leakage-guarded pipeline end to end (download -> ... -> eval).",
-    )
-    parser.add_argument("--config", default="config.yaml", help="path to config.yaml")
-    parser.add_argument("--setup", type=int, default=1, help="which setup to run (default: 1)")
-    parser.add_argument(
-        "--start", choices=STAGES, default="download", help="first stage to run (default: download)"
-    )
-    parser.add_argument(
-        "--stop", choices=STAGES, default="eval", help="last stage to run (default: eval)"
-    )
-    parser.add_argument(
-        "--allow-generate",
-        action="store_true",
-        help="REQUIRED to run gated stages (freeze, generate) — freeze mutates frozen inputs and "
-        "generation spends real API calls. Without it, a range including either is refused.",
-    )
-    return parser
-
-
-def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    args = build_parser().parse_args(argv)
-    config = load_config(args.config)
-    run_pipeline(
-        config,
-        setup=args.setup,
-        start=args.start,
-        stop=args.stop,
-        allow_generate=args.allow_generate,
-    )
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

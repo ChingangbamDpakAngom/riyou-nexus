@@ -1,4 +1,4 @@
-"""Second-marker safeguards: probe-based exclusion, validation-only prompt selection, annotator agreement."""
+"""Second-marker safeguards: probe-based exclusion and annotator agreement."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from exdeval.cli import cmd_agreement, cmd_select_prompt
+from exdeval.cli import cmd_agreement
 from exdeval.contamination.decontaminate import decontaminated_report
 from exdeval.eval.stats import holm
 from exdeval.paths import annotation_path, metrics_report_path, reports_dir
@@ -55,12 +55,6 @@ def test_flagged_papers_leave_counts_and_tests(tmp_config, tmp_path):
     # S1 without "mem": tp 1, fp 3, fn 3 -> P = R = .25
     assert strict["micro"][1]["datasets"]["f1"] == 0.25
     assert {t["n_pairs"] for t in strict["tests"]} == {2}
-
-
-def test_select_prompt_refuses_the_scored_test_config(tmp_config):
-    args = argparse.Namespace(setup=1, candidates=["setup1.v1"], allow_generate=True)
-    with pytest.raises(SystemExit, match="scored test set"):
-        cmd_select_prompt(tmp_config, args)
 
 
 def test_identical_annotators_agree_perfectly(tmp_config, tmp_path):

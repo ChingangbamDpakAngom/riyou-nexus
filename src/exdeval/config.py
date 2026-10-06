@@ -68,12 +68,6 @@ class Config(BaseModel):
         """Output directory for a setup, e.g. ``data/generations/setup1``."""
         return self.paths.generations / f"setup{setup}"
 
-    def gemini_api_key(self) -> str:
-        return _require_env("GEMINI_API_KEY")
-
-    def deepseek_api_key(self) -> str:
-        return _require_env("DEEPSEEK_API_KEY")
-
     def api_key_name_for_model(self, model: str) -> str:
         """Environment variable required by ``model``; fail before any billed request."""
         lowered = model.lower()

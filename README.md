@@ -152,27 +152,27 @@ This repository ships the code, the gazetteer and `results/reports/`, but **not*
 annotations, frozen inputs or generations — they are withheld from the public release (§4.5).
 Those are supplied separately as `reproduction-data.zip`; unpack it over this directory and the
 offline checks in [REPRODUCE.md](REPRODUCE.md) will reproduce the reported scores and audits
-without an API key. Without it, only `--compare-only` has anything to read.
+without an API key. Without it, only `exdeval compare` has anything to read.
 
 ## Run the whole pipeline in one command
 
 Instead of chaining the six verbs below by hand, run the entire flow end to end:
 
 ```bash
-python run_all_setups.py                       # all three setups, then the three-way comparison
-python run_all_setups.py --setups 1            # a single setup: download → … → eval
-python run_all_setups.py --start eval           # just re-score existing generations (fully offline)
-python run_all_setups.py --compare-only         # (re)build the cross-setup comparison, no run
-python run_all_setups.py --cross-generator-only # Gemini vs DeepSeek across S1/S2/S3, offline
+exdeval run --setup 1 2 3 --allow-generate     # all three setups: download → … → eval
+exdeval run --setup 1                          # a single setup (gated stages refused)
+exdeval run --setup 1 2 3 --start eval         # just re-score existing generations (fully offline)
+exdeval compare                                # (re)build the cross-setup comparison, no run
+python runs/deepseek_replication/analyse.py    # Gemini vs DeepSeek across S1/S2/S3, offline
 exdeval run --setup 2 --start generate --stop eval --allow-generate # regenerate from frozen inputs
 ```
 
-`--setups` picks which setups to run (default all three); `--start` / `--stop` select an inclusive slice
+`--setup` takes one or more setups (default 1); `--start` / `--stop` select an inclusive slice
 of `download, extract, distil, freeze, generate, eval`. The model stages (`distil`, `generate`) need
 `GEMINI_API_KEY` in `.env`. `freeze` is the leak-gate: if any brief still contains a gold answer name,
 the run aborts before generation. **The gated stages (`freeze`, `generate`) are refused unless you pass
 `--allow-generate`** — freeze mutates frozen inputs and generation spends real API calls, so offline slices (`--start eval`,
-`--compare-only`, `--cross-generator-only`, `exdeval verify`) stay safe by default. See
+`exdeval compare`, the cross-generator analysis, `exdeval verify`) stay safe by default. See
 [`REPRODUCE.md`](REPRODUCE.md).
 
 ## CLI
@@ -191,12 +191,8 @@ exdeval probe                    # contamination probe — DRY RUN by default; -
 exdeval run      --setup 1       # the full pipeline, in order
 exdeval variance --setup 1 2 3 --k 5 --temperature 0.7 --allow-generate  # micro-F1 spread over sampled runs
 exdeval decontaminate --probe-report runs/phase2/results/reports/contamination_probe.json  # drop probe-flagged papers, re-test (offline)
-exdeval --config config.validation.yaml select-prompt --setup 1 --candidates setup1.v1 setup1.v2 --allow-generate
 exdeval agreement --other path/to/second_annotator/  # inter-annotator agreement (pairwise F1)
 ```
-
-`select-prompt` refuses to run against `config.yaml`: prompts are chosen on the validation corpus,
-then frozen and run once on the test set.
 
 `variance` re-generates every frozen brief k times at T > 0 (k × papers calls per setup) into
 `data/generations-variance/`, never touching the scored temperature-0 record, and writes
@@ -226,7 +222,6 @@ default. Companion doc:
 ARCHITECTURE.md        system design: components, leakage defence, gating, decisions
 REPRODUCE.md           guide: setup, offline reproduction, notebooks, gated full run
 config.yaml            single source of truth for a run (models, paths, prompts)
-run_all_setups.py      all-setups orchestrator + three-way comparison
 corpus_papers_list.md  the 50-paper corpus list (single source of truth)
 src/exdeval/           the package: corpus/ extract/ scrub/ generate/ eval/ contamination/
 scripts/               load_corpus.py · build_manifest.py · place_pdfs.py

@@ -19,7 +19,7 @@ import logging
 from datetime import UTC, datetime
 
 from ..config import Config
-from ..eval.metrics import CATEGORIES, evaluate
+from ..eval.metrics import CATEGORIES, evaluate, load_designs
 from ..generate.client import DiskCache, ModelClient, build_generator, content_hash
 from ..generate.run import _generate_design, _parse_design, load_papers, load_prompt
 from ..paths import metrics_report_path, reports_dir, row_for_stem
@@ -130,13 +130,6 @@ def run_probe(
     return record
 
 
-def _load_designs(directory) -> dict[str, dict]:
-    out: dict[str, dict] = {}
-    for f in sorted(directory.glob("*.json")):
-        out[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("experimental_design", {})
-    return out
-
-
 def _mean_f1(cats: dict) -> float:
     return round(sum(cats[c]["f1"] for c in CATEGORIES) / len(CATEGORIES), 4)
 
@@ -149,8 +142,8 @@ def score_probe(config: Config, *, flag_threshold: float = 0.5) -> dict:
     per paper (when available) so the two are comparable at a glance.
     """
     gz = Gazetteer.load(config.paths.lexicons)
-    gold = _load_designs(config.paths.annotations)
-    pred = _load_designs(probe_dir(config))
+    gold = load_designs(config.paths.annotations)
+    pred = load_designs(probe_dir(config))
     if not pred:
         logger.warning(
             "no probe generations in %s — run `exdeval probe --allow-run` first", probe_dir(config)

@@ -42,7 +42,7 @@ it running in a browser tab** — don't start it cold in the room. Keep the
   the remaining tabs (Significance, Leak-gate, Per-paper) so you have a full backup set.
 - The dashboard is a **companion**, not the core. Your primary demo is the CLI
   leak-gate audit (`exdeval strip-report`) and the reproduction (`exdeval eval`,
-  `run_all_setups.py --cross-generator-only`), which reproduce every number.
+  `python runs/deepseek_replication/analyse.py`), which reproduce every number.
 
 ## One line to open and one to close
 

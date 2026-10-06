@@ -11,9 +11,9 @@
     exdeval eval     --setup N       # score generations vs gold (name-set P/R/F1)
     exdeval variance --setup 1 2 3 --k 5 --allow-generate  # micro-F1 spread over T > 0 samples
     exdeval decontaminate            # re-run the comparison without probe-flagged papers (offline)
-    exdeval --config config.validation.yaml select-prompt --setup 1 --candidates A B --allow-generate
     exdeval agreement --other DIR    # inter-annotator agreement vs a second annotator's gold
-    exdeval run      --setup N       # all of the above, in order
+    exdeval run      --setup 1 2 3   # all of the above, in order, setup by setup
+    exdeval compare                  # three-way comparison from the setups' metrics reports
 
 Each verb loads + validates ``config.yaml`` once and logs one line per paper per stage.
 """
@@ -31,9 +31,10 @@ from pathlib import Path
 
 from .config import Config, load_config
 from .corpus.download import download_all, parse_paper_list
-from .eval.metrics import evaluate
+from .eval.compare import COMPARISON_NAME, build_comparison
+from .eval.metrics import CATEGORIES, evaluate, load_designs
 from .extract.sections import extract_sections
-from .generate.run import load_papers, load_prompt, run_setup
+from .generate.run import load_papers, run_setup
 from .paths import (
     annotation_path,
     brief_path,
@@ -41,7 +42,6 @@ from .paths import (
     metrics_report_path,
     removed_path,
     reports_dir,
-    reports_slug,
     row_for_stem,
     sections_path,
 )
@@ -360,67 +360,7 @@ def _generate_and_score(cfg, setup, stems, gold, aliases, papers) -> tuple[dict,
         except RuntimeError as exc:  # malformed JSON after retries: score the rest
             logger.error("setup %d %s: %s", setup, stem, exc)
             failed.append(stem)
-    return evaluate(gold, _load_designs(cfg.generations_dir(setup)), aliases=aliases), failed
-
-
-def cmd_select_prompt(config: Config, args: argparse.Namespace) -> None:
-    """Pick a generate prompt on the VALIDATION corpus, never on the scored test set.
-
-    Each candidate template generates designs for every frozen validation brief into its own folder
-    and is scored like ``eval``; candidates are ranked by mean micro-F1 over the three categories.
-    The winner is then written into the test config by hand, and the test set is run once.
-    """
-    if reports_slug(config) is None:
-        raise SystemExit(
-            f"REFUSING to select prompts with {config.source.name}: that is the scored test set.\n"
-            "Run against the validation corpus, e.g. `exdeval --config config.validation.yaml "
-            "select-prompt ...`."
-        )
-    if not args.allow_generate:
-        raise SystemExit(
-            "REFUSING to run without --allow-generate "
-            f"({len(args.candidates)} candidates x every validation brief = real API calls)."
-        )
-    for candidate in args.candidates:
-        load_prompt(candidate)  # fail on a typo before any call is spent
-    gz = Gazetteer.load(config.paths.lexicons)
-    gold = _load_designs(config.paths.annotations)
-    papers = load_papers(config)
-    stems = _frozen_stems(config, args.setup)
-    base_dir = config.paths.generations
-
-    ranking = []
-    for candidate in args.candidates:
-        cfg = config.model_copy(deep=True)
-        setattr(cfg.prompts, f"setup{args.setup}", candidate)
-        cfg.paths.generations = base_dir.with_name(f"{base_dir.name}-prompts") / candidate
-        report, failed = _generate_and_score(cfg, args.setup, stems, gold, gz.aliases, papers)
-        micro = {c: d["micro"]["f1"] for c, d in report["per_category"].items()}
-        ranking.append(
-            {
-                "prompt": candidate,
-                "n_papers": report["n_papers"],
-                "failed": failed,
-                "micro_f1": micro,
-                "mean_micro_f1": round(statistics.mean(micro.values()), 4) if micro else 0.0,
-            }
-        )
-    ranking.sort(key=lambda r: r["mean_micro_f1"], reverse=True)
-
-    out = reports_dir(config) / f"prompt_selection_setup{args.setup}.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(
-            {"setup": args.setup, "corpus": str(config.source), "ranking": ranking}, indent=2
-        ),
-        encoding="utf-8",
-    )
-    print(f"\nSetup {args.setup} prompt selection on {len(stems)} validation papers")
-    for r in ranking:
-        cats = "  ".join(f"{c} {f:.3f}" for c, f in r["micro_f1"].items())
-        print(f"  {r['prompt']:14s} mean {r['mean_micro_f1']:.3f}   {cats}")
-    print(f"\nselected: {ranking[0]['prompt']} — set prompts.setup{args.setup} in config.yaml")
-    print(f"wrote {out}")
+    return evaluate(gold, load_designs(cfg.generations_dir(setup)), aliases=aliases), failed
 
 
 def cmd_agreement(config: Config, args: argparse.Namespace) -> None:
@@ -431,8 +371,8 @@ def cmd_agreement(config: Config, args: argparse.Namespace) -> None:
     items, which name lists do not have.
     """
     gz = Gazetteer.load(config.paths.lexicons)
-    primary = _load_designs(config.paths.annotations)
-    second = _load_designs(Path(args.other))
+    primary = load_designs(config.paths.annotations)
+    second = load_designs(Path(args.other))
     report = evaluate(primary, second, aliases=gz.aliases)
     if not report["n_papers"]:
         raise SystemExit(f"no annotation files in {args.other} share a stem with the gold")
@@ -504,7 +444,7 @@ def cmd_variance(config: Config, args: argparse.Namespace) -> None:
     if args.temperature <= 0 or args.k < 2:
         raise SystemExit("variance needs --temperature > 0 and --k >= 2")
     gz = Gazetteer.load(config.paths.lexicons)
-    gold = _load_designs(config.paths.annotations)
+    gold = load_designs(config.paths.annotations)
     papers = load_papers(config)
     base_dir = config.paths.generations
     for setup in args.setup:
@@ -556,18 +496,11 @@ def cmd_variance(config: Config, args: argparse.Namespace) -> None:
         print(f"wrote {out}")
 
 
-def _load_designs(directory) -> dict[str, dict]:
-    out: dict[str, dict] = {}
-    for f in sorted(directory.glob("*.json")):
-        out[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("experimental_design", {})
-    return out
-
-
 def cmd_eval(config: Config, args: argparse.Namespace) -> None:
     setup = args.setup
     gz = Gazetteer.load(config.paths.lexicons)
-    gold = _load_designs(config.paths.annotations)
-    pred = _load_designs(config.generations_dir(setup))
+    gold = load_designs(config.paths.annotations)
+    pred = load_designs(config.generations_dir(setup))
     if not pred:
         logger.warning(
             "no generations for setup %d — run `exdeval generate --setup %d --allow-generate` first",
@@ -669,14 +602,33 @@ def cmd_strip_report(config: Config, args: argparse.Namespace) -> None:
 
 
 def cmd_run(config: Config, args: argparse.Namespace) -> None:
-    """Run the whole pipeline end to end (download → … → eval), or a slice via --start/--stop."""
-    run_pipeline(
-        config,
-        setup=args.setup,
-        start=args.start,
-        stop=args.stop,
-        allow_generate=args.allow_generate,
-    )
+    """Run the pipeline (download → … → eval), or a slice via --start/--stop, for each setup in turn."""
+    for setup in args.setup:
+        run_pipeline(
+            config,
+            setup=setup,
+            start=args.start,
+            stop=args.stop,
+            allow_generate=args.allow_generate,
+        )
+
+
+def cmd_compare(config: Config, _args: argparse.Namespace) -> None:
+    """Three-way comparison from whichever setups have a metrics report (offline)."""
+    comparison = build_comparison(config)
+    if not comparison["per_setup"]:
+        raise SystemExit("no scored setups yet — run `exdeval eval --setup N` first")
+    out = reports_dir(config) / COMPARISON_NAME
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(comparison, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"\n  {'setup':6s} {'datasets':>9} {'baselines':>10} {'metrics':>8}   (micro F1)")
+    for s, m in comparison["per_setup"].items():
+        cells = [f"{m[c]['f1']:.3f}" if c in m else "-" for c in CATEGORIES]
+        print(f"  S{s:5s} {cells[0]:>9} {cells[1]:>10} {cells[2]:>8}")
+    for s, d in comparison["deltas_vs_setup1"].items():
+        print(f"  S{s} vs S1: " + ", ".join(f"{k[:-3]} {v:+.3f}" for k, v in d.items()))
+    print(f"\nwrote {out}")
 
 
 def _print_probe_summary(report: dict, config: Config) -> None:
@@ -789,14 +741,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_var.set_defaults(func=cmd_variance)
 
-    p_sel = sub.add_parser(
-        "select-prompt", help="rank candidate prompts on the validation corpus (never the test set)"
-    )
-    p_sel.add_argument("--setup", type=int, default=1)
-    p_sel.add_argument("--candidates", nargs="+", required=True, help="prompt versions to compare")
-    p_sel.add_argument("--allow-generate", action="store_true", help="required — real API calls")
-    p_sel.set_defaults(func=cmd_select_prompt)
-
     p_agree = sub.add_parser("agreement", help="inter-annotator agreement vs a second annotator")
     p_agree.add_argument("--other", required=True, help="folder of the second annotator's gold")
     p_agree.set_defaults(func=cmd_agreement)
@@ -817,7 +761,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run = sub.add_parser(
         "run", help="run the whole pipeline end to end (download -> ... -> eval)"
     )
-    p_run.add_argument("--setup", type=int, default=1)
+    p_run.add_argument("--setup", type=int, nargs="+", default=[1], help="one or more setups")
     p_run.add_argument("--start", choices=STAGES, default="download", help="first stage to run")
     p_run.add_argument("--stop", choices=STAGES, default="eval", help="last stage to run")
     p_run.add_argument(
@@ -826,6 +770,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="required to run gated stages (freeze, generate) — real API cost, manually gated",
     )
     p_run.set_defaults(func=cmd_run)
+
+    sub.add_parser(
+        "compare", help="three-way comparison from the metrics reports (offline)"
+    ).set_defaults(func=cmd_compare)
 
     p_probe = sub.add_parser(
         "probe", help="contamination probe: closed-book (title+venue) design vs gold"

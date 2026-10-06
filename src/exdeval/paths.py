@@ -16,6 +16,7 @@ exactly one place.
 from __future__ import annotations
 
 import csv
+import functools
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -55,37 +56,32 @@ def stem_from_title(paper_id: int, title: str, *, max_words: int = 8) -> str:
     return f"{paper_id:02d}_{slug}"
 
 
-# Cache parsed manifests by resolved path so repeated lookups don't re-read the CSV.
-_MANIFEST_CACHE: dict[Path, list[ManifestRow]] = {}
+@functools.cache
+def _read_manifest(path: Path) -> list[ManifestRow]:
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Manifest not found: {path}. Build it with `python scripts/build_manifest.py`."
+        )
+    with path.open(encoding="utf-8", newline="") as fh:
+        return [
+            ManifestRow(
+                paper_id=int(row["paper_id"]),
+                anthology_id=row["anthology_id"],
+                stem=row["stem"],
+                title=row["title"],
+                url=row["url"],
+            )
+            for row in csv.DictReader(fh)
+        ]
 
 
 def load_manifest(config: Config) -> list[ManifestRow]:
-    """Read ``data/manifest.csv`` into ``ManifestRow``s (cached by path)."""
-    path = Path(config.paths.manifest).resolve()
-    if path not in _MANIFEST_CACHE:
-        if not path.is_file():
-            raise FileNotFoundError(
-                f"Manifest not found: {path}. Build it with `python scripts/build_manifest.py`."
-            )
-        rows: list[ManifestRow] = []
-        with path.open(encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                rows.append(
-                    ManifestRow(
-                        paper_id=int(row["paper_id"]),
-                        anthology_id=row["anthology_id"],
-                        stem=row["stem"],
-                        title=row["title"],
-                        url=row["url"],
-                    )
-                )
-        _MANIFEST_CACHE[path] = rows
-    return _MANIFEST_CACHE[path]
+    """Read ``data/manifest.csv`` into ``ManifestRow``s (cached by resolved path)."""
+    return _read_manifest(Path(config.paths.manifest).resolve())
 
 
-def clear_manifest_cache() -> None:
-    """Drop the manifest cache (used by tests that rebuild manifests between cases)."""
-    _MANIFEST_CACHE.clear()
+# Drop the cache after rewriting a manifest (tests, scripts/load_corpus.py).
+clear_manifest_cache = _read_manifest.cache_clear
 
 
 def _by_paper_id(config: Config) -> dict[int, ManifestRow]:
@@ -130,6 +126,16 @@ def annotation_path(config: Config, stem: str) -> Path:
 
 def brief_path(config: Config, stem: str, *, setup: int = 1) -> Path:
     return config.inputs_dir(setup) / f"{stem}.txt"
+
+
+def build_setup_input(config: Config, stem: str, *, setup: int) -> str:
+    """The frozen, verified brief for ``stem`` — the only text the generator ever sees."""
+    brief = brief_path(config, stem, setup=setup)
+    if not brief.is_file():
+        raise FileNotFoundError(
+            f"Frozen setup {setup} brief not found: {brief}. Run distil + verify --freeze first."
+        )
+    return brief.read_text(encoding="utf-8").strip()
 
 
 def draft_path(config: Config, stem: str, *, setup: int = 1) -> Path:

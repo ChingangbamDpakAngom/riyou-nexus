@@ -243,8 +243,7 @@ A score is uninterpretable without reference points. Four are computed on the sa
    stops. Every refusal names its reason.
 4. **Every number reproducible from the store.** Analyses read only the results store and write
    tables/figures with a provenance footer; `verify_numbers` re-derives every reported number.
-5. **Validation before test, enforced.** Tuning commands refuse the test cohort
-   (`select-prompt` already does).
+5. **Validation before test, enforced.** Tuning runs refuse the test cohort.
 
 ### 9.2 Components
 
@@ -276,7 +275,7 @@ so re-scoring never touches generations.
 ### 9.4 What carries over from v1
 Manifest/naming layer, content-hash caching, the `--allow-generate` gating model, provenance stamps,
 Pydantic schemas (extended), the leak-gate's normalisation rules, `exdeval.eval.stats`,
-`decontaminate`, `variance`, `select-prompt` and `agreement`. The frozen v1 record is untouched and
+`decontaminate`, `variance` and `agreement`. The frozen v1 record is untouched and
 remains the seen-cohort baseline.
 
 ### 9.5 Testing

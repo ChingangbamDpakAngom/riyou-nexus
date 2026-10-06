@@ -25,24 +25,6 @@ IDEA_SYSTEM = (
     "number. Do NOT reference the experimental section. Output only the brief, no preamble."
 )
 
-METHOD_SYSTEM = (
-    "You compress a research paper's METHOD into a brief. You REDUCE only — never add, infer, or "
-    "recall anything not present in the given text. Describe the proposed method/approach (its key "
-    "components and how they work) in 3-5 sentences. Do NOT mention any dataset, baseline, metric, "
-    "evaluation method, result, or number, and do NOT describe the experimental setup. Output only "
-    "the brief, no preamble."
-)
-
-RELATED_WORK_SYSTEM = (
-    "You compress a research paper's RELATED WORK into a brief. You REDUCE only — never add, infer, "
-    "or recall anything not present in the given text. Describe how the paper situates itself against "
-    "prior work in 3-5 sentences. Do NOT mention any dataset, baseline, metric, evaluation method, "
-    "result, or number, and do NOT describe the experimental setup. Output only the brief, no preamble."
-)
-
-# Backwards-compatible alias (Setup 1 imported this name).
-DISTIL_SYSTEM_PROMPT = IDEA_SYSTEM
-
 
 class _Client(Protocol):
     def complete(self, prompt: str, *, system: str | None = ...) -> str: ...
@@ -60,8 +42,8 @@ class DistilSpec:
     """
 
     sections: tuple[str, ...]
-    instruction: str
-    system: str
+    instruction: str = ""
+    system: str = ""
     summarise: bool = True
 
 
@@ -77,10 +59,7 @@ SETUP_DISTIL: dict[int, DistilSpec] = {
     2: DistilSpec(
         sections=("methodology",),
         # Setup 2 is the DETAILED-method condition: the full methodology is used verbatim (no LLM
-        # rewrite) and only the guard strips dataset/baseline/metric names + result numbers. The
-        # instruction/system below are kept for the record but are NOT called when summarise=False.
-        instruction="(guard-only: full methodology used verbatim, then the guard strips specifics)",
-        system=METHOD_SYSTEM,
+        # rewrite) and only the guard strips dataset/baseline/metric names + result numbers.
         summarise=False,
     ),
     3: DistilSpec(
@@ -90,9 +69,7 @@ SETUP_DISTIL: dict[int, DistilSpec] = {
         # dataset/baseline/metric names + result numbers. NOTE: related-work legitimately names *other*
         # papers' datasets/baselines/metrics, which the gazetteer strips uniformly by vocabulary — so
         # redaction volume is expected to run higher here than in Setup 2; the per-paper leak-gate then
-        # audits the frozen brief against *this* paper's gold. instruction/system kept for the record.
-        instruction="(guard-only: full related work used verbatim, then the guard strips specifics)",
-        system=RELATED_WORK_SYSTEM,
+        # audits the frozen brief against *this* paper's gold.
         summarise=False,
     ),
 }
@@ -134,8 +111,3 @@ def distil_for_setup(setup: int, sections: dict[str, str], *, client: _Client | 
     ]
     prompt = spec.instruction + "\n\n" + "\n\n".join(blocks) + "\n"
     return client.complete(prompt, system=spec.system).strip()
-
-
-def distil_idea(abstract: str, introduction: str, *, client: _Client) -> str:
-    """Setup 1 convenience wrapper — distil an idea brief from abstract + introduction."""
-    return distil_for_setup(1, {"abstract": abstract, "introduction": introduction}, client=client)

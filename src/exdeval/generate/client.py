@@ -7,22 +7,36 @@ so the offline suite contacts neither provider.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
+import time
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import Protocol
 
 import httpx
-from tenacity import retry, stop_after_attempt, wait_fixed
 
 
-@runtime_checkable
 class ModelClient(Protocol):
     """Anything the pipeline can generate with."""
 
     model: str
 
     def complete(self, prompt: str, *, system: str | None = None) -> str: ...
+
+
+def _retry_once(call):
+    """Call; on any error wait 2 s and call exactly once more (transient provider faults)."""
+
+    @functools.wraps(call)
+    def wrapper(*args, **kwargs):
+        try:
+            return call(*args, **kwargs)
+        except Exception:
+            time.sleep(2)
+            return call(*args, **kwargs)
+
+    return wrapper
 
 
 def content_hash(*parts: str) -> str:
@@ -64,7 +78,7 @@ class GeminiClient:
         self.temperature = temperature
         self._api_key = api_key
 
-    @retry(stop=stop_after_attempt(2), wait=wait_fixed(2), reraise=True)
+    @_retry_once
     def complete(self, prompt: str, *, system: str | None = None) -> str:
         from google import genai
         from google.genai import types
@@ -105,7 +119,7 @@ class DeepSeekClient:
         self._transport = transport
         self.last_response_metadata: dict = {}
 
-    @retry(stop=stop_after_attempt(2), wait=wait_fixed(2), reraise=True)
+    @_retry_once
     def complete(self, prompt: str, *, system: str | None = None) -> str:
         messages = []
         if system:
